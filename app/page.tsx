@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import type { Metadata } from 'next';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import ScamNotice from '@/components/ScamNotice';
@@ -8,6 +9,8 @@ import RetoTeaser from '@/components/reto/RetoTeaser';
 import { getContenido } from '@/lib/contenido';
 import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
 import { Icono } from '@/lib/iconos';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function HomePage() {
   const { inicio: c, global: g } = await getContenido();

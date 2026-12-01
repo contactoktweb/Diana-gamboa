@@ -219,7 +219,7 @@ button{font:inherit;cursor:pointer}
 .site-footer{background:var(--green-950);color:#C5D5CC;padding:56px 0 28px;font-size:1rem}
 .footer-grid{display:grid;gap:32px}
 .footer-brand p{margin-top:16px;max-width:22em}
-.site-footer h2{font-family:var(--font-accent);font-weight:400;font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light);margin-bottom:12px}
+.site-footer h2,.site-footer .footer-titulo{font-family:var(--font-accent);font-weight:400;font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light);margin-bottom:12px}
 .site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .site-footer ul a{display:inline-flex;align-items:center;gap:8px;min-height:40px;text-decoration:none;color:#E3ECE6}
 .site-footer ul a:hover{color:var(--gold-light)}

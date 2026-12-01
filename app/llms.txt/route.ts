@@ -1,0 +1,40 @@
+import { getContenido } from '@/lib/contenido';
+import { eventosPublicos } from '@/lib/eventos/publico';
+import { fechaEvento } from '@/lib/eventos/formato';
+import { SITIO } from '@/lib/seo';
+
+export const revalidate = 3600;
+
+/** Resumen del sitio para asistentes de IA (llms.txt): quién es Diana, qué ofrece y dónde encontrarlo. */
+export async function GET() {
+  const { global: g, sobre } = await getContenido();
+  const eventos = (await eventosPublicos().catch(() => [])).filter(e => e.en_lista !== false);
+  const texto = `# ${g.nombreSitio} · Academia «El idioma del mercado»
+
+> ${g.seoDescripcion}
+
+${g.nombreSitio} es ${sobre.intro.charAt(0).toLowerCase()}${sobre.intro.slice(1)} Enseña a leer gráficas, analizar el comportamiento del precio y desarrollar criterio propio para invertir, con un enfoque educativo y desde cero.
+
+Importante: todo el contenido es educativo y no constituye asesoría financiera ni recomendaciones personalizadas de inversión. Diana Gamboa no pide dinero, contraseñas ni acceso a cuentas de inversión, y no tiene grupos de Telegram ni WhatsApp de inversiones.
+
+## Páginas principales
+- [Inicio](${SITIO}/): presentación de la academia y de la ruta de aprendizaje gratuita.
+- [Sobre Diana](${SITIO}/sobre-diana): historia y forma de enseñar de Diana Gamboa.
+- [Eventos y talleres en vivo](${SITIO}/eventos): talleres pagos con cupos limitados.
+- [El Reto de la Gráfica](${SITIO}/reto): prueba gratuita de cinco retos visuales para medir el nivel de lectura del mercado.
+- [Registro gratuito](${SITIO}/registro): acceso al Portal del Alumno con clases, lives y recursos.
+
+## Eventos
+${eventos.length ? eventos.map(e => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`).join('\n') : '- No hay eventos publicados en este momento.'}
+
+## Canales oficiales
+- YouTube: ${g.youtube}
+- Instagram: ${g.instagram}
+
+## Políticas
+- [Términos y condiciones](${SITIO}/terminos)
+- [Política de privacidad](${SITIO}/privacidad)
+- [Política de reembolsos](${SITIO}/reembolsos)
+`;
+  return new Response(texto, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

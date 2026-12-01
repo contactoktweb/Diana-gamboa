@@ -46,7 +46,7 @@ export default function RetoJuego({ modo }: { modo: 'visitante' | 'alumno' }) {
     setFase('resultado');
   }
 
-  if (fase === 'cargando') return <div className="reto reto-cargando" aria-busy="true" />;
+  if (fase === 'cargando') return <div className="reto reto-cargando" aria-busy="true"><h1 className="sr-only">{visitante ? 'El Reto de la Gráfica: ¿qué tanto sabes leer el mercado?' : 'Descubre tu nivel'}</h1></div>;
 
   if (fase === 'inicio') return <div className="reto reto-inicio">
     <p className="eyebrow">El Reto de la Gráfica</p>

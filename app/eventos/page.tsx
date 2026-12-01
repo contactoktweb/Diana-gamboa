@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
@@ -6,7 +7,7 @@ import SiteFooter from '@/components/SiteFooter';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 
-export const metadata: Metadata = { title: 'Eventos y talleres en vivo | Diana Gamboa', description: 'Talleres y clases en vivo con Diana Gamboa.' };
+export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo | Diana Gamboa', 'Talleres en vivo con Diana Gamboa para aprender a leer el mercado y escoger mejor tus contratos de opciones. Fechas, cupos e inscripción.');
 export const dynamic = 'force-dynamic';
 
 export default async function EventosPublicosPage() {

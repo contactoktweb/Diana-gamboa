@@ -13,14 +13,14 @@ export default async function SiteFooter() {
         <p>{g.pieFrase}</p>
       </div>
       <div>
-        <h2>Redes oficiales</h2>
+        <p className="footer-titulo">Redes oficiales</p>
         <ul>
           <li><a href={g.youtube} target="_blank" rel="noopener noreferrer"><Youtube size={18} aria-hidden="true" /> YouTube</a></li>
           <li><a href={g.instagram} target="_blank" rel="noopener noreferrer"><Instagram size={18} aria-hidden="true" /> {g.instagramUsuario}</a></li>
         </ul>
       </div>
       <div>
-        <h2>Academia</h2>
+        <p className="footer-titulo">Academia</p>
         <ul>
           <li><Link href="/sobre-diana">Sobre Diana</Link></li>
           <li><Link href="/registro">Registro gratuito</Link></li>
@@ -29,7 +29,7 @@ export default async function SiteFooter() {
         </ul>
       </div>
       <div>
-        <h2>Legal</h2>
+        <p className="footer-titulo">Legal</p>
         <ul>
           <li><Link href="/terminos">Términos y condiciones</Link></li>
           <li><Link href="/privacidad">Política de privacidad</Link></li>

@@ -3,6 +3,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import Script from 'next/script';
 import HeaderShadow from '@/components/HeaderShadow';
+import JsonLd from '@/components/JsonLd';
+import { SITIO } from '@/lib/seo';
 import BarraNavegacion from '@/components/BarraNavegacion';
 import { getContenido } from '@/lib/contenido';
 
@@ -42,9 +44,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B3D2E' };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { global: g } = await getContenido();
+  const { global: g, sobre } = await getContenido();
   const clarity = /^[a-z0-9]{6,20}$/i.test(g.clarityId.trim()) ? g.clarityId.trim() : '';
   return <html lang="es" className={`${centuryGothic.variable} ${meshitara.variable}`}><body>
+    <JsonLd datos={[
+      // Quién es Diana y qué es la academia: así los buscadores y los asistentes de IA la identifican y la citan.
+      { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITIO}/#diana`, name: 'Diana Gamboa', url: `${SITIO}/sobre-diana`, image: new URL(g.seoImagen, SITIO).toString(),
+        jobTitle: 'Analista del mercado de valores y educadora', description: sobre.intro, sameAs: [g.youtube, g.instagram].filter(Boolean),
+        knowsAbout: ['Análisis técnico', 'Lectura de gráficas', 'Velas japonesas', 'Medias móviles', 'Opciones financieras', 'Mercado de valores'] },
+      { '@context': 'https://schema.org', '@type': 'EducationalOrganization', '@id': `${SITIO}/#academia`, name: `Academia ${g.nombreSitio}`, alternateName: 'El idioma del mercado',
+        url: `${SITIO}/`, logo: new URL(g.logo, SITIO).toString(), description: g.seoDescripcion, founder: { '@id': `${SITIO}/#diana` }, sameAs: [g.youtube, g.instagram].filter(Boolean) },
+      { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITIO}/#sitio`, name: g.nombreSitio, url: `${SITIO}/`, inLanguage: 'es', publisher: { '@id': `${SITIO}/#academia` } },
+    ]} />
     <BarraNavegacion /><HeaderShadow />{children}
     {/* Microsoft Clarity: solo si la administración configuró su código. */}
     {clarity && <Script id="clarity" strategy="afterInteractive">{`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarity}");`}</Script>}

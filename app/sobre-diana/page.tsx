@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { metaPagina } from '@/lib/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -10,7 +11,7 @@ import type { BloqueHistoria } from '@/lib/contenido/predeterminado';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { sobre, global } = await getContenido();
-  return { title: `${sobre.etiqueta} | ${global.nombreSitio} · El idioma del mercado`, description: sobre.intro };
+  return metaPagina('/sobre-diana', `${sobre.etiqueta} | ${global.nombreSitio} · El idioma del mercado`, `${global.nombreSitio}: ${sobre.intro} Conoce su historia y su forma de enseñar.`, global.seoImagen);
 }
 
 /** Agrupa los bloques de la historia en partes, separadas por los bloques «separador». */
