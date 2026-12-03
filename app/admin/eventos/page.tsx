@@ -17,7 +17,8 @@ export default async function EventosAdminPage() {
       supabase.from('inscripciones').select('evento_id, estado'),
     ]);
     falta = Boolean(error);
-    eventos = (data as Evento[]) ?? [];
+    // Las clases privadas 1 a 1 se manejan en su propia sección.
+    eventos = ((data as Evento[]) ?? []).filter(e => !e.privada);
     for (const i of ins ?? []) {
       const c = cuenta.get(i.evento_id as string) ?? {};
       c[i.estado as string] = (c[i.estado as string] ?? 0) + 1;
@@ -28,7 +29,7 @@ export default async function EventosAdminPage() {
   return <>
     <header className="admin-cabecera">
       <h1>Eventos</h1>
-      <p>Talleres y clases privadas para tus alumnos. Aparecen en «Eventos» del Portal y se pagan con Stripe.</p>
+      <p>Talleres y clases en vivo para tus alumnos. Aparecen en «Eventos» del Portal y se pagan con Stripe. Las clases 1 a 1 están en <Link href="/admin/clases-privadas">Clases 1 a 1</Link>.</p>
     </header>
     {!stripeActivo && <p className="correos-estado es-pendiente">Stripe aún no está conectado. Los eventos con «Enlace de pago de Stripe» se pagan con ese enlace y cada compra queda por verificar aquí; los que no lo tienen reciben preinscripciones.</p>}
     {falta && <p className="admin-aviso" role="status">Falta crear las tablas de eventos en Supabase: ejecuta el archivo <code>supabase/eventos.sql</code> en el SQL Editor.</p>}

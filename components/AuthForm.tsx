@@ -8,6 +8,7 @@ import { guardarNombre, leerNombre, nombreDesdeCorreo, primerNombre } from '@/li
 import { supabaseNavegador } from '@/lib/supabase/cliente';
 import { traducirError } from '@/lib/supabase/errores';
 import { idsLocales } from '@/lib/reto/registro';
+import { AVISO_TELEFONO, limpiarTelefono, telefonoValido } from '@/lib/telefono';
 import { confirmarPendiente, recuperar, registrar } from '@/app/acceso/acciones';
 
 type Mode = 'registro' | 'ingresar' | 'recuperar' | 'nueva-clave';
@@ -50,6 +51,8 @@ export default function AuthForm({ mode, confirmacion, envioPropio = false }: { 
     const correo = String(data.get('correo') ?? '').trim();
     const clave = String(data.get('clave') ?? '');
     const nombre = String(data.get('nombre') ?? '').trim();
+    const telefono = limpiarTelefono(String(data.get('telefono') ?? ''));
+    if (mode === 'registro' && !telefonoValido(telefono)) { setError(AVISO_TELEFONO); return; }
 
     if (!sb) {
       // Modo demostración (sin Supabase): solo guarda el nombre en este navegador.
@@ -64,7 +67,7 @@ export default function AuthForm({ mode, confirmacion, envioPropio = false }: { 
     try {
       if (mode === 'registro') {
         if (envioPropio) {
-          const r = await registrar({ nombre, correo, clave, novedades, next });
+          const r = await registrar({ nombre, correo, clave, novedades, next, telefono });
           if (!r.ok) throw new Aviso(r.error);
           if (r.entrar) {
             const { error: e } = await sb.auth.signInWithPassword({ email: correo, password: clave });
@@ -75,7 +78,7 @@ export default function AuthForm({ mode, confirmacion, envioPropio = false }: { 
           const { data: r, error: e } = await sb.auth.signUp({
             email: correo, password: clave,
             options: {
-              data: { nombre, acepta_terminos: 'true', acepta_novedades: novedades ? 'true' : 'false' },
+              data: { nombre, telefono, acepta_terminos: 'true', acepta_novedades: novedades ? 'true' : 'false' },
               emailRedirectTo: `${origen}/auth/callback?next=${encodeURIComponent(next)}`,
             },
           });
@@ -132,6 +135,9 @@ export default function AuthForm({ mode, confirmacion, envioPropio = false }: { 
     {provisional && <p className="auth-ok">Bienvenido. Antes de continuar, crea tu propia contraseña.</p>}
     {mode === 'registro' && <label className="field"><span>Nombre</span><input name="nombre" autoComplete="given-name" required placeholder="Tu nombre" /></label>}
     {mode !== 'nueva-clave' && <label className="field"><span>Correo electrónico</span><input name="correo" type="email" autoComplete="email" required placeholder="tucorreo@ejemplo.com" /></label>}
+    {mode === 'registro' && <label className="field"><span>Teléfono o WhatsApp</span>
+      <input name="telefono" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+57 300 123 4567" />
+      <small className="field-ayuda">Con el indicativo de tu país. Lo usamos solo para avisarte de tus clases.</small></label>}
     {mode !== 'recuperar' && <label className="field"><span>{mode === 'nueva-clave' ? 'Nueva contraseña' : 'Contraseña'}</span>
       <span className="field-pass">
         <input name="clave" type={showPass ? 'text' : 'password'} autoComplete={mode === 'ingresar' ? 'current-password' : 'new-password'} required minLength={8} placeholder={mode === 'ingresar' ? 'Tu contraseña' : 'Mínimo 8 caracteres'} />

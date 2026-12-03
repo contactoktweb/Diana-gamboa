@@ -21,6 +21,8 @@ export interface Evento {
   aviso_solo_novedades: boolean;
   /** Último día (eventos de varios días) y hora de inicio exacta (ISO, se muestra en la hora local de cada alumno). */
   fecha_fin: string | null; hora_inicio: string | null;
+  /** Clase privada 1 a 1: solo la ven su alumno y la administración (columna de supabase/academia-ampliada.sql). */
+  privada?: boolean;
 }
 
 export type EstadoInscripcion = 'pendiente' | 'verificacion' | 'pagada' | 'preinscrita' | 'espera' | 'cancelada' | 'reembolsada';

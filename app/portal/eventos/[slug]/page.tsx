@@ -15,6 +15,12 @@ import { salaLista } from '@/lib/eventos/sala';
 import { zoomSdkActivo } from '@/lib/zoom';
 import { MENSAJE_PRIORIDAD, sinPrioridad } from '@/lib/eventos/prioridad';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
+import { precioEvento } from '@/lib/eventos/precio';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { resenasAprobadas } from '@/lib/resenas';
+import ContenidoClase, { type GrabacionAlumno, type MaterialAlumno } from '@/components/clase/ContenidoClase';
+import ListaResenas from '@/components/resenas/ListaResenas';
+import FormResena, { type EstadoResena } from '@/components/resenas/FormResena';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
@@ -78,8 +84,36 @@ export default async function EventoPage({ params, searchParams }: Props) {
   // Con claves de Stripe: pago automático. Sin claves pero con enlace de pago: pago por enlace y verificación.
   const modo = evento.precio_centavos === 0 ? 'gratis' : stripeActivo ? 'stripe' : evento.enlace_pago ? 'enlace' : 'preinscripcion';
   const bloqueo = sesion && estado === 'ninguno' && sinPrio ? MENSAJE_PRIORIDAD : undefined;
+  const privada = Boolean(evento.privada);
+
+  // Grabaciones y material (solo con cupo pagado o para el equipo), reseñas y precio con descuento o saldo a favor.
+  // Si las tablas nuevas aún no existen, estas consultas responden vacío y la página sigue igual.
+  const admin = supabaseAdmin();
+  const conContenido = estado === 'pagada' || esAdmin || esModerador;
+  const hoy = new Date().toISOString().slice(0, 10);
+  const [contenido, resenas, miResena, cobro] = await Promise.all([
+    conContenido && admin ? Promise.all([
+      admin.from('materiales').select('id, titulo, nombre_archivo, tamano').eq('evento_id', evento.id).order('orden').order('creado_en'),
+      admin.from('grabaciones').select('id, titulo, origen, enlace, clave, inicio, duracion_min').eq('evento_id', evento.id).eq('visible', true).order('inicio', { ascending: true, nullsFirst: false }).order('creado_en'),
+    ]) : null,
+    resenasAprobadas({ eventoId: evento.id, limite: 12 }),
+    sesion && estado === 'pagada' && admin ? admin.from('resenas').select('calificacion, texto, estado, adjuntos').eq('usuario_id', sesion.id).eq('evento_id', evento.id).maybeSingle() : null,
+    sesion && modo === 'stripe' && estado !== 'pagada' && evento.precio_centavos > 0 ? precioEvento(evento, sesion.id) : null,
+  ]);
+  const materiales = ((contenido?.[0].data ?? []) as MaterialAlumno[]);
+  const grabaciones = ((contenido?.[1].data ?? []) as GrabacionAlumno[]);
+  const previa = miResena?.data ? { calificacion: Number(miResena.data.calificacion), texto: (miResena.data.texto as string) ?? '', estado: miResena.data.estado as EstadoResena, adjuntos: ((miResena.data.adjuntos as unknown[]) ?? []).length } : null;
+  // La reseña se puede dejar desde el día de la clase.
+  const puedeOpinar = Boolean(sesion && estado === 'pagada' && !esModerador && (!evento.fecha || evento.fecha <= hoy || grabaciones.length));
+  const notasPrecio = cobro ? [
+    cobro.descuento ? `Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).` : '',
+    cobro.credito ? `Se usará ${precioTexto(cobro.credito)} de tu saldo a favor.` : '',
+  ].filter(Boolean) : [];
+
   const inscripcion = (boton?: string) => <Inscripcion eventoId={evento.id} precio={precio} hayCupo={Boolean(hayCupo)} abierta={evento.inscripcion_abierta}
-    modo={modo} enlacePago={evento.enlace_pago} correo={sesion?.correo} estado={estado} boton={boton} bloqueo={bloqueo} />;
+    modo={modo} enlacePago={evento.enlace_pago} correo={sesion?.correo} estado={estado} boton={boton ?? (privada ? 'Confirmar mi clase' : undefined)} bloqueo={bloqueo}
+    aPagar={cobro && cobro.aPagar !== cobro.base ? { texto: precioTexto(cobro.aPagar), centavos: cobro.aPagar } : undefined} notasPrecio={notasPrecio}
+    etiquetaPrecio={privada ? 'Valor de tu clase privada' : undefined} />;
   const conSala = estado === 'pagada' && salaGuardada;
 
   return <>
@@ -87,12 +121,14 @@ export default async function EventoPage({ params, searchParams }: Props) {
       <div className="wrap">
         {!evento.visible && <p className="admin-aviso" role="status"><strong>Vista previa:</strong> este evento está oculto y solo tú puedes verlo. Para publicarlo, en Administración → Eventos elige «Publicado» en «¿Quién puede ver el evento?». La compra se puede probar cuando esté publicado.</p>}
         <nav className="breadcrumb" aria-label="Estás aquí">
-          <Link href="/portal/eventos" className="back-link"><ArrowLeft size={18} aria-hidden="true" /> Eventos</Link>
+          {privada
+            ? <Link href="/portal/clases-privadas" className="back-link"><ArrowLeft size={18} aria-hidden="true" /> Clases privadas</Link>
+            : <Link href="/portal/eventos" className="back-link"><ArrowLeft size={18} aria-hidden="true" /> Eventos</Link>}
           <ChevronRight size={16} aria-hidden="true" />
           <span aria-current="page">{evento.titulo}</span>
         </nav>
         <div className="lesson-title"><div>
-          {(evento.etiqueta || evento.detalles) && <p className="eyebrow">{evento.etiqueta || evento.detalles}</p>}
+          {(evento.etiqueta || evento.detalles || privada) && <p className="eyebrow">{evento.etiqueta || evento.detalles || 'Clase privada 1 a 1'}</p>}
           <h1>{evento.titulo}</h1>
         </div></div>
         {evento.subtitulo && <p className="lead-sm">{evento.subtitulo}</p>}
@@ -133,14 +169,24 @@ export default async function EventoPage({ params, searchParams }: Props) {
         {evento.acceso && <TextoEvento texto={evento.acceso} />}
       </section>}
 
+      {conContenido && <ContenidoClase materiales={materiales} grabaciones={grabaciones} />}
+
+      {puedeOpinar && sesion && <section className="evento-opinion" aria-labelledby="opinion-titulo">
+        <h2 id="opinion-titulo">¿Cómo te pareció la clase?</h2>
+        <p className="evento-nota">Tu opinión ayuda a otros alumnos a decidirse y a Diana a mejorar cada clase.</p>
+        <FormResena usuarioId={sesion.id} eventoId={evento.id} previa={previa} />
+      </section>}
+
       <article className="evento-texto"><TextoEvento texto={evento.contenido} /></article>
 
       {estado !== 'pagada' && !esModerador && <section className="evento-reserva" aria-labelledby="reserva-titulo">
-        <h2 id="reserva-titulo">Reserva tu cupo</h2>
+        <h2 id="reserva-titulo">{privada ? 'Confirma tu clase' : 'Reserva tu cupo'}</h2>
         {evento.detalles && <p>{evento.detalles}</p>}
-        <p className="evento-nota">Inscripciones abiertas hasta llenar los cupos.</p>
+        {!privada && <p className="evento-nota">Inscripciones abiertas hasta llenar los cupos.</p>}
         {inscripcion()}
       </section>}
+
+      <ListaResenas resenas={resenas} titulo="Opiniones de esta clase" mostrarClase={false} />
 
       {evento.aviso && <aside className="evento-riesgo" aria-label="Aviso de riesgo">
         <h2><AlertTriangle size={20} aria-hidden="true" /> Aviso de riesgo</h2>

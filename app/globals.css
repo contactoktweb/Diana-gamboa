@@ -1210,3 +1210,308 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .agregar-inscrito summary::-webkit-details-marker{display:none}
 .agregar-inscrito[open]{display:grid;gap:10px}
 .clase-directa-cabecera{background:var(--paper);border-bottom:1px solid var(--line)}.clase-directa-cabecera .wrap{display:flex;align-items:center;min-height:68px}.clase-directa-cabecera .brand-logo{height:44px;width:auto}
+
+/* ---------- Academia ampliada: grabaciones, material y reseñas ---------- */
+.field-ayuda{display:block;margin-top:4px;color:var(--muted);font-size:.86rem;font-weight:400}
+
+/* Grabaciones y material de la clase (portal) */
+.clase-contenido{display:grid;gap:18px;background:var(--white);border:1px solid var(--green-700);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.clase-contenido h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;margin:0}
+.clase-grabaciones{display:grid;gap:22px}
+.clase-grabacion{display:grid;gap:8px}
+.clase-grabacion h3{font-size:1.08rem;margin:4px 0 0}
+.clase-material-titulo{font-size:1.05rem;margin:6px 0 0}
+.clase-material{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.material-descarga{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--cream);color:var(--green-900);text-decoration:none;transition:border-color .2s,background .2s}
+.material-descarga:hover{border-color:var(--green-700);background:var(--green-50)}
+.material-descarga svg{flex:none;color:var(--green-700)}
+.material-descarga span{display:grid;min-width:0}
+.material-descarga strong{overflow-wrap:anywhere}
+.material-descarga small{color:var(--muted);font-size:.85rem}
+.video-clase video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.video-poster-clase{display:block;cursor:pointer;background:radial-gradient(circle at 30% 20%,var(--green-800),var(--green-950) 70%)}
+.video-poster-clase::before{content:'';position:absolute;inset:0;background:var(--pattern) center/320px repeat;opacity:.07}
+.video-titulo{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:2px;text-align:left;color:#fff}
+.video-titulo strong{font-size:1.02rem;line-height:1.3}
+.video-titulo small{color:rgba(255,255,255,.75);font-size:.85rem}
+.video-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:var(--green-950)}
+.video-externo{display:grid;gap:8px;justify-items:start}
+.evento-descuento{display:grid;gap:4px;color:var(--muted);font-size:.95rem}
+.evento-pago-precio s{color:var(--muted);font-weight:400;font-size:1.2rem;margin-right:6px}
+
+/* Reseñas */
+.estrellas{display:inline-flex;gap:2px;color:#D8D2BF;vertical-align:middle}
+.estrellas .es-llena{color:var(--gold)}
+.resenas{display:grid;gap:20px}
+.resenas-cabecera{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.resenas-cabecera h2{font-size:clamp(1.4rem,2.4vw,1.9rem)}
+.resenas-promedio{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.resenas-promedio strong{font-size:1.25rem;color:var(--green-900)}
+.resenas-lista{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.resena{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.resena-comillas{position:absolute;top:18px;right:18px;color:var(--gold);opacity:.35}
+.resena-texto{display:grid;gap:8px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
+.resena-adjuntos{display:flex;flex-wrap:wrap;gap:8px}
+.resena-adjuntos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.resena-pdf{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:var(--green-900);font-size:.88rem;font-weight:600;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
+.resena-autor{margin-top:auto;display:grid;gap:2px;padding-top:10px;border-top:1px solid #EEF1EF}
+.resena-autor strong{color:var(--green-900)}
+.resena-autor small{color:var(--muted);font-size:.85rem}
+.resenas-mas{display:flex;justify-content:center;margin-top:4px}
+.resenas-mas a:not(.btn){display:inline-flex;align-items:center;gap:6px;color:var(--green-700);font-weight:600}
+.resenas-inicio .resenas-cabecera h2{font-size:clamp(1.6rem,2.8vw,2.3rem)}
+.evento-opinion{background:var(--white);border:1px solid var(--gold);border-radius:22px;padding:24px;box-shadow:var(--shadow);display:grid;gap:10px}
+.evento-opinion h2{font-size:1.4rem}
+.resena-form{display:grid;gap:14px}
+.resena-form-estado{display:grid;gap:10px;justify-items:start}
+.resena-estrellas{border:0;margin:0;padding:0}
+.resena-estrellas legend{font-weight:700;color:var(--green-900);margin-bottom:6px}
+.resena-estrellas>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.resena-estrellas label{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;cursor:pointer;color:#CFC8B2}
+.resena-estrellas label.es-llena{color:var(--gold)}
+.resena-estrellas label:focus-within{outline:2px solid var(--green-700);outline-offset:1px}
+.resena-estrellas input{position:absolute;opacity:0;width:1px;height:1px}
+.resena-etiqueta{margin-left:10px;font-weight:700;color:var(--gold-text);min-width:6em}
+.resena-archivos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.resena-archivo{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:10px;background:var(--green-50);color:var(--green-900);font-size:.88rem;max-width:100%;overflow-wrap:anywhere}
+.resena-archivo button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--green-900)}
+.resena-archivo button:hover{background:var(--white)}
+
+/* Grabaciones y material (administración) */
+.admin-panel h2{display:flex;align-items:center;gap:10px}
+.admin-panel h3{font-size:1.05rem;margin:18px 0 8px}
+.admin-panel h2+h3{margin-top:6px}
+.material-admin,.grabaciones-admin{display:grid;gap:12px}
+.material-lista,.grabaciones-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.material-lista li,.grabaciones-lista li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#FAFBFA}
+.material-lista li>svg{color:var(--green-700);flex:none}
+.material-lista input,.grabacion-datos input{flex:1;min-width:180px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:var(--white)}
+.material-lista small{color:var(--muted);font-size:.84rem;flex-basis:100%;order:3;overflow-wrap:anywhere}
+.material-lista .admin-botones,.grabaciones-lista .admin-botones{margin:0}
+.material-lista .accion-aviso,.grabaciones-lista .accion-aviso{flex-basis:100%}
+.material-subir{align-items:flex-end}
+.grabaciones-lista li.es-oculta{background:#F1F3F2;opacity:.85}
+.grabacion-icono{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--green-900);color:var(--gold);flex:none}
+.grabacion-datos{flex:1;min-width:200px;display:grid;gap:4px}
+.grabacion-datos small{color:var(--muted);font-size:.84rem}
+.grabaciones-zoom{display:grid;gap:14px}
+.grabaciones-zoom section{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.grabaciones-zoom h3{margin:0;font-size:1rem;text-transform:capitalize}
+.grabaciones-zoom ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.grabaciones-zoom li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid #EEF1EF}
+.grabaciones-zoom li>div{display:grid;gap:2px}
+.grabaciones-zoom li small{color:var(--muted);font-size:.84rem}
+.grabaciones-zoom li .accion-aviso{flex-basis:100%}
+.grabaciones-aviso{display:grid;gap:8px;padding:14px 16px;border-radius:14px;background:var(--green-50)}
+.grabaciones-aviso h3{display:flex;align-items:center;gap:8px;margin:0}
+.admin-etiqueta-privada{display:inline-flex;align-items:center;gap:6px;margin-top:8px!important;padding:4px 12px;border-radius:999px;background:#FBF5E3;color:var(--gold-text)!important;font-weight:700;font-size:.88rem}
+.clase-privada-alumno{border-color:var(--gold)}
+.clase-privada-alumno p{margin:0 0 6px;overflow-wrap:anywhere}
+.clase-privada-alumno a{color:var(--green-900);display:inline-flex;align-items:center;gap:4px}
+
+/* Reseñas (administración) */
+.admin-pestanas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.admin-pestanas a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--green-900);font-weight:700;text-decoration:none}
+.admin-pestanas a span{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:var(--green-50);font-size:.8rem}
+.admin-pestanas a[aria-current=page]{background:var(--green-900);color:#fff;border-color:var(--green-900)}
+.admin-pestanas a[aria-current=page] span{background:var(--gold);color:var(--green-950)}
+.admin-pestanas .admin-pestanas-externo{margin-left:auto;border-style:dashed;font-weight:600}
+.resenas-admin{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.resenas-admin>li{display:grid;gap:10px;margin:0}
+.resenas-admin-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.resenas-admin-cabeza>div{display:grid;min-width:0}
+.resenas-admin-cabeza strong{color:var(--green-900);font-size:1.05rem}
+.resenas-admin-cabeza small a{color:var(--muted);overflow-wrap:anywhere}
+.resenas-admin-clase{color:var(--muted);font-size:.92rem}
+.resenas-admin-clase a{color:var(--green-700);font-weight:600}
+.admin-insignia.es-aprobada{margin-left:0;background:#E3F4EC;color:#13734C}
+.admin-insignia.es-rechazada{margin-left:0;background:var(--alert-bg);color:var(--alert)}
+.moderar-resena{display:grid;gap:8px;padding-top:10px;border-top:1px solid #EEF1EF}
+@media (max-width:640px){
+  .clase-contenido,.evento-opinion{padding:18px}
+  .admin-pestanas .admin-pestanas-externo{margin-left:0}
+  .resena{padding:18px}
+}
+
+/* Talleres grabados */
+.talleres-lista{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.taller-tarjeta{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.taller-portada{position:relative;display:block;aspect-ratio:16/9;background:var(--green-950)}
+.taller-portada img{object-fit:cover}
+.taller-portada-vacia{position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);background:radial-gradient(circle at 30% 20%,var(--green-800),var(--green-950) 70%)}
+.taller-cuerpo{flex:1;display:flex;flex-direction:column;gap:8px;padding:20px 22px 22px}
+.taller-cuerpo h2{font-size:1.3rem}
+.taller-cuerpo h2 a{text-decoration:none}
+.taller-cuerpo h2 a:hover{text-decoration:underline}
+.taller-cuerpo>p{color:var(--muted);margin:0}
+.taller-cuerpo .evento-tarjeta-pie{margin-top:auto;padding-top:8px}
+.taller-exclusivo,.lesson-title .eyebrow svg{display:inline-flex;align-items:center;gap:6px;vertical-align:-2px}
+.taller-precio{font-size:1.25rem;font-weight:700;color:var(--green-900)}
+.taller-compra{margin-top:6px}
+.taller-portada-grande{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.taller-portada-grande img{object-fit:cover}
+.video-taller-nombre{flex:1;min-width:160px;overflow-wrap:anywhere;font-weight:600;color:var(--green-900)}
+
+/* Membresía (portal) */
+.membresia-oferta{display:grid;gap:12px;justify-items:start;background:var(--green-900);color:#fff;border-radius:22px;padding:28px;box-shadow:var(--shadow);background-image:linear-gradient(rgba(15,65,49,.94),rgba(15,65,49,.94)),var(--pattern);background-size:auto,320px}
+.membresia-oferta h2,.membresia-oferta .evento-pago-precio{color:#fff}
+.membresia-oferta .evento-pago-precio small,.membresia-oferta .evento-nota{color:rgba(255,255,255,.8)}
+.membresia-oferta .evento-pago-etiqueta{color:var(--gold-light)}
+.membresia-accion{display:grid;gap:10px;justify-items:start}
+.membresia-estado .membresia-accion{margin-top:6px}
+.membresia-beneficios{display:grid;gap:12px}
+.membresia-beneficios h2,.membresia-exclusivo h2{font-size:1.4rem}
+.membresia-beneficios ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.membresia-beneficios li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.membresia-beneficios li svg{flex:none;color:var(--green-700);margin-top:2px}
+.membresia-exclusivo{display:grid;gap:12px}
+.membresia-exclusivo .material-descarga>svg:last-child{margin-left:auto;color:var(--muted)}
+.membresia-youtube{display:grid;gap:10px;justify-items:start;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--cream)}
+.membresia-youtube h2{display:flex;align-items:center;gap:10px;font-size:1.15rem}
+.membresia-youtube p{color:var(--muted)}
+@media (max-width:640px){.membresia-oferta{padding:20px}}
+
+/* Soporte técnico (chat) y saldo a favor */
+.soporte-portal{max-width:820px;gap:32px}
+.soporte-portal h2{font-size:1.4rem;margin-bottom:14px}
+.soporte-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.soporte-ticket{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--white);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.soporte-ticket:hover{border-color:var(--green-700);box-shadow:var(--shadow)}
+.soporte-ticket>svg{flex:none;color:var(--green-700)}
+.soporte-ticket>span:first-of-type{flex:1;min-width:0;display:grid;gap:2px}
+.soporte-ticket strong{color:var(--green-900);overflow-wrap:anywhere}
+.soporte-ticket small{color:var(--muted);font-size:.88rem}
+.soporte-ticket.es-cerrado{background:var(--cream)}
+.soporte-ticket.es-cerrado>svg{color:var(--muted)}
+.admin-insignia.soporte-estado{margin-left:0;flex:none;white-space:nowrap}
+.admin-insignia.soporte-estado.es-abierto{background:#F3EBD2;color:#7A5E0E}
+.admin-insignia.soporte-estado.es-respondido{background:#E3F4EC;color:#13734C}
+.admin-insignia.soporte-estado.es-cerrado{background:#E9ECEA;color:var(--muted)}
+.soporte-nueva-seccion{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.soporte-nueva,.soporte-responder{display:grid;gap:14px;justify-items:stretch}
+.soporte-nueva>.btn{justify-self:start}
+.soporte-botones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.soporte-chat{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.soporte-mensaje{max-width:min(86%,620px);padding:12px 16px 14px;border-radius:18px;background:var(--white);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,65,49,.05)}
+.soporte-mensaje.es-otro{justify-self:start;border-bottom-left-radius:6px}
+.soporte-mensaje.es-mio{justify-self:end;background:var(--green-50);border-color:#CFE2D8;border-bottom-right-radius:6px}
+.soporte-mensaje.es-soporte.es-otro{border-left:3px solid var(--gold)}
+.soporte-mensaje-autor{font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.soporte-mensaje-autor strong{color:var(--green-900)}
+.soporte-mensaje-texto{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:1rem}
+.soporte-cerrado{display:grid;gap:12px;justify-items:start;padding:18px 20px;border-radius:16px;background:var(--cream);border:1px solid var(--line)}
+.soporte-cerrado p{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.soporte-admin{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.soporte-admin-chat{display:grid;gap:20px}
+.soporte-admin-alumno{display:grid;gap:0;position:sticky;top:20px}
+.soporte-admin-alumno h2{font-size:1.15rem;margin-bottom:10px}
+.soporte-admin-alumno p{margin:0 0 8px;overflow-wrap:anywhere}
+.soporte-admin-alumno a{display:inline-flex;align-items:center;gap:6px;color:var(--green-900)}
+.soporte-compras{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.soporte-compras li{display:grid;gap:2px;font-size:.95rem}
+.soporte-compras small{color:var(--muted)}
+.soporte-tabla td[data-titulo="Consulta"] a{text-decoration:none}
+.soporte-tabla td[data-titulo="Consulta"] a:hover{text-decoration:underline}
+.dar-credito{margin:0}
+.admin-seccion{margin-top:28px}
+.admin-seccion h2{font-size:1.3rem;margin-bottom:12px}
+.admin-seccion h2 small{font-size:.95rem;color:var(--muted);font-weight:600}
+.credito-mas{color:#13734C;font-weight:700;white-space:nowrap}
+.credito-menos{color:var(--muted);font-weight:700;white-space:nowrap}
+.cuenta-saldo{display:grid;gap:10px;background:var(--white);border:1px solid var(--green-700);border-radius:22px;padding:24px;box-shadow:var(--shadow);max-width:820px}
+.cuenta-saldo h2{display:flex;align-items:center;gap:10px;font-size:1.35rem}
+.cuenta-movimientos{list-style:none;margin:6px 0 0;padding:0;display:grid}
+.cuenta-movimientos li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #EEF1EF}
+.cuenta-movimientos li>span:first-child{display:grid;gap:2px;min-width:0}
+.cuenta-movimientos small{color:var(--muted);font-size:.88rem}
+@media (max-width:980px){
+  .soporte-admin{grid-template-columns:1fr}
+  .soporte-admin-alumno{position:static}
+}
+@media (max-width:640px){
+  .soporte-nueva-seccion,.cuenta-saldo{padding:18px}
+  .soporte-mensaje{max-width:94%}
+  .soporte-ticket{flex-wrap:wrap;padding:14px}
+  .soporte-ticket>span:first-of-type{flex-basis:calc(100% - 40px)}
+}
+
+/* Menús: pendientes de la administración y navegación del portal con más secciones */
+.admin-nav-pendientes{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:auto;padding:0 6px;border-radius:99px;background:var(--gold);color:var(--green-950);font-size:.75rem;font-weight:800;line-height:1}
+.admin-menu .admin-nav-pendientes{margin-left:2px}
+.por-atender{border-color:var(--gold);background:#FFFCF2}
+.por-atender h2{font-size:1.2rem;margin-bottom:8px}
+.por-atender ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.por-atender a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:var(--green-900)}
+.portal-cuenta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
+.portal-aviso-telefono{padding-top:20px}
+.portal-aviso-telefono .evento-nota{max-width:none;padding:12px 16px;border-radius:14px;background:#FFF7E0;border:1px solid #EAD9A4;color:var(--ink)}
+.portal-aviso-telefono a{color:var(--green-900);font-weight:700}
+@media (max-width:1100px){.portal-nav .solo-ancho{display:none}}
+@media (max-width:900px){
+  .portal-nav{gap:2px}
+  .portal-nav a{flex-direction:column;gap:2px;min-height:52px;padding:6px 8px;font-size:.78rem;line-height:1.1}
+}
+@media (max-width:640px){
+  .portal-header .header-inner{flex-wrap:wrap;justify-content:center;min-height:0;padding:8px 0 2px;gap:2px}
+  .portal-header .brand-logo{height:38px}
+  .portal-nav{width:100%;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
+  .portal-nav::-webkit-scrollbar{display:none}
+  /* El espacio que sobra se reparte entre los enlaces; así caben los 7 (con «Admin») desde 360 px. */
+  .portal-nav a{flex:1 0 auto;padding:6px 2px}
+}
+
+/* Inicio del portal: «Más para ti» */
+.extras-grid{list-style:none;margin:0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.extra-card{display:flex;flex-direction:column;gap:10px;height:100%;padding:24px;background:var(--white);border:1px solid var(--line);border-radius:22px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .25s var(--ease),border-color .25s}
+.extra-card:hover{transform:translateY(-3px);border-color:var(--green-700)}
+.extra-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--green-900);color:var(--gold)}
+.extra-card h3{font-size:1.25rem}
+.extra-card p{color:var(--muted);flex:1}
+.extra-go{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--green-900)}
+.extra-card:hover .extra-go svg{transform:translateX(3px)}
+.extra-go svg{transition:transform .25s var(--ease)}
+
+/* Clases privadas 1 a 1 */
+.privada-lista{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.privada-tarjeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 20px;padding:20px 22px;background:var(--white);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:18px;box-shadow:var(--shadow)}
+.privada-tarjeta.es-confirmada{border-left-color:var(--green-700)}
+.privada-tarjeta h3{font-size:1.2rem;margin-bottom:6px}
+.privada-tarjeta .evento-fecha{margin:2px 0!important}
+.privada-tema{margin-top:8px!important;color:var(--muted);max-width:52ch}
+.privada-tarjeta-pie{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px}
+.privada-descripcion{color:var(--muted);margin-bottom:12px}
+.privada-descripcion p+p{margin-top:10px}
+.privada-precio{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.privada-precio li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.privada-precio svg{flex:none;margin-top:3px;color:var(--green-700)}
+.privada-precio a{color:var(--green-900);font-weight:700}
+.privada-solicitud-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.privada-solicitudes{list-style:none;margin:0;padding:0;display:grid}
+.privada-solicitudes li{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.privada-solicitudes li>span:first-child{display:grid;gap:2px;min-width:0}
+.privada-solicitudes strong{overflow-wrap:anywhere;color:var(--green-900)}
+.privada-solicitudes small{color:var(--muted);font-size:.88rem}
+.privada-solicitud-acciones{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.privada-admin-lista{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:14px}
+.privada-admin-lista>li{display:grid;gap:12px;margin:0}
+.privada-admin-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.privada-admin-cabeza>div{display:grid;gap:2px}
+.privada-admin-cabeza small{color:var(--muted)}
+.privada-admin-cabeza a{display:inline-flex;align-items:center;gap:4px;color:var(--green-900)}
+.privada-admin-datos{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+.privada-admin-datos dt{font-weight:700;color:var(--green-900);font-size:.9rem}
+.privada-admin-datos dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.programar-clase{display:grid;gap:12px;margin-top:6px}
+.privada-historial-titulo{display:inline;font-size:1.3rem}
+.admin-seccion>details>summary{cursor:pointer}
+@media (max-width:640px){
+  .privada-tarjeta-pie{flex-direction:row;align-items:center;width:100%}
+  .privada-admin-datos{grid-template-columns:1fr}
+  .privada-solicitudes li{flex-direction:column}
+  .privada-solicitud-acciones{flex-direction:row;align-items:center}
+}
+@media (min-width:1000px){
+  .admin-nav{overflow-y:auto;scrollbar-width:thin}
+  .admin-nav nav{gap:2px}
+  .admin-nav nav a,.admin-nav nav button{min-height:42px;padding:8px 14px}
+}

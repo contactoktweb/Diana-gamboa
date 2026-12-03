@@ -4,6 +4,7 @@ import { CATEGORIAS, NIVELES, type Categoria } from '@/data/reto';
 import { getContenido } from '@/lib/contenido';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { nombreItem } from '@/lib/reto/nombres';
+import { pendientesAdmin } from '@/lib/pendientes';
 
 interface Resumen {
   alumnos: number; alumnos_7d: number; alumnos_30d: number; novedades: number;
@@ -32,7 +33,12 @@ function Barras({ filas, sufijo = '', vacio }: { filas: { etiqueta: string; valo
 
 export default async function ResumenPage() {
   const supabase = await supabaseServidor();
-  const { rutas, biblioteca } = await getContenido();
+  const [{ rutas, biblioteca }, pendientes] = await Promise.all([getContenido(), pendientesAdmin()]);
+  const porAtender = [
+    pendientes.soporte > 0 && { href: '/admin/soporte', texto: `${pendientes.soporte} ${pendientes.soporte === 1 ? 'consulta de soporte' : 'consultas de soporte'} por responder` },
+    pendientes.privadas > 0 && { href: '/admin/clases-privadas', texto: `${pendientes.privadas} ${pendientes.privadas === 1 ? 'solicitud' : 'solicitudes'} de clase privada` },
+    pendientes.resenas > 0 && { href: '/admin/resenas', texto: `${pendientes.resenas} ${pendientes.resenas === 1 ? 'reseña' : 'reseñas'} por revisar` },
+  ].filter(x => x !== false);
   let r = VACIO;
   let ultimos: { id: string; nombre: string; correo: string; creado_en: string; primer_nivel: string | null; primer_puntaje: number | null }[] = [];
   let partidas: { id: string; usuario_id: string | null; inicio: string; puntaje: number | null; nivel: string | null }[] = [];
@@ -62,6 +68,11 @@ export default async function ResumenPage() {
       <h1>Resumen de la academia</h1>
       <p>Cómo crece la academia y qué necesitan aprender tus alumnos.</p>
     </header>
+
+    {porAtender.length > 0 && <section className="admin-panel por-atender" aria-labelledby="por-atender-titulo">
+      <h2 id="por-atender-titulo">Por atender</h2>
+      <ul>{porAtender.map(x => <li key={x.href}><Link href={x.href}>{x.texto} <ArrowRight size={16} aria-hidden="true" /></Link></li>)}</ul>
+    </section>}
 
     <section className="cifras" aria-label="Cifras principales">
       <Link href="/admin/alumnos" className="cifra es-enlace"><span>Alumnos registrados</span><strong>{r.alumnos}</strong><small>+{r.alumnos_7d} en los últimos 7 días · +{r.alumnos_30d} en 30 días</small><em>Ver la lista <ArrowRight size={16} aria-hidden="true" /></em></Link>

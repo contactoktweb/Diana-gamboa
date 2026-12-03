@@ -4,9 +4,10 @@ import CrearAlumno from '@/components/admin/CrearAlumno';
 import { envioPropio } from '@/lib/correo/enviar';
 import { NIVELES } from '@/data/reto';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { enlaceWhatsApp } from '@/lib/telefono';
 
 interface Alumno {
-  id: string; nombre: string; correo: string; rol: 'alumno' | 'admin' | 'moderador'; creado_en: string; acepta_novedades: boolean;
+  id: string; nombre: string; correo: string; rol: 'alumno' | 'admin' | 'moderador'; creado_en: string; acepta_novedades: boolean; telefono?: string | null;
   pais: string | null; primer_nivel: string | null; primer_puntaje: number | null; ultimo_nivel: string | null; ultimo_puntaje: number | null; retos_completos: number;
 }
 
@@ -34,7 +35,7 @@ export default async function AlumnosPage({ searchParams }: Props) {
     </header>
 
     <form className="admin-filtros" method="get">
-      <label className="editor-campo"><span className="editor-etiqueta">Buscar por nombre o correo</span><input name="busqueda" defaultValue={filtros.busqueda} placeholder="Ej.: maría o @gmail.com" /></label>
+      <label className="editor-campo"><span className="editor-etiqueta">Buscar por nombre, correo o teléfono</span><input name="busqueda" defaultValue={filtros.busqueda} placeholder="Ej.: maría, @gmail.com o 300" /></label>
       <label className="editor-campo"><span className="editor-etiqueta">Nivel inicial</span>
         <select name="nivel" defaultValue={filtros.nivel}><option value="">Todos</option>{NIVELES.map(n => <option key={n.nombre}>{n.nombre}</option>)}<option>Sin reto</option></select></label>
       <label className="editor-campo"><span className="editor-etiqueta">Registrados desde</span><input type="date" name="desde" defaultValue={filtros.desde} /></label>
@@ -58,10 +59,10 @@ export default async function AlumnosPage({ searchParams }: Props) {
     {alumnos.length === 0
       ? <p className="admin-vacio">{supabase ? 'No hay alumnos que coincidan.' : 'Cuando Supabase esté conectado, aquí aparecerán los alumnos registrados.'}</p>
       : <div className="admin-tabla-contenedor"><table className="admin-tabla">
-        <thead><tr><th>Nombre</th><th>Correo</th><th>Registro</th><th>Nivel inicial</th><th>Nivel actual</th><th>Novedades</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Contacto</th><th>Registro</th><th>Nivel inicial</th><th>Nivel actual</th><th>Novedades</th><th><span className="sr-only">Acciones</span></th></tr></thead>
         <tbody>{alumnos.map(a => <tr key={a.id}>
           <td data-titulo="Nombre"><strong>{a.nombre}</strong>{a.rol === 'admin' && <span className="admin-insignia">Administración</span>}{a.rol === 'moderador' && <span className="admin-insignia">Moderador</span>}{a.pais && <small>{a.pais}</small>}</td>
-          <td data-titulo="Correo"><a href={`mailto:${a.correo}`}>{a.correo}</a></td>
+          <td data-titulo="Contacto"><a href={`mailto:${a.correo}`}>{a.correo}</a>{a.telefono && <small><a href={enlaceWhatsApp(a.telefono)} target="_blank" rel="noopener noreferrer" title="Escribir por WhatsApp">{a.telefono}</a></small>}</td>
           <td data-titulo="Registro">{fecha(a.creado_en)}</td>
           <td data-titulo="Nivel inicial">{a.primer_nivel ? <>{a.primer_nivel} ({a.primer_puntaje}/20)<small><a href={`/admin/reto?usuario=${a.id}&estado=todos`}>Ver {a.retos_completos === 1 ? 'su reto' : `sus ${a.retos_completos} retos`}</a></small></> : <span className="admin-tenue">Sin reto</span>}</td>
           <td data-titulo="Nivel actual">{a.ultimo_nivel && a.retos_completos > 1 ? `${a.ultimo_nivel} (${a.ultimo_puntaje}/20)` : <span className="admin-tenue">—</span>}</td>

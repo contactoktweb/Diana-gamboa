@@ -16,7 +16,12 @@ export default async function PortalLayout({ children }: { children: React.React
     <footer className="portal-footer"><div className="wrap">
       <p className="portal-motto">{portal.lema}</p>
       <p>{g.avisoEducativo}</p>
-      {supabaseActivo && <p className="portal-cuenta"><Link href="/portal/cuenta">Mi cuenta</Link></p>}
+      {supabaseActivo && <nav className="portal-cuenta" aria-label="Más secciones del portal">
+        <Link href="/portal/cuenta">Mi cuenta</Link>
+        <Link href="/portal/clases-privadas">Clases privadas 1 a 1</Link>
+        <Link href="/portal/membresia">Membresía</Link>
+        <Link href="/portal/soporte">Soporte</Link>
+      </nav>}
     </div></footer>
   </div>;
 }

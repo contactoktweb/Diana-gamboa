@@ -6,6 +6,7 @@ import { enviarCorreo, envioPropio } from '@/lib/correo/enviar';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { traducirError } from '@/lib/supabase/errores';
 import { urlDelSitio } from '@/lib/sitio';
+import { AVISO_TELEFONO, limpiarTelefono, telefonoValido } from '@/lib/telefono';
 
 type Resultado = { ok: true; entrar?: boolean } | { ok: false; error: string };
 
@@ -20,15 +21,18 @@ const correoValido = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) && c
 const destinoSeguro = (d: string) => (d.startsWith('/') && !d.startsWith('//') ? d : '/portal');
 
 /** Registro con correo: crea la cuenta y envía la confirmación con Resend. */
-export async function registrar(datos: { nombre: string; correo: string; clave: string; novedades: boolean; next: string }): Promise<Resultado> {
+export async function registrar(datos: { nombre: string; correo: string; clave: string; novedades: boolean; next: string; telefono: string }): Promise<Resultado> {
   const admin = supabaseAdmin();
   if (!envioPropio || !admin) return { ok: false, error: 'El registro no está disponible en este momento.' };
   const nombre = datos.nombre.trim().slice(0, 80);
   const correo = datos.correo.trim().toLowerCase();
+  const telefono = limpiarTelefono(String(datos.telefono ?? ''));
   if (!nombre || !correoValido(correo)) return { ok: false, error: 'Revisa tu nombre y tu correo.' };
+  if (!telefonoValido(telefono)) return { ok: false, error: AVISO_TELEFONO };
   if (datos.clave.length < 8) return { ok: false, error: 'La contraseña debe tener al menos 8 caracteres.' };
 
-  const metadatos = { nombre, acepta_terminos: 'true', acepta_novedades: datos.novedades ? 'true' : 'false' };
+  // El teléfono queda en el perfil del alumno (lo copia la base de datos al crear la cuenta).
+  const metadatos = { nombre, telefono, acepta_terminos: 'true', acepta_novedades: datos.novedades ? 'true' : 'false' };
   const sitio = await urlDelSitio();
 
   // Sin confirmación de correo: la cuenta queda lista y entra de inmediato (sin enviar correos, para no gastar cuota).

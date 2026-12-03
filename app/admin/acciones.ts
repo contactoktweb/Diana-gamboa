@@ -9,6 +9,8 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { correoProvisional } from '@/lib/correo/plantillas';
 import { enviarCorreo, envioPropio } from '@/lib/correo/enviar';
 import { urlDelSitio } from '@/lib/sitio';
+import { AVISO_TELEFONO, limpiarTelefono, telefonoValido } from '@/lib/telefono';
+import { cancelarSuscripcionDe } from '@/lib/membresia';
 
 type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -70,7 +72,7 @@ function claveProvisional() {
 }
 
 /** Crea la cuenta de un alumno con una contraseña provisional y se la envía por correo. */
-export async function crearAlumnoProvisional(nombreIngresado: string, correoIngresado: string): Promise<Resultado> {
+export async function crearAlumnoProvisional(nombreIngresado: string, correoIngresado: string, telefonoIngresado = ''): Promise<Resultado> {
   const c = await clienteAdmin();
   if ('error' in c) return { ok: false, error: c.error! };
   const admin = supabaseAdmin();
@@ -78,9 +80,11 @@ export async function crearAlumnoProvisional(nombreIngresado: string, correoIngr
   const nombre = nombreIngresado.trim().slice(0, 80);
   const correo = correoIngresado.trim().toLowerCase();
   if (!nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return { ok: false, error: 'Revisa el nombre y el correo.' };
+  const telefono = limpiarTelefono(telefonoIngresado);
+  if (telefono && !telefonoValido(telefono)) return { ok: false, error: AVISO_TELEFONO };
 
   const clave = claveProvisional();
-  const { error } = await admin.auth.admin.createUser({ email: correo, password: clave, email_confirm: true, user_metadata: { nombre, debe_cambiar_clave: true } });
+  const { error } = await admin.auth.admin.createUser({ email: correo, password: clave, email_confirm: true, user_metadata: { nombre, debe_cambiar_clave: true, ...(telefono ? { telefono } : {}) } });
   if (error) return { ok: false, error: /already|registered|exists/i.test(error.message) ? 'Ya existe una cuenta con ese correo.' : 'No se pudo crear la cuenta: ' + error.message };
   try {
     const sitio = await urlDelSitio();
@@ -105,6 +109,8 @@ export async function cambiarModerador(usuario: string, moderador: boolean): Pro
 export async function eliminarUsuario(usuario: string): Promise<Resultado> {
   const c = await clienteAdmin();
   if ('error' in c) return { ok: false, error: c.error! };
+  // Si tenía membresía con tarjeta, se cancela primero para que Stripe no le siga cobrando.
+  try { await cancelarSuscripcionDe(usuario); } catch (e) { return { ok: false, error: `No se eliminó: ${(e as Error).message}` }; }
   const { error } = await c.supabase.rpc('admin_eliminar_usuario', { p_usuario: usuario });
   if (error) return { ok: false, error: error.message };
   revalidatePath('/admin/alumnos');

@@ -15,6 +15,8 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
+import { resenasAprobadas } from '@/lib/resenas';
+import ListaResenas from '@/components/resenas/ListaResenas';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
@@ -32,7 +34,7 @@ export default async function EventoPublicoPage({ params }: Props) {
   const { slug } = await params;
   const [e] = await eventosPublicos(slug);
   if (!e) notFound();
-  const [sesion, hayCupo] = await Promise.all([getSesion(), hayCupoPublico(e)]);
+  const [sesion, hayCupo, resenas] = await Promise.all([getSesion(), hayCupoPublico(e), resenasAprobadas({ eventoId: e.id, limite: 12 })]);
   const portal = `/portal/eventos/${e.slug}`;
   let pagado = false;
   if (sesion) {
@@ -118,6 +120,9 @@ export default async function EventoPublicoPage({ params }: Props) {
           <p className="evento-nota">La clase es en vivo y se abre dentro de la web: no necesitas instalar nada.</p>
           {llamado(false)}
         </section>}
+        <ListaResenas resenas={resenas} titulo="Opiniones de quienes tomaron esta clase" mostrarClase={false} id="resenas-evento">
+          <p className="resenas-mas"><Link href="/opiniones">Ver todas las opiniones de la academia <ArrowRight size={16} aria-hidden="true" /></Link></p>
+        </ListaResenas>
         {e.aviso && <aside className="evento-riesgo" aria-label="Aviso de riesgo">
           <h2><AlertTriangle size={20} aria-hidden="true" /> Aviso de riesgo</h2>
           <Parrafos texto={e.aviso} />

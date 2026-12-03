@@ -3,7 +3,7 @@
  * dorado, fondo marfil y la tipografía de la marca (con alternativas para el correo).
  */
 
-const esc = (s: string) => s.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]!));
+export const esc = (s: string) => s.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]!));
 
 interface Marco {
   sitio: string;
@@ -280,5 +280,20 @@ export function correoNuevoGrupo({ sitio, nombre, evento, fechas, hora, enlace }
       boton: { texto: 'Reserva tu cupo', enlace },
       nota: 'Nos vemos en clase,<br><strong style="color:#0F4131">Diana Gamboa</strong><br><br>Recibes este correo porque tienes una cuenta en la Academia Diana Gamboa. Este taller es educativo y no es asesoría financiera.' }),
     texto: textoPlano(titulo, parrafos, [`Reserva tu cupo: ${enlace}`, '', 'Nos vemos en clase,', 'Diana Gamboa']),
+  };
+}
+
+/**
+ * Correo sencillo con el estilo de la academia (soporte, grabaciones, reseñas, clases privadas…).
+ * Los párrafos pueden llevar <strong>; todo texto que venga de una persona se pasa antes por esc().
+ */
+export function correoGenerico({ sitio, asunto, previa, etiqueta, titulo, parrafos, boton, nota }: {
+  sitio: string; asunto: string; previa: string; etiqueta: string; titulo: string; parrafos: string[];
+  boton?: { texto: string; enlace: string }; nota?: string;
+}) {
+  return {
+    asunto,
+    html: marco({ sitio, previa, etiqueta, titulo, parrafos, boton, nota: nota ?? '¿Tienes alguna duda? Escríbenos desde <strong>Soporte</strong> en tu portal o a hola@dianagamboa.com.' }),
+    texto: textoPlano(titulo, parrafos, boton ? [`${boton.texto}: ${boton.enlace}`] : []),
   };
 }

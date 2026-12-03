@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Wallet } from 'lucide-react';
 import MiCuenta from '@/components/MiCuenta';
+import Hora from '@/components/soporte/Hora';
 import { getSesion } from '@/lib/sesion';
 import { supabaseActivo } from '@/lib/supabase/config';
+import { movimientosDe, saldoDe, TIPO_CREDITO } from '@/lib/creditos';
+import { precioTexto } from '@/lib/eventos/formato';
 
 export const metadata: Metadata = { title: 'Mi cuenta | Portal del Alumno' };
 
@@ -12,6 +15,8 @@ export default async function CuentaPage() {
   if (!supabaseActivo) redirect('/portal');
   const sesion = await getSesion();
   if (!sesion?.perfil) redirect('/ingresar?next=/portal/cuenta');
+  // Saldo a favor: la sección aparece solo si la persona alguna vez tuvo saldo.
+  const [saldo, movimientos] = await Promise.all([saldoDe(sesion.id), movimientosDe(sesion.id, 12)]);
   return <>
     <section className="lesson-head">
       <div className="wrap">
@@ -24,6 +29,18 @@ export default async function CuentaPage() {
         <p className="lead-sm">Tus datos, tus preferencias de correo y algunas preguntas opcionales para conocerte mejor.</p>
       </div>
     </section>
-    <div className="wrap lesson-body"><MiCuenta perfil={sesion.perfil} /></div>
+    <div className="wrap lesson-body">
+      {movimientos.length > 0 && <section id="saldo" className="cuenta-saldo" aria-labelledby="saldo-titulo">
+        <h2 id="saldo-titulo"><Wallet size={22} aria-hidden="true" /> Tu saldo a favor: {precioTexto(saldo)}</h2>
+        <p className="evento-nota">{saldo > 0
+          ? 'Se descuenta solo en tu próxima compra de clases privadas, talleres o eventos: al pagar verás cuánto se usa.'
+          : 'Ya usaste todo tu saldo. Aquí queda el historial.'}</p>
+        <ul className="cuenta-movimientos">{movimientos.map(m => <li key={m.id}>
+          <span><strong>{TIPO_CREDITO[m.tipo]}</strong>{m.motivo && <small>{m.motivo}</small>}<small><Hora iso={m.creado_en} /></small></span>
+          <span className={m.monto_centavos > 0 ? 'credito-mas' : 'credito-menos'}>{m.monto_centavos > 0 ? '+' : '−'}{precioTexto(Math.abs(m.monto_centavos))}</span>
+        </li>)}</ul>
+      </section>}
+      <MiCuenta perfil={sesion.perfil} />
+    </div>
   </>;
 }

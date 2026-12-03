@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, UserPlus } from 'lucide-react';
+import { ArrowLeft, Clapperboard, MessageCircle, UserPlus, UserRound } from 'lucide-react';
 import InscribirAlumno from '@/components/admin/InscribirAlumno';
 import CopiarTexto from '@/components/admin/CopiarTexto';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -14,6 +14,9 @@ import { planRecordatorios } from '@/lib/eventos/recordatorios';
 import { enlaceUnirse, partesClave, zoomApiActiva, zoomSdkActivo } from '@/lib/zoom';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { diaLargo, fechaEvento, horaEnZona, precioTexto, type EstadoInscripcion, type Evento } from '@/lib/eventos/formato';
+import MaterialAdmin, { type MaterialFila } from '@/components/admin/MaterialAdmin';
+import GrabacionesAdmin, { type GrabacionFila } from '@/components/admin/GrabacionesAdmin';
+import { enlaceWhatsApp } from '@/lib/telefono';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,9 +46,22 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
     (servidor ?? supabase).from('perfiles').select('nombre, correo').order('nombre').limit(5000),
   ]);
   if (!e) notFound();
+  // Material, grabaciones y (en clases 1 a 1) el alumno de la clase. Si las tablas aún no existen, responden vacío.
+  const [{ data: materiales }, { data: grabaciones }, { data: clase }] = await Promise.all([
+    servidor ? servidor.from('materiales').select('id, titulo, nombre_archivo, tamano').eq('evento_id', id).order('orden').order('creado_en') : Promise.resolve({ data: null }),
+    servidor ? servidor.from('grabaciones').select('id, titulo, origen, enlace, inicio, duracion_min, visible').eq('evento_id', id).order('inicio', { ascending: true, nullsFirst: false }).order('creado_en') : Promise.resolve({ data: null }),
+    servidor && e.privada ? servidor.from('clases_privadas').select('nombre, correo, tema, duracion_min').eq('evento_id', id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
   const alumnos = (perfiles ?? []).filter(p => p.correo).map(p => ({ nombre: (p.nombre as string) || (p.correo as string), correo: (p.correo as string).toLowerCase() }));
   const filas = (data as Fila[]) ?? [];
   const pagadas = filas.filter(f => f.estado === 'pagada');
+  // Teléfono de la cuenta del alumno cuando no lo escribió al pagar.
+  const sinTelefono = pagadas.filter(f => !f.telefono).map(f => f.correo.toLowerCase());
+  if (servidor && sinTelefono.length) {
+    const { data: tels } = await servidor.from('perfiles').select('correo, telefono').in('correo', sinTelefono);
+    const porCorreo = new Map((tels ?? []).filter(t => t.telefono).map(t => [(t.correo as string).toLowerCase(), t.telefono as string]));
+    for (const f of pagadas) if (!f.telefono) f.telefono = porCorreo.get(f.correo.toLowerCase()) ?? null;
+  }
   // Enlaces temporales (1 hora) a los comprobantes, que están en un espacio privado.
   const comprobantes = new Map<string, string>();
   const conComprobante = filas.filter(f => f.comprobante && (f.estado === 'verificacion' || f.estado === 'pagada'));
@@ -77,6 +93,7 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
   return <>
     <p><Link href="/admin/eventos" className="admin-volver"><ArrowLeft size={16} aria-hidden="true" /> Eventos</Link></p>
     <header className="admin-cabecera"><h1>{e.titulo}</h1>
+      {e.privada && <p className="admin-etiqueta-privada"><UserRound size={16} aria-hidden="true" /> Clase privada 1 a 1 · no aparece en la lista de eventos</p>}
       <div className="enlace-compartir">
         <span>Enlace para compartir:</span>
         <a href={`${sitio}/portal/eventos/${e.slug}`} target="_blank" rel="noopener noreferrer"><strong>{`${sitio}/portal/eventos/${e.slug}`}</strong></a>
@@ -92,11 +109,30 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
       <div className="cifra"><span>Lista de espera</span><strong>{filas.filter(f => f.estado === 'espera').length}</strong><small>Con cupos agotados</small></div>
     </section>
 
+    {e.privada && <section className="admin-panel clase-privada-alumno">
+      <h2>Alumno de la clase</h2>
+      {clase ? <>
+        <p><strong>{(clase.nombre as string) || (clase.correo as string)}</strong> · <a href={`mailto:${clase.correo}`}>{clase.correo as string}</a>
+          {pagadas[0]?.telefono && <> · <a href={enlaceWhatsApp(pagadas[0].telefono)} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} aria-hidden="true" /> WhatsApp</a></>}</p>
+        {clase.tema && <p className="admin-nota">Tema: {clase.tema as string}</p>}
+        <p className="admin-nota">{pagadas.length ? 'Ya tiene su cupo confirmado: ve la sala de Zoom, el material y la grabación en su portal.' : 'Todavía no ha confirmado ni pagado su clase. Envíale el enlace de arriba (solo él o ella puede abrirlo con su cuenta).'}</p>
+      </> : <p className="admin-nota">No se encontró el alumno de esta clase (revisa que el script de Supabase esté ejecutado).</p>}
+    </section>}
+
     {conLanzamiento && espera && general && <LanzamientoAdmin eventoId={e.id} enlace={`${sitio}/portal/eventos/${e.slug}`} prioridad={Boolean(e.solo_lista_espera && e.lista_de)}
       listaNombre={listaNombre ? `${listaNombre.titulo} · ${listaNombre.fecha}` : ''} espera={espera} general={general} abierto={Boolean(e.aviso_publico_en)} limite={LIMITE_AVISOS} />}
     <SalaZoomAdmin eventoId={e.id} slug={e.slug} sala={sala ? { reunion: sala.reunion as string, clave: partesClave(sala.clave as string).codigo } : null}
       enlace={sala ? enlaceUnirse(sala.reunion as string, sala.clave as string) : ''} sdkActivo={zoomSdkActivo} apiActiva={zoomApiActiva} />
     <RecordatoriosAdmin eventoId={e.id} filas={recordatorios} activos={e.recordatorios !== false} cron={Boolean(process.env.CRON_SECRET)} inscritos={new Set(pagadas.map(f => f.correo.toLowerCase())).size} />
+
+    <section className="admin-panel" aria-labelledby="contenido-clase">
+      <h2 id="contenido-clase"><Clapperboard size={20} aria-hidden="true" /> Grabación y material de la clase</h2>
+      <h3>Grabaciones</h3>
+      <GrabacionesAdmin eventoId={e.id} grabaciones={(grabaciones ?? []) as GrabacionFila[]} zoomApi={zoomApiActiva} conSala={Boolean(sala)}
+        inscritos={new Set(pagadas.map(f => f.correo.toLowerCase())).size} hayMaterial={Boolean(materiales?.length)} />
+      <h3>PDF y archivos descargables</h3>
+      <MaterialAdmin eventoId={e.id} materiales={(materiales ?? []) as MaterialFila[]} />
+    </section>
 
     {GRUPOS.map(g => {
       const lista = filas.filter(f => f.estado === g.estado);

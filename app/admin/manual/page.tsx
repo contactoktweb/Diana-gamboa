@@ -10,6 +10,7 @@ const INDICE = [
   ['alumnos', 'Alumnos y descargas'],
   ['correos', 'Correos'],
   ['reto', 'El Reto de la Gráfica'],
+  ['academia', 'Clases 1 a 1, talleres, membresía y soporte'],
   ['privacidad', 'Privacidad y buenas prácticas'],
   ['problemas', 'Si algo no funciona'],
 ] as const;
@@ -163,8 +164,28 @@ export default function ManualPage() {
       <p>Todo se guarda automáticamente mientras la persona juega: si abandona a la mitad, la partida aparece como «Sin terminar».</p>
     </section>
 
+    <section id="academia">
+      <h2>8. Clases 1 a 1, talleres, membresía y soporte</h2>
+      <dl className="manual-recetas">
+        <dt>Clases privadas 1 a 1</dt>
+        <dd>Los alumnos la piden desde su portal (tema, cuándo pueden y su WhatsApp) y te llega un correo. Acuerda la fecha con ellos y, en <strong>Clases 1 a 1</strong>, pulsa «Programar esta clase»: eliges fecha, hora, duración y valor, y se crea la sala de Zoom. Al alumno le llega un correo para confirmarla y pagarla; solo él y tú la ven. Con valor 0 queda confirmada de una vez.</dd>
+        <dt>Grabación y PDF de una clase</dt>
+        <dd>En la página de cada evento (o en «Gestionar» de una clase 1 a 1), sección «Grabación y material»: busca la grabación en la nube de Zoom y publícala, y sube el PDF. Solo la ven quienes pagaron.</dd>
+        <dt>Reseñas</dt>
+        <dd>Después de la clase, los alumnos pueden dejar su opinión (con fotos o PDF). Te llega un correo y queda en <strong>Reseñas</strong> «por revisar»: apruébala para publicarla en la web y en el portal, recházala o elimínala.</dd>
+        <dt>Talleres grabados</dt>
+        <dd>En <strong>Talleres grabados</strong> crea el taller, sube el video editado (hasta 50 MB; si pesa más, súbelo a YouTube como «oculto» o a Vimeo y pega el enlace) y el PDF. Puede ser de pago único, solo para miembros o gratis.</dd>
+        <dt>Membresía</dt>
+        <dd>En <strong>Membresía</strong> defines el valor mensual o anual, los beneficios y el % de descuento en clases 1 a 1 y talleres. Se cobra sola cada periodo con Stripe y el alumno la cancela cuando quiera. A los miembros del canal de YouTube actívales la membresía a mano.</dd>
+        <dt>Soporte</dt>
+        <dd>Los alumnos escriben desde «Soporte» en su portal y te llega un correo. Responde en <strong>Soporte</strong>: al alumno le llega tu respuesta por correo. Al cerrar la consulta, el chat queda solo para leer.</dd>
+        <dt>Saldo a favor en lugar de devolución</dt>
+        <dd>Dentro de cada consulta (o en <strong>Saldo a favor</strong>) puedes darle saldo al alumno: se descuenta solo en su próxima compra y lo ve en «Mi cuenta». Las devoluciones de dinero se siguen haciendo desde Stripe.</dd>
+      </dl>
+    </section>
+
     <section id="privacidad">
-      <h2>8. Privacidad y buenas prácticas</h2>
+      <h2>9. Privacidad y buenas prácticas</h2>
       <ul>
         <li>Cada alumno solo ve sus propios datos. Solo las cuentas administradoras ven los datos de todos.</li>
         <li>No compartas tu contraseña: la cuenta de administración es solo tuya.</li>
@@ -174,7 +195,7 @@ export default function ManualPage() {
     </section>
 
     <section id="problemas">
-      <h2>9. Si algo no funciona</h2>
+      <h2>10. Si algo no funciona</h2>
       <dl className="manual-recetas">
         <dt>Guardé y no veo el cambio en la web</dt>
         <dd>Recarga la página. En el celular, cierra la pestaña y vuelve a abrirla.</dd>

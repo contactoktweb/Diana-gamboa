@@ -7,6 +7,8 @@ import { supabaseServidor } from '@/lib/supabase/servidor';
 export interface Perfil {
   id: string; nombre: string; correo: string; rol: 'alumno' | 'admin' | 'moderador';
   acepta_novedades: boolean; pais: string | null; experiencia: string | null; intereses: string | null;
+  /** Teléfono o WhatsApp con indicativo (se pide al registrarse). */
+  telefono?: string | null;
 }
 
 /** Usuario con sesión iniciada y su perfil (null si no hay sesión o Supabase no está configurado). */
@@ -17,8 +19,8 @@ export const getSesion = cache(async (): Promise<{ id: string; correo: string; d
   const { data } = await supabase.auth.getClaims();
   const c = data?.claims;
   if (!c?.sub) return null;
-  const { data: perfil } = await supabase.from('perfiles')
-    .select('id, nombre, correo, rol, acepta_novedades, pais, experiencia, intereses').eq('id', c.sub).maybeSingle();
+  // «*»: así una columna nueva (por ejemplo, el teléfono) no rompe el inicio de sesión si aún no existe en la base de datos.
+  const { data: perfil } = await supabase.from('perfiles').select('*').eq('id', c.sub).maybeSingle();
   const meta = (c.user_metadata ?? {}) as Record<string, unknown>;
   return { id: c.sub, correo: typeof c.email === 'string' ? c.email : '', debeCambiarClave: Boolean(meta.debe_cambiar_clave), perfil: (perfil as Perfil | null) ?? null };
 });

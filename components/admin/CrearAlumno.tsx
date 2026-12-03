@@ -15,7 +15,7 @@ export default function CrearAlumno({ disponible }: { disponible: boolean }) {
     const d = new FormData(ev.currentTarget);
     const form = ev.currentTarget;
     iniciar(async () => {
-      const r = await crearAlumnoProvisional(String(d.get('nombre') ?? ''), String(d.get('correo') ?? ''));
+      const r = await crearAlumnoProvisional(String(d.get('nombre') ?? ''), String(d.get('correo') ?? ''), String(d.get('telefono') ?? ''));
       setMensaje(r.ok ? { ok: true, texto: 'Cuenta creada. Le enviamos un correo con su contraseña provisional.' } : { ok: false, texto: r.error });
       if (r.ok) form.reset();
     });
@@ -26,6 +26,7 @@ export default function CrearAlumno({ disponible }: { disponible: boolean }) {
     <div className="crear-alumno-campos">
       <label className="editor-campo"><span className="editor-etiqueta">Nombre</span><input name="nombre" required disabled={!disponible} /></label>
       <label className="editor-campo"><span className="editor-etiqueta">Correo</span><input name="correo" type="email" required disabled={!disponible} /></label>
+      <label className="editor-campo"><span className="editor-etiqueta">Teléfono o WhatsApp (opcional)</span><input name="telefono" type="tel" placeholder="+57 300 123 4567" disabled={!disponible} /></label>
     </div>
     {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role="status">{mensaje.texto}</p>}
     <div className="admin-botones">

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { ArrowRight, CheckCircle2, Clock3, ExternalLink, Lock, Upload, X } from 'lucide-react';
 import { avisarPagoRealizado, iniciarInscripcion, inscribirGratis, unirseListaEspera } from '@/app/portal/eventos/acciones';
@@ -27,12 +28,17 @@ async function prepararComprobante(archivo: File): Promise<File> {
  * Nunca se muestra cuántos cupos quedan: solo si hay o no.
  * Modos de pago: Stripe automático (con las claves), enlace de pago de Stripe con verificación (mientras no estén las claves) o preinscripción.
  */
-export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, enlacePago, correo, estado, boton = 'Reserva tu cupo', bloqueo }: {
+export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, enlacePago, correo, estado, boton = 'Reserva tu cupo', bloqueo, aPagar, notasPrecio = [], etiquetaPrecio = 'Valor del evento' }: {
   eventoId: string; precio: string; hayCupo: boolean; abierta: boolean; modo: Modo; enlacePago?: string; correo?: string;
   estado: EstadoUsuario; boton?: string;
   /** Grupo con prioridad para la lista de espera: mensaje para quien aún no puede comprar. */
   bloqueo?: string;
+  /** Lo que se paga con tarjeta después del descuento de miembro y del saldo a favor (si cambia el precio). */
+  aPagar?: { texto: string; centavos: number };
+  notasPrecio?: string[];
+  etiquetaPrecio?: string;
 }) {
+  const router = useRouter();
   const [abiertoPanel, setAbiertoPanel] = useState(false);
   const [acepta, setAcepta] = useState(false);
   const [archivo, setArchivo] = useState<File | null>(null);
@@ -61,7 +67,14 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
     iniciar(async () => {
       const r = await accion();
       if (r.ok && 'url' in r) { window.location.href = r.url; return; }
-      if (r.ok) { setAbiertoPanel(false); if (siOk) setListo(siOk); else setMensaje({ ok: true, texto: r.aviso }); return; }
+      if (r.ok) {
+        setAbiertoPanel(false);
+        const nuevo = ('estado' in r && r.estado) || siOk;
+        if (nuevo) setListo(nuevo); else setMensaje({ ok: true, texto: r.aviso });
+        // Con el cupo confirmado, la página muestra el acceso a la clase.
+        if (nuevo === 'pagada') router.refresh();
+        return;
+      }
       setMensaje({ ok: false, texto: r.error });
     });
   }
@@ -99,8 +112,9 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
       : !abiertoPanel
         ? <button type="button" className="btn btn-green btn-lg" onClick={() => setAbiertoPanel(true)}>{actual === 'preinscrita' ? 'Completar mi pago' : boton} <ArrowRight aria-hidden="true" /></button>
         : <div className="evento-pago" role="region" aria-label="Inscripción">
-          <p className="evento-pago-etiqueta">Valor del evento</p>
-          <p className="evento-pago-precio">{precio} {modo !== 'gratis' && <small>USD · pago único</small>}</p>
+          <p className="evento-pago-etiqueta">{etiquetaPrecio}</p>
+          <p className="evento-pago-precio">{modo === 'stripe' && aPagar && aPagar.texto !== precio ? <><s>{precio}</s> {aPagar.texto}</> : precio} {modo !== 'gratis' && <small>USD · pago único</small>}</p>
+          {modo === 'stripe' && notasPrecio.map(n => <p key={n} className="evento-nota evento-descuento">{n}</p>)}
 
           {modo === 'gratis' && <>
             <p className="evento-nota">Este evento es gratuito. Al inscribirte queda tu cupo y te llega un correo con los detalles.</p>
@@ -115,7 +129,7 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
             <p className="evento-nota"><Lock size={16} aria-hidden="true" /> Pago seguro con tarjeta de crédito o débito, Apple Pay o Google Pay, a través de Stripe. Tu cupo queda apartado mientras pagas.</p>
             {politica}
             <div className="evento-pago-botones">
-              <button type="button" className="btn btn-green btn-lg" disabled={!acepta || pendiente} onClick={() => ejecutar(() => iniciarInscripcion(eventoId))}>{pendiente ? 'Un momento…' : `Pagar ${precio}`} <ArrowRight aria-hidden="true" /></button>
+              <button type="button" className="btn btn-green btn-lg" disabled={!acepta || pendiente} onClick={() => ejecutar(() => iniciarInscripcion(eventoId))}>{pendiente ? 'Un momento…' : aPagar?.centavos === 0 ? (notasPrecio.some(n => /saldo/i.test(n)) ? 'Confirmar con mi saldo a favor' : 'Confirmar mi cupo') : `Pagar ${aPagar?.texto ?? precio}`} <ArrowRight aria-hidden="true" /></button>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setAbiertoPanel(false)} disabled={pendiente}>Cancelar</button>
             </div>
           </>}

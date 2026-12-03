@@ -1,14 +1,20 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Download, GraduationCap, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clapperboard, Crown, Download, GraduationCap, LifeBuoy, Phone, UserRound, Users } from 'lucide-react';
 import PortalGreeting from '@/components/PortalGreeting';
 import DescubreNivel from '@/components/reto/DescubreNivel';
 import { EnlaceDescarga } from '@/components/Rastreo';
+import ListaResenas from '@/components/resenas/ListaResenas';
 import { getContenido } from '@/lib/contenido';
 import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
 import type { Seccion } from '@/lib/contenido/predeterminado';
 import { Icono } from '@/lib/iconos';
 import { getSesion } from '@/lib/sesion';
+import { supabaseActivo } from '@/lib/supabase/config';
+import { ajustesMembresia, ajustesPrivadas } from '@/lib/ajustes';
+import { esMiembro } from '@/lib/membresia';
+import { talleresVisibles } from '@/lib/talleres';
+import { resenasAprobadas } from '@/lib/resenas';
 
 function RouteCard({ s, i, start }: { s: Seccion; i: number; start?: string }) {
   return <li data-reveal style={{ '--i': i } as React.CSSProperties}>
@@ -31,7 +37,18 @@ function RouteCard({ s, i, start }: { s: Seccion; i: number; start?: string }) {
 }
 
 export default async function PortalPage() {
-  const [{ portal: p, rutas, biblioteca, formacion: f }, sesion] = await Promise.all([getContenido(), getSesion()]);
+  const [{ portal: p, rutas, biblioteca, formacion: f }, sesion, privadas, membresia, talleres, resenas] = await Promise.all([
+    getContenido(), getSesion(), ajustesPrivadas(), ajustesMembresia(), talleresVisibles(), resenasAprobadas({ limite: 12 }),
+  ]);
+  const miembro = sesion ? await esMiembro(sesion.id) : false;
+  // «Más para ti»: solo lo que está abierto (si todavía no hay talleres o la membresía está cerrada, no se muestra).
+  const extras = supabaseActivo ? [
+    talleres.length > 0 && { href: '/portal/talleres', icono: Clapperboard, titulo: 'Talleres grabados', texto: 'Videos cortos con Diana sobre un tema puntual, con su PDF. Los compras una vez y quedan en tu portal.', boton: 'Ver los talleres' },
+    privadas.abiertas && { href: '/portal/clases-privadas', icono: UserRound, titulo: 'Clases privadas 1 a 1', texto: 'Una clase por Zoom solo para ti, sobre el tema que necesites. Queda grabada en tu portal.', boton: 'Pedir mi clase' },
+    (membresia.activa || miembro) && { href: '/portal/membresia', icono: Crown, titulo: membresia.nombre, texto: miembro ? 'Tu membresía está activa: material exclusivo y tus descuentos.' : 'Material exclusivo y descuentos en las clases privadas y los talleres.', boton: miembro ? 'Ver mis beneficios' : 'Conocer la membresía' },
+    { href: '/portal/soporte', icono: LifeBuoy, titulo: 'Soporte', texto: '¿Algo no funciona o tienes una duda con un pago o una clase? Escríbenos y te respondemos.', boton: 'Escribir a soporte' },
+  ].filter(x => x !== false) : [];
+  const sinTelefono = supabaseActivo && sesion?.perfil && !sesion.perfil.telefono;
   const visibles = rutas.secciones.filter(s => s.visible);
   const series = visibles.filter(s => s.tipo === 'serie');
   const complementos = visibles.filter(s => s.tipo === 'complemento');
@@ -52,6 +69,10 @@ export default async function PortalPage() {
         </div>
       </div>
     </section>
+
+    {sinTelefono && <div className="wrap portal-aviso-telefono">
+      <p className="evento-nota"><Phone size={18} aria-hidden="true" /> <span>Agrega tu WhatsApp en <Link href="/portal/cuenta">Mi cuenta</Link> para poder avisarte de tus clases y ayudarte más rápido.</span></p>
+    </div>}
 
     <section className="section" aria-labelledby="ruta-title">
       <div className="wrap">
@@ -86,6 +107,31 @@ export default async function PortalPage() {
         </aside>}
       </div>
     </section>
+
+    {extras.length > 0 && <section className="section section-cream" aria-labelledby="extras-title">
+      <div className="wrap">
+        <div className="section-head section-head-left" data-reveal>
+          <p className="eyebrow">Más para ti</p>
+          <h2 id="extras-title">Sigue aprendiendo con Diana</h2>
+        </div>
+        <ul className="extras-grid">{extras.map((x, i) => <li key={x.href} data-reveal style={{ '--i': i } as React.CSSProperties}>
+          <Link href={x.href} className="extra-card">
+            <span className="extra-icon"><x.icono size={26} aria-hidden="true" /></span>
+            <h3>{x.titulo}</h3>
+            <p>{x.texto}</p>
+            <span className="extra-go">{x.boton} <ArrowRight size={18} aria-hidden="true" /></span>
+          </Link>
+        </li>)}</ul>
+      </div>
+    </section>}
+
+    {resenas.length > 0 && <section className="section resenas-inicio" aria-label="Opiniones de los alumnos">
+      <div className="wrap" data-reveal>
+        <ListaResenas resenas={resenas} etiqueta="Opiniones" titulo="Lo que dicen los alumnos" id="resenas-portal" max={3}>
+          <p className="resenas-mas"><Link href="/opiniones" className="btn btn-outline">Ver todas las opiniones <ArrowRight size={18} aria-hidden="true" /></Link></p>
+        </ListaResenas>
+      </div>
+    </section>}
 
     {f.mostrar && <section className="section section-green" aria-labelledby="formacion-title">
       <div className="wrap">

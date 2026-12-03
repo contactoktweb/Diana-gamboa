@@ -22,6 +22,7 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 - [Sobre Diana](${SITIO}/sobre-diana): historia y forma de enseñar de Diana Gamboa.
 - [Eventos y talleres en vivo](${SITIO}/eventos): talleres pagos con cupos limitados.
 - [El Reto de la Gráfica](${SITIO}/reto): prueba gratuita de cinco retos visuales para medir el nivel de lectura del mercado.
+- [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases y los talleres.
 - [Registro gratuito](${SITIO}/registro): acceso al Portal del Alumno con clases, lives y recursos.
 
 ## Eventos

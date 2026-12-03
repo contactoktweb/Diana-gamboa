@@ -9,11 +9,13 @@ import RetoTeaser from '@/components/reto/RetoTeaser';
 import { getContenido } from '@/lib/contenido';
 import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
 import { Icono } from '@/lib/iconos';
+import ListaResenas from '@/components/resenas/ListaResenas';
+import { resenasAprobadas } from '@/lib/resenas';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function HomePage() {
-  const { inicio: c, global: g } = await getContenido();
+  const [{ inicio: c, global: g }, resenas] = await Promise.all([getContenido(), resenasAprobadas({ limite: 30 })]);
   // Los espacios de pago van siempre después de los gratuitos.
   const espacios = [...c.espacios.filter(e => !e.pago), ...(c.espaciosMostrarPago ? c.espacios.filter(e => e.pago) : [])];
   const gratis = espacios.filter(e => !e.pago).length;
@@ -104,6 +106,14 @@ export default async function HomePage() {
           </ul>
         </div>
       </section>
+
+      {resenas.length > 0 && <div className="section section-cream resenas-inicio">
+        <div className="wrap" data-reveal>
+          <ListaResenas resenas={resenas} etiqueta="Opiniones" titulo="Lo que dicen los alumnos" id="resenas-inicio" max={6}>
+            <p className="resenas-mas"><Link href="/opiniones" className="btn btn-outline">Ver todas las opiniones <ArrowRight size={18} aria-hidden="true" /></Link></p>
+          </ListaResenas>
+        </div>
+      </div>}
 
       <section className="section invite" aria-labelledby="invite-title">
         <div className="wrap invite-inner" data-reveal>

@@ -23,6 +23,7 @@ export default async function SiteFooter() {
         <p className="footer-titulo">Academia</p>
         <ul>
           <li><Link href="/sobre-diana">Sobre Diana</Link></li>
+          <li><Link href="/opiniones">Opiniones de alumnos</Link></li>
           <li><Link href="/registro">Registro gratuito</Link></li>
           <li><Link href="/ingresar">Iniciar sesión</Link></li>
           <li><a href={contacto} target={g.correoContacto ? undefined : '_blank'} rel="noopener noreferrer">Contacto</a></li>
