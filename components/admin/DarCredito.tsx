@@ -16,7 +16,7 @@ export default function DarCredito({ ticketId, abierto = false }: { ticketId?: s
 
   return <details className="agregar-inscrito dar-credito" open={abierto}>
     <summary><Gift size={16} aria-hidden="true" /> Dar saldo a favor</summary>
-    <p className="admin-nota">En lugar de devolver el dinero: el saldo se descuenta solo en la próxima compra del alumno (clases privadas, talleres y eventos). Lo ve en «Mi cuenta» y le avisamos por correo.</p>
+    <p className="admin-nota">En lugar de devolver el dinero: el alumno lo puede usar al pagar clases privadas, talleres y eventos (al pagar elige si lo usa). Lo ve en «Mi cuenta» y le avisamos por correo.</p>
     <div className="form-evento-fila">
       {!ticketId && <label className="editor-campo"><span className="editor-etiqueta">Correo del alumno</span>
         <input type="email" value={d.correo} onChange={e => cambiar({ correo: e.target.value })} /></label>}

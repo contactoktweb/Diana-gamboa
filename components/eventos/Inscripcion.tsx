@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { ArrowRight, CheckCircle2, Clock3, ExternalLink, Lock, Upload, X } from 'lucide-react';
 import { avisarPagoRealizado, iniciarInscripcion, inscribirGratis, unirseListaEspera } from '@/app/portal/eventos/acciones';
+import type { SaldoDisponible } from '@/lib/creditos';
+import UsarSaldo from './UsarSaldo';
 
 export type EstadoUsuario = 'ninguno' | 'pagada' | 'verificacion' | 'preinscrita' | 'espera';
 type Modo = 'stripe' | 'enlace' | 'preinscripcion' | 'gratis';
@@ -28,13 +30,15 @@ async function prepararComprobante(archivo: File): Promise<File> {
  * Nunca se muestra cuántos cupos quedan: solo si hay o no.
  * Modos de pago: Stripe automático (con las claves), enlace de pago de Stripe con verificación (mientras no estén las claves) o preinscripción.
  */
-export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, enlacePago, correo, estado, boton = 'Reserva tu cupo', bloqueo, aPagar, notasPrecio = [], etiquetaPrecio = 'Valor del evento' }: {
+export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, enlacePago, correo, estado, boton = 'Reserva tu cupo', bloqueo, aPagar, saldo, notasPrecio = [], etiquetaPrecio = 'Valor del evento' }: {
   eventoId: string; precio: string; hayCupo: boolean; abierta: boolean; modo: Modo; enlacePago?: string; correo?: string;
   estado: EstadoUsuario; boton?: string;
   /** Grupo con prioridad para la lista de espera: mensaje para quien aún no puede comprar. */
   bloqueo?: string;
-  /** Lo que se paga con tarjeta después del descuento de miembro y del saldo a favor (si cambia el precio). */
+  /** Lo que se paga con el descuento de miembro, sin usar el saldo a favor (solo si cambia el precio). */
   aPagar?: { texto: string; centavos: number };
+  /** Saldo a favor que el alumno puede elegir usar en este pago. */
+  saldo?: SaldoDisponible;
   notasPrecio?: string[];
   etiquetaPrecio?: string;
 }) {
@@ -48,8 +52,13 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
   const [correoPago, setCorreoPago] = useState('');
   const [listo, setListo] = useState<EstadoUsuario | null>(null);
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [usarSaldo, setUsarSaldo] = useState(true);
   const [pendiente, iniciar] = useTransition();
   const actual = listo ?? estado;
+  // Lo que se paga al final: con el saldo a favor si el alumno lo eligió.
+  const conSaldo = Boolean(saldo) && usarSaldo;
+  const total = conSaldo ? saldo!.aPagar : aPagar;
+  const totalTexto = total?.texto ?? precio;
 
   if (actual === 'pagada') return <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> Ya tienes tu cupo en este evento.</p>;
   if (actual === 'verificacion') return <div className="evento-inscripcion">
@@ -113,8 +122,9 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
         ? <button type="button" className="btn btn-green btn-lg" onClick={() => setAbiertoPanel(true)}>{actual === 'preinscrita' ? 'Completar mi pago' : boton} <ArrowRight aria-hidden="true" /></button>
         : <div className="evento-pago" role="region" aria-label="Inscripción">
           <p className="evento-pago-etiqueta">{etiquetaPrecio}</p>
-          <p className="evento-pago-precio">{modo === 'stripe' && aPagar && aPagar.texto !== precio ? <><s>{precio}</s> {aPagar.texto}</> : precio} {modo !== 'gratis' && <small>USD · pago único</small>}</p>
+          <p className="evento-pago-precio">{modo === 'stripe' && totalTexto !== precio ? <><s>{precio}</s> {totalTexto}</> : precio} {modo !== 'gratis' && <small>USD · pago único</small>}</p>
           {modo === 'stripe' && notasPrecio.map(n => <p key={n} className="evento-nota evento-descuento">{n}</p>)}
+          {modo === 'stripe' && saldo && <UsarSaldo saldo={saldo} usar={usarSaldo} cambiar={setUsarSaldo} />}
 
           {modo === 'gratis' && <>
             <p className="evento-nota">Este evento es gratuito. Al inscribirte queda tu cupo y te llega un correo con los detalles.</p>
@@ -126,10 +136,12 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
           </>}
 
           {modo === 'stripe' && <>
-            <p className="evento-nota"><Lock size={16} aria-hidden="true" /> Pago seguro con tarjeta de crédito o débito, Apple Pay o Google Pay, a través de Stripe. Tu cupo queda apartado mientras pagas.</p>
+            {total?.centavos === 0
+              ? <p className="evento-nota"><CheckCircle2 size={16} aria-hidden="true" /> No necesitas tarjeta: tu cupo queda confirmado al instante.</p>
+              : <p className="evento-nota"><Lock size={16} aria-hidden="true" /> Pago seguro con tarjeta de crédito o débito, Apple Pay o Google Pay, a través de Stripe. Tu cupo queda apartado mientras pagas.</p>}
             {politica}
             <div className="evento-pago-botones">
-              <button type="button" className="btn btn-green btn-lg" disabled={!acepta || pendiente} onClick={() => ejecutar(() => iniciarInscripcion(eventoId))}>{pendiente ? 'Un momento…' : aPagar?.centavos === 0 ? (notasPrecio.some(n => /saldo/i.test(n)) ? 'Confirmar con mi saldo a favor' : 'Confirmar mi cupo') : `Pagar ${aPagar?.texto ?? precio}`} <ArrowRight aria-hidden="true" /></button>
+              <button type="button" className="btn btn-green btn-lg" disabled={!acepta || pendiente} onClick={() => ejecutar(() => iniciarInscripcion(eventoId, conSaldo))}>{pendiente ? 'Un momento…' : total?.centavos === 0 ? (conSaldo ? 'Confirmar con mi saldo a favor' : 'Confirmar mi cupo') : `Pagar ${totalTexto}`} <ArrowRight aria-hidden="true" /></button>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setAbiertoPanel(false)} disabled={pendiente}>Cancelar</button>
             </div>
           </>}

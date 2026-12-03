@@ -1515,3 +1515,12 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
   .admin-nav nav{gap:2px}
   .admin-nav nav a,.admin-nav nav button{min-height:42px;padding:8px 14px}
 }
+
+/* Pago: casilla «Usar mi saldo a favor» */
+.usar-saldo{padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--cream);cursor:pointer;transition:border-color .2s,background .2s}
+.usar-saldo.es-activo{border-color:var(--green-700);background:var(--green-50)}
+.usar-saldo span{display:grid;gap:4px}
+.usar-saldo strong{display:inline-flex;align-items:center;gap:8px;color:var(--green-900)}
+.usar-saldo small{font-size:.94rem;color:var(--muted);line-height:1.45}
+.usar-saldo:has(input:disabled){cursor:default}
+.usar-saldo input:disabled{opacity:1}

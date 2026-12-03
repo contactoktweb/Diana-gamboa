@@ -33,7 +33,7 @@ export default async function CuentaPage() {
       {movimientos.length > 0 && <section id="saldo" className="cuenta-saldo" aria-labelledby="saldo-titulo">
         <h2 id="saldo-titulo"><Wallet size={22} aria-hidden="true" /> Tu saldo a favor: {precioTexto(saldo)}</h2>
         <p className="evento-nota">{saldo > 0
-          ? 'Se descuenta solo en tu próxima compra de clases privadas, talleres o eventos: al pagar verás cuánto se usa.'
+          ? 'Puedes usarlo al pagar clases privadas, talleres o eventos: al pagar, marca «Usar mi saldo a favor» y verás cuánto se descuenta.'
           : 'Ya usaste todo tu saldo. Aquí queda el historial.'}</p>
         <ul className="cuenta-movimientos">{movimientos.map(m => <li key={m.id}>
           <span><strong>{TIPO_CREDITO[m.tipo]}</strong>{m.motivo && <small>{m.motivo}</small>}<small><Hora iso={m.creado_en} /></small></span>

@@ -74,12 +74,12 @@ export async function avisarSaldo({ correo, nombre, monto, saldo, motivo }: { co
   await enviarCorreo({ para: correo, ...correoGenerico({
     sitio,
     asunto: `Tienes ${precioTexto(monto)} de saldo a favor`,
-    previa: 'Se descuenta solo en tu próxima compra.',
+    previa: 'Puedes usarlo en tu próxima compra.',
     etiqueta: 'Saldo a favor',
     titulo: `${n ? `${n}, t` : 'T'}ienes saldo a favor`,
     parrafos: [
       `Te dimos <strong>${precioTexto(monto)}</strong> de saldo a favor: ${esc(motivo.replace(/[.\s]+$/, ''))}.`,
-      `Se descuenta solo en tu próxima compra de clases privadas, talleres o eventos. Tu saldo ahora es de <strong>${precioTexto(saldo)}</strong> y lo puedes ver en «Mi cuenta».`,
+      `Puedes usarlo al pagar clases privadas, talleres o eventos: al pagar, marca «Usar mi saldo a favor». Tu saldo ahora es de <strong>${precioTexto(saldo)}</strong> y lo puedes ver en «Mi cuenta».`,
     ],
     boton: { texto: 'Ver mi saldo', enlace: `${sitio}/portal/cuenta#saldo` },
   }) });

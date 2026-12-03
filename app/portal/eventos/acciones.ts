@@ -62,8 +62,9 @@ export async function inscribirGratis(eventoId: string): Promise<Resultado> {
 /**
  * «Reserva tu lugar». Con Stripe activo, aparta el cupo y devuelve la página de pago.
  * Sin Stripe, guarda una preinscripción para enviar después el enlace de pago.
+ * «usarSaldo»: el alumno eligió descontar su saldo a favor (si tiene).
  */
-export async function iniciarInscripcion(eventoId: string): Promise<Resultado> {
+export async function iniciarInscripcion(eventoId: string, usarSaldo = true): Promise<Resultado> {
   const d = await datos(eventoId);
   if (!d) return { ok: false, error: 'Inicia sesión de nuevo para inscribirte.' };
   const { sesion, admin, evento, nombre, bloqueado } = d;
@@ -96,8 +97,8 @@ export async function iniciarInscripcion(eventoId: string): Promise<Resultado> {
   if (r.resultado !== 'ok' || !r.inscripcion) return { ok: false, error: 'Las inscripciones de este evento están cerradas.' };
   const inscripcion = r.inscripcion;
 
-  // Precio de miembro (clases privadas) y saldo a favor.
-  const precio = await precioEvento(evento, sesion.id);
+  // Precio de miembro (clases privadas) y saldo a favor, si el alumno eligió usarlo.
+  const precio = await precioEvento(evento, sesion.id, usarSaldo !== false);
   const referencia = `insc:${inscripcion}`;
   const usado = precio.credito > 0 ? await usarCredito(sesion.id, precio.credito, `Inscripción: ${evento.titulo}`, referencia) : 0;
   const aPagar = precio.precio - usado;

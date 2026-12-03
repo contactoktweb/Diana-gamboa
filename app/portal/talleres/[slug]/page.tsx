@@ -15,6 +15,7 @@ import { accesoTaller } from '@/lib/acceso';
 import { precioTexto } from '@/lib/eventos/formato';
 import { stripeActivo } from '@/lib/stripe';
 import { precioTaller, procesarCompraTaller, tallerPorSlug } from '@/lib/talleres';
+import { opcionSaldo } from '@/lib/creditos';
 import { resenasAprobadas } from '@/lib/resenas';
 
 export const dynamic = 'force-dynamic';
@@ -48,10 +49,8 @@ export default async function TallerPage({ params, searchParams }: Props) {
     !acceso && sesion && taller.acceso === 'venta' ? precioTaller(taller, sesion.id) : null,
   ]);
   const previa = miResena?.data ? { calificacion: Number(miResena.data.calificacion), texto: (miResena.data.texto as string) ?? '', estado: miResena.data.estado as EstadoResena, adjuntos: ((miResena.data.adjuntos as unknown[]) ?? []).length } : null;
-  const notas = cobro ? [
-    cobro.descuento ? `Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).` : '',
-    cobro.credito ? `Se usará ${precioTexto(cobro.credito)} de tu saldo a favor.` : '',
-  ].filter(Boolean) : [];
+  // El descuento de miembro se aplica siempre; el saldo a favor, solo si el alumno marca «Usar mi saldo a favor».
+  const notas = cobro?.descuento ? [`Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).`] : [];
   const conVideo = Boolean(taller.video_ruta || taller.video_url);
 
   return <>
@@ -101,11 +100,11 @@ export default async function TallerPage({ params, searchParams }: Props) {
               <p>Este taller es parte del material exclusivo de la membresía{miembro ? '' : '. Hazte miembro para verlo junto con el resto del contenido exclusivo y tus descuentos.'}</p>
               <Link href="/portal/membresia" className="btn btn-green"><Crown size={18} aria-hidden="true" /> Conocer la membresía <ArrowRight size={18} aria-hidden="true" /></Link>
             </>
-            : cobro && stripeActivo
-              ? <ComprarTaller tallerId={taller.id} precio={precioTexto(taller.precio_centavos)} aPagar={{ texto: precioTexto(cobro.aPagar), centavos: cobro.aPagar }} notas={notas} />
-              : cobro && cobro.aPagar === 0
-                ? <ComprarTaller tallerId={taller.id} precio={precioTexto(taller.precio_centavos)} aPagar={{ texto: precioTexto(0), centavos: 0 }} notas={notas} />
-                : <p className="evento-nota">La compra de talleres se habilita muy pronto. Si quieres este taller, escríbenos desde <Link href="/portal/soporte">Soporte</Link>.</p>}
+            // Sin pago con tarjeta, solo se puede obtener si el saldo a favor (o el descuento) lo cubre todo.
+            : cobro && (stripeActivo || cobro.aPagar === 0)
+              ? <ComprarTaller tallerId={taller.id} precio={precioTexto(taller.precio_centavos)} aPagar={{ texto: precioTexto(cobro.precio), centavos: cobro.precio }}
+                notas={notas} saldo={opcionSaldo(cobro)} tarjeta={stripeActivo} />
+              : <p className="evento-nota">La compra de talleres se habilita muy pronto. Si quieres este taller, escríbenos desde <Link href="/portal/soporte">Soporte</Link>.</p>}
         </section>
       </>}
 

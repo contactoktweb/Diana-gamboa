@@ -1,10 +1,27 @@
 import 'server-only';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { precioTexto } from '@/lib/eventos/formato';
 
 /*
- * Saldo a favor (créditos) de cada alumno: se da en lugar de una devolución y se usa
- * automáticamente en la siguiente compra (clases y talleres). Montos en centavos de dólar.
+ * Saldo a favor (créditos) de cada alumno: se da en lugar de una devolución y, al pagar una clase,
+ * un evento o un taller, el alumno elige si lo usa (la casilla viene marcada). Montos en centavos de dólar.
  */
+
+/** Lo que la casilla «Usar mi saldo a favor» le muestra al alumno al pagar (textos en dólares). */
+export interface SaldoDisponible {
+  /** Todo el saldo que tiene. */
+  disponible: string;
+  /** Lo que se descuenta de este pago si lo usa. */
+  usa: string;
+  /** Lo que queda por pagar con tarjeta si lo usa. */
+  aPagar: { texto: string; centavos: number };
+}
+
+/** La opción de usar el saldo en un pago (solo si tiene saldo que se pueda usar en él). */
+export function opcionSaldo(cobro: { saldo: number; credito: number; aPagar: number }): SaldoDisponible | undefined {
+  if (cobro.credito <= 0) return undefined;
+  return { disponible: precioTexto(cobro.saldo), usa: precioTexto(cobro.credito), aPagar: { texto: precioTexto(cobro.aPagar), centavos: cobro.aPagar } };
+}
 
 /** Saldo disponible (0 si la tabla aún no existe). */
 export async function saldoDe(usuarioId: string) {

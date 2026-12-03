@@ -16,6 +16,7 @@ import { zoomSdkActivo } from '@/lib/zoom';
 import { MENSAJE_PRIORIDAD, sinPrioridad } from '@/lib/eventos/prioridad';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 import { precioEvento } from '@/lib/eventos/precio';
+import { opcionSaldo } from '@/lib/creditos';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { resenasAprobadas } from '@/lib/resenas';
 import ContenidoClase, { type GrabacionAlumno, type MaterialAlumno } from '@/components/clase/ContenidoClase';
@@ -105,14 +106,13 @@ export default async function EventoPage({ params, searchParams }: Props) {
   const previa = miResena?.data ? { calificacion: Number(miResena.data.calificacion), texto: (miResena.data.texto as string) ?? '', estado: miResena.data.estado as EstadoResena, adjuntos: ((miResena.data.adjuntos as unknown[]) ?? []).length } : null;
   // La reseña se puede dejar desde el día de la clase.
   const puedeOpinar = Boolean(sesion && estado === 'pagada' && !esModerador && (!evento.fecha || evento.fecha <= hoy || grabaciones.length));
-  const notasPrecio = cobro ? [
-    cobro.descuento ? `Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).` : '',
-    cobro.credito ? `Se usará ${precioTexto(cobro.credito)} de tu saldo a favor.` : '',
-  ].filter(Boolean) : [];
+  // El descuento de miembro se aplica siempre; el saldo a favor, solo si el alumno marca «Usar mi saldo a favor».
+  const notasPrecio = cobro?.descuento ? [`Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).`] : [];
 
   const inscripcion = (boton?: string) => <Inscripcion eventoId={evento.id} precio={precio} hayCupo={Boolean(hayCupo)} abierta={evento.inscripcion_abierta}
     modo={modo} enlacePago={evento.enlace_pago} correo={sesion?.correo} estado={estado} boton={boton ?? (privada ? 'Confirmar mi clase' : undefined)} bloqueo={bloqueo}
-    aPagar={cobro && cobro.aPagar !== cobro.base ? { texto: precioTexto(cobro.aPagar), centavos: cobro.aPagar } : undefined} notasPrecio={notasPrecio}
+    aPagar={cobro && cobro.precio !== cobro.base ? { texto: precioTexto(cobro.precio), centavos: cobro.precio } : undefined}
+    saldo={cobro ? opcionSaldo(cobro) : undefined} notasPrecio={notasPrecio}
     etiquetaPrecio={privada ? 'Valor de tu clase privada' : undefined} />;
   const conSala = estado === 'pagada' && salaGuardada;
 

@@ -65,7 +65,7 @@ export async function darCredito(d: { ticketId?: string; correo?: string; monto:
       const ahora = new Date().toISOString();
       await s.admin.from('tickets_mensajes').insert({
         ticket_id: ticket.id, autor: 'soporte', autor_id: s.sesion.id,
-        texto: `Te dimos ${precioTexto(monto)} de saldo a favor (${motivo.replace(/[.\s]+$/, '')}). Se descuenta solo en tu próxima compra de clases privadas, talleres o eventos. Tu saldo ahora es de ${precioTexto(saldo)} y lo ves en «Mi cuenta».`,
+        texto: `Te dimos ${precioTexto(monto)} de saldo a favor (${motivo.replace(/[.\s]+$/, '')}). Puedes usarlo al pagar clases privadas, talleres o eventos: al pagar, marca «Usar mi saldo a favor». Tu saldo ahora es de ${precioTexto(saldo)} y lo ves en «Mi cuenta».`,
       });
       await s.admin.from('tickets').update({ estado: 'respondido', actualizado_en: ahora }).eq('id', ticket.id);
     }

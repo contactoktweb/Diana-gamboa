@@ -136,7 +136,7 @@ export async function programarClasePrivada(d: DatosClasePrivada): Promise<{ ok:
         `Programamos tu clase privada con Diana para el <strong>${esc(cuando)}</strong> (hora de ${esc(nombreZona(zona))}). Dura ${duracion} minutos y es por Zoom.`,
         ...(tema ? [`<strong>Tema:</strong> ${esc(tema.length > 400 ? `${tema.slice(0, 400)}…` : tema)}`] : []),
         precio
-          ? `Para confirmarla, entra a tu portal y paga <strong>${precioTexto(precio)}</strong>${membresia.descuento_privadas ? ` (si eres miembro, verás tu ${membresia.descuento_privadas} % de descuento al pagar)` : ''}. Si tienes saldo a favor, se descuenta solo.`
+          ? `Para confirmarla, entra a tu portal y paga <strong>${precioTexto(precio)}</strong>${membresia.descuento_privadas ? ` (si eres miembro, verás tu ${membresia.descuento_privadas} % de descuento al pagar)` : ''}. Si tienes saldo a favor, puedes usarlo al pagar.`
           : 'Ya está confirmada: no tienes que pagar nada.',
         alumno.id
           ? 'En tu portal encontrarás el botón para entrar a la clase, y después, la grabación y el material.'

@@ -73,7 +73,7 @@ export default function FormTaller({ inicial }: { inicial: DatosTaller }) {
     </fieldset>
     {d.acceso === 'venta' && <label className="editor-campo"><span className="editor-etiqueta">Valor (USD)</span>
       <input inputMode="decimal" value={d.precio} onChange={e => cambiar({ precio: e.target.value })} placeholder="Ej.: 19" />
-      <small className="editor-ayuda">Se paga con tarjeta en Stripe. Si el alumno tiene saldo a favor, se descuenta solo.</small></label>}
+      <small className="editor-ayuda">Se paga con tarjeta en Stripe. Si el alumno tiene saldo a favor, puede usarlo al pagar.</small></label>}
     <label className="check"><input type="checkbox" checked={d.visible} onChange={e => cambiar({ visible: e.target.checked })} /> <span><strong>Publicado:</strong> aparece en «Talleres» del portal (desmarcado, solo tú lo ves)</span></label>
 
     <h2>Página del taller</h2>

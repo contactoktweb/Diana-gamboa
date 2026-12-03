@@ -18,10 +18,10 @@ type Resultado = { ok: true; url: string } | { ok: true; aviso: string; estado: 
 const MINUTOS_PAGO = 30;
 
 /**
- * Compra de un taller grabado. Aplica el descuento de miembro y el saldo a favor;
+ * Compra de un taller grabado. Aplica el descuento de miembro y, si el alumno lo eligió, su saldo a favor;
  * si queda algo por pagar, abre la página de pago de Stripe.
  */
-export async function comprarTaller(tallerId: string): Promise<Resultado> {
+export async function comprarTaller(tallerId: string, usarSaldo = true): Promise<Resultado> {
   const sesion = await getSesion();
   const admin = supabaseAdmin();
   if (!sesion || !admin) return { ok: false, error: 'Inicia sesión de nuevo para comprar el taller.' };
@@ -33,7 +33,7 @@ export async function comprarTaller(tallerId: string): Promise<Resultado> {
   const { data: ya } = await admin.from('compras_talleres').select('id').eq('taller_id', taller.id).eq('usuario_id', sesion.id).eq('estado', 'pagada').limit(1);
   if (ya?.length) return { ok: false, error: 'Ya tienes este taller.' };
   const s = stripe();
-  const precio = await precioTaller(taller, sesion.id);
+  const precio = await precioTaller(taller, sesion.id, usarSaldo !== false);
   if (precio.aPagar > 0 && !s) return { ok: false, error: 'Los pagos con tarjeta todavía no están activos. Escríbenos desde Soporte.' };
 
   // Un intento de pago anterior que quedó abierto se cierra (para no pagar dos veces) y su saldo vuelve.

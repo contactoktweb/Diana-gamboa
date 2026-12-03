@@ -79,7 +79,7 @@ export function ProgramarClase({ solicitud, duracion, precio, zoom }: { solicitu
       <label className="editor-campo"><span className="editor-etiqueta">Valor (USD)</span>
         <input inputMode="decimal" value={d.precio} placeholder="0 = sin costo" onChange={e => cambiar({ precio: e.target.value })} /></label>
     </div>
-    <small className="editor-ayuda">Los miembros pagan con su % de descuento y el saldo a favor se descuenta solo. Con valor 0, la clase queda confirmada de una vez.</small>
+    <small className="editor-ayuda">Los miembros pagan con su % de descuento, y si el alumno tiene saldo a favor puede usarlo al pagar. Con valor 0, la clase queda confirmada de una vez.</small>
     <label className="editor-campo"><span className="editor-etiqueta">Tema (lo ve el alumno)</span>
       <textarea rows={3} value={d.tema} onChange={e => cambiar({ tema: e.target.value })} /></label>
     <label className="editor-campo"><span className="editor-etiqueta">Nota para antes de la clase (opcional)</span>

@@ -33,7 +33,7 @@ export default async function CreditosPage() {
   return <>
     <header className="admin-cabecera">
       <h1>Saldo a favor</h1>
-      <p>En lugar de devolver el dinero, puedes darle saldo al alumno: se descuenta solo en su próxima compra (clases privadas, talleres y eventos) y lo ve en «Mi cuenta». Si una compra no se completa, el saldo usado vuelve solo.</p>
+      <p>En lugar de devolver el dinero, puedes darle saldo al alumno: lo usa al pagar clases privadas, talleres y eventos (al pagar elige si lo usa) y lo ve en «Mi cuenta». Si una compra no se completa, el saldo usado vuelve solo.</p>
     </header>
 
     {sinTabla && <p className="auth-error" role="alert">{AVISO_MIGRACION}</p>}

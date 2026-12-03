@@ -44,8 +44,8 @@ export async function tallerPorSlug(slug: string): Promise<Taller | null> {
   return error ? null : data;
 }
 
-/** Lo que paga un alumno por un taller: con su % de descuento de miembro y su saldo a favor. */
-export async function precioTaller(taller: Pick<Taller, 'precio_centavos'>, usuarioId: string | null) {
+/** Lo que paga un alumno por un taller: con su % de descuento de miembro y, si elige usarlo, su saldo a favor. */
+export async function precioTaller(taller: Pick<Taller, 'precio_centavos'>, usuarioId: string | null, usarSaldo = true) {
   const base = taller.precio_centavos;
   let precio = base;
   let descuento = 0;
@@ -57,7 +57,7 @@ export async function precioTaller(taller: Pick<Taller, 'precio_centavos'>, usua
     }
   }
   const saldo = usuarioId && precio > 0 ? await saldoDe(usuarioId) : 0;
-  const credito = creditoAplicable(precio, saldo);
+  const credito = usarSaldo ? creditoAplicable(precio, saldo) : 0;
   return { base, precio, descuento, saldo, credito, aPagar: precio - credito };
 }
 

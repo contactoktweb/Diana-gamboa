@@ -180,7 +180,7 @@ export default function ManualPage() {
         <dt>Soporte</dt>
         <dd>Los alumnos escriben desde «Soporte» en su portal y te llega un correo. Responde en <strong>Soporte</strong>: al alumno le llega tu respuesta por correo. Al cerrar la consulta, el chat queda solo para leer.</dd>
         <dt>Saldo a favor en lugar de devolución</dt>
-        <dd>Dentro de cada consulta (o en <strong>Saldo a favor</strong>) puedes darle saldo al alumno: se descuenta solo en su próxima compra y lo ve en «Mi cuenta». Las devoluciones de dinero se siguen haciendo desde Stripe.</dd>
+        <dd>Dentro de cada consulta (o en <strong>Saldo a favor</strong>) puedes darle saldo al alumno: al pagar una clase, un evento o un taller elige si lo usa, y lo ve en «Mi cuenta». Las devoluciones de dinero se siguen haciendo desde Stripe.</dd>
       </dl>
     </section>
 
