@@ -167,12 +167,12 @@ export async function avisarContenidoClase(eventoId: string, prueba: boolean): P
   if (!e) return { ok: false, error: 'No se encontró el evento.' };
   if (!videos && !archivos) return { ok: false, error: 'Primero publica una grabación o un archivo.' };
   const sitio = await urlDelSitio();
-  const que = videos && archivos ? 'la grabación y el material' : videos ? 'la grabación' : 'el material';
+  const que = videos && archivos ? 'el resumen de la clase (video y PDF)' : videos ? 'el video de la clase' : 'el material de la clase';
   const crear = (nombre: string) => correoGenerico({
-    sitio, asunto: `Ya está disponible ${que} de ${e.titulo}`, previa: `Entra a tu portal para ver ${que} de la clase.`,
+    sitio, asunto: `Ya está disponible ${que} de ${e.titulo}`, previa: `Entra a tu portal para ver ${que}.`,
     etiqueta: 'Material de la clase', titulo: `${nombre ? `${nombre}, ya` : 'Ya'} puedes repasar la clase`,
-    parrafos: [`Publicamos ${que} de <strong>${esc(e.titulo as string)}</strong> en tu Portal del Alumno.`, 'Puedes verlo las veces que quieras desde tu cuenta.'],
-    boton: { texto: 'Ir a la clase', enlace: `${sitio}/portal/eventos/${e.slug}` },
+    parrafos: [`Ya está en la web ${que} de <strong>${esc(e.titulo as string)}</strong>, solo para quienes participaron.`, 'Entra con tu cuenta y repásalo las veces que quieras.'],
+    boton: { texto: 'Ver el resumen', enlace: `${sitio}/portal/eventos/${e.slug}#resumen` },
   });
   if (prueba) {
     try { await enviarCorreo({ para: CORREO_ADMINISTRADORA, ...crear('Diana') }); } catch (err) { return { ok: false, error: (err as Error).message }; }

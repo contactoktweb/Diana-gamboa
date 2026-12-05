@@ -1524,3 +1524,7 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .usar-saldo small{font-size:.94rem;color:var(--muted);line-height:1.45}
 .usar-saldo:has(input:disabled){cursor:default}
 .usar-saldo input:disabled{opacity:1}
+
+/* Evento ya dado: botón al resumen de la clase */
+.evento-ver-resumen{margin-top:14px}
+.clase-contenido{scroll-margin-top:90px}

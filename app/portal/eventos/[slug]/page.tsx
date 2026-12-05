@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, ShieldCheck, Video } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, ShieldCheck, Video, PlayCircle } from 'lucide-react';
 import Inscripcion, { type EstadoUsuario } from '@/components/eventos/Inscripcion';
 import TextoEvento from '@/components/eventos/TextoEvento';
 import HoraLocal from '@/components/eventos/HoraLocal';
@@ -115,6 +115,12 @@ export default async function EventoPage({ params, searchParams }: Props) {
     saldo={cobro ? opcionSaldo(cobro) : undefined} notasPrecio={notasPrecio}
     etiquetaPrecio={privada ? 'Valor de tu clase privada' : undefined} />;
   const conSala = estado === 'pagada' && salaGuardada;
+  // Después de la clase, el video y el PDF son el «Resumen de la clase» y van primero.
+  const yaPaso = Boolean(evento.fecha && (evento.fecha_fin && evento.fecha_fin > evento.fecha ? evento.fecha_fin : evento.fecha) < hoy);
+  const hayResumen = conContenido && (materiales.length > 0 || grabaciones.length > 0);
+  const resumen = hayResumen && <ContenidoClase materiales={materiales} grabaciones={grabaciones}
+    titulo={yaPaso ? 'Resumen de la clase' : undefined}
+    intro={yaPaso ? 'Repasa la clase cuando quieras: el video y el material quedan aquí, solo para quienes participaron.' : undefined} />;
 
   return <>
     <section className="lesson-head evento-head">
@@ -142,6 +148,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
         {q.pago === 'ok' && estado !== 'pagada' && <p className="auth-ok evento-aviso" role="status">Estamos confirmando tu pago con Stripe. Si en unos minutos no aparece tu cupo, recarga esta página. {errorPago}</p>}
         {q.pago === 'cancelado' && <p className="auth-error evento-aviso" role="alert">El pago no se completó y no se te cobró nada. Puedes intentarlo de nuevo.</p>}
         {esModerador ? <p className="evento-estado es-ok"><ShieldCheck size={20} aria-hidden="true" /> Eres moderador de este evento: no necesitas inscribirte.</p> : inscripcion()}
+        {hayResumen && yaPaso && <a href="#resumen" className="btn btn-green btn-lg evento-ver-resumen"><PlayCircle size={20} aria-hidden="true" /> Ver el resumen de la clase</a>}
       </div>
     </section>
 
@@ -159,6 +166,8 @@ export default async function EventoPage({ params, searchParams }: Props) {
         </> : <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón para entrar como moderador aparecerá aquí cuando la sala de la clase esté creada.</span></p>}
       </section>}
 
+      {yaPaso && resumen}
+
       {estado === 'pagada' && !esModerador && <section className="evento-acceso" aria-label="Tu acceso">
         <h2><CheckCircle2 size={22} aria-hidden="true" /> Tu acceso al evento</h2>
         {!conSala && <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón <strong>«Entrar a la clase»</strong> aparecerá aquí cuando la sala esté disponible, antes de la hora de inicio. También te avisaremos por correo.</span></p>}
@@ -169,7 +178,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
         {evento.acceso && <TextoEvento texto={evento.acceso} />}
       </section>}
 
-      {conContenido && <ContenidoClase materiales={materiales} grabaciones={grabaciones} />}
+      {!yaPaso && resumen}
 
       {puedeOpinar && sesion && <section className="evento-opinion" aria-labelledby="opinion-titulo">
         <h2 id="opinion-titulo">¿Cómo te pareció la clase?</h2>

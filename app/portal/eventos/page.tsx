@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, PlayCircle } from 'lucide-react';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getSesion } from '@/lib/sesion';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
 import { fechaEvento, type Evento } from '@/lib/eventos/formato';
@@ -15,6 +16,7 @@ export default async function EventosPage() {
   let eventos: Evento[] = [];
   const cupo = new Map<string, boolean>();
   const inscrito = new Set<string>();
+  const conResumen = new Set<string>();
   if (supabase) {
     // Todo lo que no depende de otra consulta sale a la vez: vincular cupos aprobados por correo,
     // los eventos visibles y las inscripciones de esta cuenta.
@@ -33,6 +35,17 @@ export default async function EventosPage() {
     }
     await Promise.all(eventos.filter(e => !e.privada).map(async e => { const { data: hay } = await supabase.rpc('evento_hay_cupo', { p_evento: e.id }); cupo.set(e.id, Boolean(hay)); }));
     for (const id of propias) inscrito.add(id);
+    // Clases ya dadas con video o material publicado: el botón lleva directo al resumen.
+    const admin = supabaseAdmin();
+    const hoy = new Date().toISOString().slice(0, 10);
+    const pasadas = eventos.filter(e => inscrito.has(e.id) && e.fecha && (e.fecha_fin && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha) < hoy).map(e => e.id);
+    if (admin && pasadas.length) {
+      const [{ data: g }, { data: m }] = await Promise.all([
+        admin.from('grabaciones').select('evento_id').in('evento_id', pasadas).eq('visible', true),
+        admin.from('materiales').select('evento_id').in('evento_id', pasadas),
+      ]);
+      for (const f of [...(g ?? []), ...(m ?? [])]) conResumen.add(f.evento_id as string);
+    }
   }
 
   return <>
@@ -64,7 +77,9 @@ export default async function EventosPage() {
               : !e.inscripcion_abierta ? <span className="evento-estado es-cerrado">Inscripciones cerradas</span>
                 : cupo.get(e.id) ? <span className="evento-estado es-disponible">Cupos disponibles</span>
                   : <span className="evento-estado es-agotado">Cupos agotados</span>}
-            <Link href={`/portal/eventos/${e.slug}`} className="btn btn-green btn-sm">{e.privada ? 'Ver mi clase' : 'Ver el evento'} <ArrowRight size={16} aria-hidden="true" /></Link>
+            {conResumen.has(e.id)
+              ? <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm"><PlayCircle size={16} aria-hidden="true" /> Ver el resumen</Link>
+              : <Link href={`/portal/eventos/${e.slug}`} className="btn btn-green btn-sm">{e.privada ? 'Ver mi clase' : 'Ver el evento'} <ArrowRight size={16} aria-hidden="true" /></Link>}
           </div>
         </li>)}</ul>}
     </div>
