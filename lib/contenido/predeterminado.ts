@@ -89,6 +89,18 @@ export const PREDETERMINADO = {
       { icono: 'cursos', titulo: 'Cursos especializados', texto: 'Formaciones para continuar desarrollando tus conocimientos.', pago: true },
     ] as { icono: Icono; titulo: string; texto: string; pago: boolean }[],
 
+    preguntasMostrar: true,
+    preguntasEtiqueta: 'Preguntas frecuentes',
+    preguntasTitulo: 'Lo que más me preguntan antes de empezar',
+    preguntas: [
+      { pregunta: '¿Qué es leer el idioma del mercado?', respuesta: 'Leer el idioma del mercado es comprender lo que muestra una gráfica: qué te dicen las velas japonesas, hacia dónde va la tendencia, dónde están los niveles importantes y cómo se mueve el precio alrededor de las medias móviles. Es el paso previo a cualquier estrategia: primero entiendes lo que ves y después decides con tu propio criterio.' },
+      { pregunta: '¿Quién es Diana Gamboa?', respuesta: 'Diana Gamboa es analista del mercado de valores y educadora, creadora del Método Diana Gamboa para enseñar el idioma del mercado desde cero. Enseña en su academia, en dianagamboa.com, y comparte lives gratuitos en su canal de YouTube @DianaGamboaMomentum, siempre sin promesas de dinero fácil, señales para copiar ni atajos.' },
+      { pregunta: '¿Para quién es la academia?', respuesta: 'La academia es para cualquier persona que quiera aprender a entender el mercado de valores desde cero, aunque nunca haya abierto una gráfica. También sirve a quien ya opera y siente que le falta una base ordenada para leer el precio. No necesitas experiencia previa: la ruta empieza por lo esencial y avanzas a tu ritmo.' },
+      { pregunta: '¿Las clases son gratis?', respuesta: 'Sí. Al crear tu cuenta gratis accedes a clases en video desde cero organizadas en una ruta de aprendizaje, a la biblioteca de recursos y a los lives gratuitos en YouTube. También hay eventos y formaciones de pago para quien quiera profundizar, pero son opcionales y no los necesitas para empezar.' },
+      { pregunta: '¿Cómo empiezo a aprender a leer el mercado?', respuesta: 'Empieza creando tu cuenta gratuita: así descubres tu ruta de aprendizaje y sabes por dónde comenzar. Después sigue las clases en orden, empezando por «Cómo leer una gráfica desde cero»; pon a prueba lo aprendido con el Reto de la Gráfica y acompaña a Diana en los lives de YouTube para ver el análisis en tiempo real.' },
+      { pregunta: '¿El contenido es asesoría financiera?', respuesta: 'No. El contenido de la academia es exclusivamente educativo y no constituye asesoría financiera ni recomendaciones personalizadas de inversión. Diana no administra cuentas, no pide dinero para operar en nombre de nadie ni ofrece señales de compra y venta: te enseña a leer el mercado para que desarrolles tu propio criterio.' },
+    ],
+
     invitacionTitulo: 'Comienza tu formación desde cero',
     invitacionTexto: 'No importa si nunca has abierto una gráfica.\n\nAquí encontrarás una formación organizada para aprender a comprender el mercado, desarrollar tu propio análisis y avanzar a tu ritmo.',
 

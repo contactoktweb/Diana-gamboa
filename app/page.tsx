@@ -8,6 +8,8 @@ import ScamNotice from '@/components/ScamNotice';
 import RetoTeaser from '@/components/reto/RetoTeaser';
 import { getContenido } from '@/lib/contenido';
 import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
+import JsonLd from '@/components/JsonLd';
+import { SITIO } from '@/lib/seo';
 import { Icono } from '@/lib/iconos';
 import ListaResenas from '@/components/resenas/ListaResenas';
 import { resenasAprobadas } from '@/lib/resenas';
@@ -19,6 +21,9 @@ export default async function HomePage() {
   // Los espacios de pago van siempre después de los gratuitos.
   const espacios = [...c.espacios.filter(e => !e.pago), ...(c.espaciosMostrarPago ? c.espacios.filter(e => e.pago) : [])];
   const gratis = espacios.filter(e => !e.pago).length;
+  // Preguntas frecuentes (AEO): solo las que tienen pregunta y respuesta; el FAQPage repite exactamente lo visible.
+  const preguntas = c.preguntasMostrar ? c.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim()) : [];
+  const sinFormato = (t: string) => t.replace(/\*\*/g, '').replace(/\n\s*\n/g, ' ').trim();
 
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
@@ -114,6 +119,26 @@ export default async function HomePage() {
           </ListaResenas>
         </div>
       </div>}
+
+      {preguntas.length > 0 && <section className="section faq-inicio" id="preguntas-frecuentes" aria-labelledby="faq-title">
+        <JsonLd datos={{
+          '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${SITIO}/#preguntas-frecuentes`, inLanguage: 'es',
+          mainEntity: preguntas.map(p => ({ '@type': 'Question', name: sinFormato(p.pregunta), acceptedAnswer: { '@type': 'Answer', text: sinFormato(p.respuesta) } })),
+        }} />
+        <div className="wrap faq-inicio-inner">
+          <div className="section-head" data-reveal>
+            <p className="eyebrow">{c.preguntasEtiqueta}</p>
+            <h2 id="faq-title">{c.preguntasTitulo}</h2>
+          </div>
+          <div className="faq-lista">
+            {preguntas.map((p, i) => <div key={i} className="faq-item" data-reveal style={{ '--i': i } as React.CSSProperties}>
+              <h3>{p.pregunta}</h3>
+              <Parrafos texto={p.respuesta} />
+            </div>)}
+          </div>
+          <p className="faq-firma">Responde <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. {g.avisoEducativo}</p>
+        </div>
+      </section>}
 
       <section className="section invite" aria-labelledby="invite-title">
         <div className="wrap invite-inner" data-reveal>

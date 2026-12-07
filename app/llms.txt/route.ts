@@ -7,7 +7,9 @@ export const revalidate = 3600;
 
 /** Resumen del sitio para asistentes de IA (llms.txt): quién es Diana, qué ofrece y dónde encontrarlo. */
 export async function GET() {
-  const { global: g, sobre } = await getContenido();
+  const { global: g, sobre, inicio } = await getContenido();
+  const preguntas = inicio.preguntasMostrar ? inicio.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim()) : [];
+  const plano = (t: string) => t.replace(/\*\*/g, '').replace(/\s*\n\s*/g, ' ').trim();
   const eventos = (await eventosPublicos().catch(() => [])).filter(e => e.en_lista !== false);
   const texto = `# ${g.nombreSitio} · Academia «El idioma del mercado»
 
@@ -25,7 +27,11 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 - [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases y los talleres.
 - [Registro gratuito](${SITIO}/registro): acceso al Portal del Alumno con clases, lives y recursos.
 
-## Eventos
+${preguntas.length ? `## Preguntas frecuentes
+${preguntas.map(p => `### ${plano(p.pregunta)}
+${plano(p.respuesta)}`).join('\n\n')}
+
+` : ''}## Eventos
 ${eventos.length ? eventos.map(e => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`).join('\n') : '- No hay eventos publicados en este momento.'}
 
 ## Canales oficiales

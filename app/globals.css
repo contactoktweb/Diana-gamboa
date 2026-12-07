@@ -1528,3 +1528,14 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 /* Evento ya dado: botón al resumen de la clase */
 .evento-ver-resumen{margin-top:14px}
 .clase-contenido{scroll-margin-top:90px}
+
+/* Preguntas frecuentes de la portada (respuestas directas, visibles) */
+.faq-inicio-inner{max-width:900px}
+.faq-lista{display:grid;gap:16px}
+.faq-item{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:16px;padding:22px 24px}
+.faq-item h3{font-size:1.18rem;color:var(--green-900);margin:0 0 8px;line-height:1.3}
+.faq-item p{margin:0;color:var(--ink);line-height:1.65}
+.faq-item p+p{margin-top:10px}
+.faq-firma{margin:24px auto 0;max-width:720px;text-align:center;font-size:.92rem;color:var(--muted)}
+.faq-firma a{color:var(--green-700);font-weight:700}
+@media (max-width:600px){.faq-item{padding:18px 16px}.faq-item h3{font-size:1.06rem}}
