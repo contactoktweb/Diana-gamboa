@@ -1,0 +1,35 @@
+/** Glosario «El idioma del mercado»: términos básicos con definición directa y un ejemplo corto (contenido educativo). */
+export type Termino = { id: string; termino: string; definicion: string; ejemplo: string };
+export type GrupoGlosario = { id: string; titulo: string; intro: string; terminos: Termino[] };
+
+export const GLOSARIO: GrupoGlosario[] = [
+  {
+    id: 'grafica-y-precio',
+    titulo: 'Términos para leer la gráfica',
+    intro: 'Lo primero que se aprende en la academia es a mirar el precio: cómo se dibuja, hacia dónde va y dónde suele detenerse.',
+    terminos: [
+      { id: 'vela', termino: 'Vela japonesa', definicion: 'Una vela es la forma de dibujar en la gráfica lo que hizo el precio en un periodo de tiempo: dónde abrió, dónde cerró y cuál fue su punto más alto y más bajo. El cuerpo muestra la apertura y el cierre, y las mechas, los extremos.', ejemplo: 'En una gráfica diaria, cada vela es un día. Si el precio cerró por encima de donde abrió, la vela suele verse verde (alcista); si cerró por debajo, roja (bajista).' },
+      { id: 'mecha', termino: 'Mecha', definicion: 'La mecha es la línea delgada que sale por encima o por debajo del cuerpo de una vela. Indica hasta dónde llegó el precio durante ese periodo antes de regresar.', ejemplo: 'Una mecha larga hacia abajo muestra que el precio bajó mucho durante el día, pero los compradores lo devolvieron hacia arriba antes del cierre.' },
+      { id: 'tendencia', termino: 'Tendencia', definicion: 'La tendencia es la dirección general en la que se mueve el precio durante un tiempo. Puede ser alcista (máximos y mínimos cada vez más altos), bajista (cada vez más bajos) o lateral (sin dirección clara).', ejemplo: 'Si durante varios meses cada subida supera a la anterior y cada caída se detiene más arriba que la anterior, la gráfica está en tendencia alcista.' },
+      { id: 'soporte', termino: 'Soporte', definicion: 'Un soporte es una zona de precio donde, en el pasado, las caídas se han detenido porque aparecieron compradores. Funciona como un «piso» que el mercado tiende a respetar, aunque puede romperse.', ejemplo: 'Si una acción rebotó tres veces cerca de los 50 dólares, esa zona es un soporte que vale la pena vigilar.' },
+      { id: 'resistencia', termino: 'Resistencia', definicion: 'Una resistencia es una zona de precio donde, en el pasado, las subidas se han frenado porque aparecieron vendedores. Funciona como un «techo»; cuando el precio la supera con fuerza, a veces se convierte en soporte.', ejemplo: 'Si el precio no ha logrado pasar de los 80 dólares en varios intentos, los 80 dólares son una resistencia.' },
+      { id: 'media-movil', termino: 'Media móvil', definicion: 'Una media móvil es una línea que muestra el precio promedio de los últimos periodos (por ejemplo, 20, 50 o 200 velas). Suaviza los movimientos diarios y ayuda a ver la tendencia con más claridad.', ejemplo: 'La media móvil de 200 días promedia los cierres de los últimos 200 días; si el precio está por encima de ella, muchos lo leen como señal de fortaleza de largo plazo.' },
+      { id: 'volumen', termino: 'Volumen', definicion: 'El volumen es la cantidad de acciones o contratos que se negociaron en un periodo. Indica cuánta participación hubo detrás de un movimiento del precio.', ejemplo: 'Una subida que rompe una resistencia con volumen muy superior al habitual suele considerarse más sólida que una que ocurre con poco volumen.' },
+    ],
+  },
+  {
+    id: 'opciones',
+    titulo: 'Términos de opciones',
+    intro: 'Las opciones son contratos con reglas propias. Antes de usarlas conviene entender estas palabras.',
+    terminos: [
+      { id: 'opcion', termino: 'Opción', definicion: 'Una opción es un contrato que da el derecho, pero no la obligación, de comprar o vender un activo (por ejemplo, 100 acciones) a un precio fijado y antes de una fecha determinada. Por ese derecho se paga una prima.', ejemplo: 'Un contrato de opción sobre una acción estadounidense normalmente representa 100 acciones de esa empresa.' },
+      { id: 'call', termino: 'Call', definicion: 'Un call es una opción de compra: da el derecho a comprar el activo al precio de ejercicio (strike) hasta el vencimiento. Quien compra un call gana valor, en general, cuando el precio del activo sube.', ejemplo: 'Un call con strike de 100 dólares da derecho a comprar la acción a 100 dólares, aunque en el mercado esté a 110.' },
+      { id: 'put', termino: 'Put', definicion: 'Un put es una opción de venta: da el derecho a vender el activo al precio de ejercicio (strike) hasta el vencimiento. Quien compra un put gana valor, en general, cuando el precio del activo baja.', ejemplo: 'Un put con strike de 100 dólares da derecho a vender la acción a 100 dólares, aunque en el mercado haya caído a 90.' },
+      { id: 'strike', termino: 'Strike (precio de ejercicio)', definicion: 'El strike es el precio fijo al que la opción permite comprar (call) o vender (put) el activo. Se elige al abrir el contrato y no cambia hasta el vencimiento.', ejemplo: 'Si la acción está a 50 dólares, se pueden encontrar opciones con strikes de 45, 50 o 55 dólares, cada una con una prima distinta.' },
+      { id: 'vencimiento', termino: 'Vencimiento', definicion: 'El vencimiento es la fecha en que termina el contrato de opción. Después de esa fecha el derecho deja de existir: la opción se ejerce, se liquida o vence sin valor.', ejemplo: 'Una opción con vencimiento el tercer viernes del mes deja de negociarse ese día.' },
+      { id: 'prima', termino: 'Prima', definicion: 'La prima es el precio que se paga por comprar una opción. Para quien compra la opción, es la pérdida máxima posible; para quien la vende, es lo que recibe a cambio de asumir la obligación.', ejemplo: 'Si un call cotiza a 2 dólares y el contrato representa 100 acciones, la prima total es de 200 dólares.' },
+    ],
+  },
+];
+
+export const TERMINOS = GLOSARIO.flatMap(g => g.terminos);

@@ -1542,3 +1542,24 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .faq-firma{margin:24px auto 0;max-width:720px;text-align:center;font-size:.92rem;color:var(--muted)}
 .faq-firma a{color:var(--green-700);font-weight:700}
 @media (max-width:600px){.faq-item{padding:18px 16px}.faq-item h3{font-size:1.06rem}}
+
+/* ---------- Glosario ---------- */
+.glosario-hero-copy{padding:40px 0 36px;max-width:820px}
+.glosario-hero-copy .lead{margin-top:16px}
+.glosario-hero-copy .lead a{color:var(--green-700);font-weight:700}
+.glosario-indice ul{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.glosario-indice a{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:.95rem;text-decoration:none;color:var(--green-900)}
+.glosario-indice a:hover{border-color:var(--gold)}
+.glosario{max-width:760px;padding:48px 0 64px}
+.glosario-grupo+.glosario-grupo{margin-top:56px}
+.glosario-intro{margin-top:12px;color:var(--muted)}
+.glosario-lista{margin-top:24px}
+.glosario-termino{padding:22px 0;border-bottom:1px solid var(--line)}
+.glosario-termino h3{font-size:1.3rem}
+.glosario-termino dfn{font-style:normal}
+.glosario-termino p{margin-top:8px;line-height:1.7}
+.glosario-ejemplo{padding:12px 16px;border-left:3px solid var(--gold);background:var(--cream);border-radius:0 12px 12px 0;color:var(--muted)}
+.glosario-ejemplo strong{color:var(--green-900)}
+.glosario-aviso{margin-top:36px;font-size:.95rem;color:var(--muted)}
+.invite-inner .cta-note a{color:inherit;font-weight:700}
+@media (min-width:900px){.glosario-hero-copy{padding:64px 0 48px}}

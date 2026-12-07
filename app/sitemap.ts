@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITIO}/sobre-diana`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITIO}/eventos`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITIO}/reto`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITIO}/glosario`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITIO}/opiniones`, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${SITIO}/registro`, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${SITIO}/reembolsos`, changeFrequency: 'yearly', priority: 0.2 },

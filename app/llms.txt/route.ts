@@ -2,6 +2,7 @@ import { getContenido } from '@/lib/contenido';
 import { eventosPublicos } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 import { SITIO } from '@/lib/seo';
+import { GLOSARIO } from '@/lib/glosario';
 
 export const revalidate = 3600;
 
@@ -24,6 +25,7 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 - [Sobre Diana](${SITIO}/sobre-diana): historia y forma de enseñar de Diana Gamboa.
 - [Eventos y talleres en vivo](${SITIO}/eventos): talleres pagos con cupos limitados.
 - [El Reto de la Gráfica](${SITIO}/reto): prueba gratuita de cinco retos visuales para medir el nivel de lectura del mercado.
+- [Glosario del idioma del mercado](${SITIO}/glosario): definiciones directas con ejemplo de vela, tendencia, soporte, resistencia, media móvil, volumen, call, put, strike, vencimiento y prima.
 - [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases y los talleres.
 - [Registro gratuito](${SITIO}/registro): acceso al Portal del Alumno con clases, lives y recursos.
 
@@ -31,7 +33,10 @@ ${preguntas.length ? `## Preguntas frecuentes
 ${preguntas.map(p => `### ${plano(p.pregunta)}
 ${plano(p.respuesta)}`).join('\n\n')}
 
-` : ''}## Eventos
+` : ''}## Glosario del idioma del mercado (educativo)
+${GLOSARIO.flatMap(gr => gr.terminos).map(t => `- **${t.termino}** (${SITIO}/glosario#${t.id}): ${t.definicion}`).join('\n')}
+
+## Eventos
 ${eventos.length ? eventos.map(e => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`).join('\n') : '- No hay eventos publicados en este momento.'}
 
 ## Canales oficiales

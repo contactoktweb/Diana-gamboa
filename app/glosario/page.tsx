@@ -1,0 +1,67 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
+import JsonLd from '@/components/JsonLd';
+import { getContenido } from '@/lib/contenido';
+import { GLOSARIO, TERMINOS } from '@/lib/glosario';
+import { metaPagina, SITIO } from '@/lib/seo';
+
+const TITULO = 'Glosario del idioma del mercado';
+const DESCRIPCION = 'Qué es una vela, una tendencia, un soporte, una resistencia, una media móvil, el volumen, un call, un put, el strike y el vencimiento: definiciones claras con ejemplos, por Diana Gamboa.';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { global: g } = await getContenido();
+  return metaPagina('/glosario', `${TITULO}: términos de bolsa explicados | ${g.nombreSitio}`, DESCRIPCION, g.seoImagen);
+}
+
+export default async function GlosarioPage() {
+  const { global: g } = await getContenido();
+  const url = `${SITIO}/glosario`;
+  return <>
+    <a className="skip-link" href="#contenido">Saltar al contenido</a>
+    <SiteHeader />
+    <JsonLd datos={{
+      '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': `${url}#glosario`, name: TITULO, description: DESCRIPCION, url, inLanguage: 'es',
+      author: { '@id': `${SITIO}/#diana` }, publisher: { '@id': `${SITIO}/#academia` },
+      hasDefinedTerm: TERMINOS.map(t => ({ '@type': 'DefinedTerm', '@id': `${url}#${t.id}`, name: t.termino, description: t.definicion, url: `${url}#${t.id}`, inDefinedTermSet: `${url}#glosario` })),
+    }} />
+    <main id="contenido">
+      <section className="story-hero glosario-hero">
+        <div className="wrap glosario-hero-copy">
+          <p className="eyebrow">Academia · El idioma del mercado</p>
+          <h1>{TITULO}</h1>
+          <p className="lead">Las palabras básicas para leer una gráfica y entender las opciones, explicadas en una o dos frases y con un ejemplo. Por <Link href="/sobre-diana">{g.nombreSitio}</Link>.</p>
+          <nav className="glosario-indice" aria-label="Términos del glosario">
+            <ul>{TERMINOS.map(t => <li key={t.id}><a href={`#${t.id}`}>{t.termino}</a></li>)}</ul>
+          </nav>
+        </div>
+      </section>
+
+      <article className="wrap glosario">
+        {GLOSARIO.map(grupo => <section key={grupo.id} aria-labelledby={grupo.id} className="glosario-grupo">
+          <h2 id={grupo.id}>{grupo.titulo}</h2>
+          <p className="glosario-intro">{grupo.intro}</p>
+          <div className="glosario-lista">
+            {grupo.terminos.map(t => <div key={t.id} className="glosario-termino">
+              <h3 id={t.id}><dfn>{t.termino}</dfn></h3>
+                <p>{t.definicion}</p>
+                <p className="glosario-ejemplo"><strong>Ejemplo:</strong> {t.ejemplo}</p>
+            </div>)}
+          </div>
+        </section>)}
+        <p className="glosario-aviso">{g.avisoEducativo} Los ejemplos son ilustrativos y no son recomendaciones de compra o venta.</p>
+      </article>
+
+      <section className="section invite" aria-labelledby="glosario-cta">
+        <div className="wrap invite-inner">
+          <h2 id="glosario-cta">¿Ya reconoces estos términos en una gráfica?</h2>
+          <p className="cta-note">Ponte a prueba gratis con <Link href="/reto">El Reto de la Gráfica</Link> o mira los <Link href="/eventos">talleres en vivo</Link>.</p>
+          <Link href="/registro" className="btn btn-gold btn-lg">{g.botonPrincipal} <ArrowRight size={20} aria-hidden="true" /></Link>
+        </div>
+      </section>
+    </main>
+    <SiteFooter />
+  </>;
+}
