@@ -1563,3 +1563,29 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .glosario-aviso{margin-top:36px;font-size:.95rem;color:var(--muted)}
 .invite-inner .cta-note a{color:inherit;font-weight:700}
 @media (min-width:900px){.glosario-hero-copy{padding:64px 0 48px}}
+
+/* ---------- Migas de pan públicas y enlaces internos ---------- */
+.migas ol{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+.migas li{display:flex;align-items:center;gap:6px}
+.migas li+li::before{content:'›';color:var(--gold-text,#8a6d12)}
+.migas a{color:var(--green-700);text-decoration:underline;text-underline-offset:3px}
+.migas-arriba{margin-bottom:14px;font-size:.9rem}
+.sigue{background:var(--cream);padding:48px 0}
+.sigue h2{font-size:1.4rem;margin-bottom:18px}
+.sigue-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sigue-lista a{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px 18px;border-radius:16px;background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .2s}
+.sigue-lista a:hover,.sigue-lista a:focus-visible{border-color:var(--gold)}
+.sigue-lista strong{display:flex;align-items:center;gap:6px;color:var(--green-900)}
+.sigue-lista span{color:var(--muted);font-size:.95rem}
+@media (min-width:760px){.sigue-lista{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1100px){.sigue-lista{grid-template-columns:repeat(4,1fr)}}
+/* ---------- Reto: cómo funciona ---------- */
+.reto-como{padding:56px 0 8px}
+.reto-como h2{margin-bottom:10px}
+.reto-como-respuesta{max-width:720px;color:var(--muted);font-size:1.05rem;margin-bottom:20px}
+.reto-pasos{counter-reset:paso;list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:760px}
+.reto-pasos li{counter-increment:paso;position:relative;padding:16px 18px 16px 64px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.reto-pasos li::before{content:counter(paso);position:absolute;left:16px;top:16px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--green-900);color:var(--gold);font-weight:700}
+.reto-pasos h3{font-size:1.05rem;margin-bottom:4px}
+.reto-pasos p{color:var(--muted)}
+.reto-como-aviso{max-width:760px;margin-top:16px;font-size:.92rem;color:var(--muted)}

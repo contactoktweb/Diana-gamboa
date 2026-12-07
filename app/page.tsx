@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import SigueAprendiendo from '@/components/SigueAprendiendo';
 import ScamNotice from '@/components/ScamNotice';
 import RetoTeaser from '@/components/reto/RetoTeaser';
 import { getContenido } from '@/lib/contenido';
@@ -151,6 +152,7 @@ export default async function HomePage() {
 
       <ScamNotice />
     </main>
+    <SigueAprendiendo actual="/" />
     <SiteFooter />
   </>;
 }

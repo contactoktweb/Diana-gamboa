@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import MigasDePan from '@/components/MigasDePan';
+import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 
@@ -19,6 +21,7 @@ export default async function EventosPublicosPage() {
     <main id="contenido" className="evento-publico">
       <section className="lesson-head">
         <div className="wrap">
+          <MigasDePan migas={[{ nombre: 'Eventos', ruta: '/eventos' }]} className="migas-arriba" />
           <div className="lesson-title"><div><p className="eyebrow">En vivo con Diana</p><h1>Eventos y talleres</h1></div></div>
           <p className="lead-sm">Clases en vivo para aprender a leer el mercado. La clase se abre dentro de la web, sin instalar nada.</p>
         </div>
@@ -41,6 +44,7 @@ export default async function EventosPublicosPage() {
           </li>)}</ul>}
       </div>
     </main>
+    <SigueAprendiendo actual="/eventos" />
     <SiteFooter />
   </>;
 }

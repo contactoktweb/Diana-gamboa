@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import MigasDePan from '@/components/MigasDePan';
+import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
 import { Enriquecido } from '@/lib/contenido/texto';
 import type { BloqueHistoria } from '@/lib/contenido/predeterminado';
@@ -44,6 +46,7 @@ export default async function SobreDianaPage() {
       <section className="story-hero">
         <div className="wrap story-hero-grid">
           <div className="story-hero-copy">
+            <MigasDePan migas={[{ nombre: 'Sobre Diana', ruta: '/sobre-diana' }]} className="migas-arriba" />
             <p className="eyebrow">{c.etiqueta}</p>
             <h1>{c.titulo}</h1>
             <p className="lead">{c.intro}</p>
@@ -72,6 +75,7 @@ export default async function SobreDianaPage() {
         </div>
       </section>
     </main>
+    <SigueAprendiendo actual="/sobre-diana" />
     <SiteFooter />
   </>;
 }

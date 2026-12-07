@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
+import MigasDePan from '@/components/MigasDePan';
+import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
 import { GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
@@ -30,6 +32,7 @@ export default async function GlosarioPage() {
     <main id="contenido">
       <section className="story-hero glosario-hero">
         <div className="wrap glosario-hero-copy">
+          <MigasDePan migas={[{ nombre: 'Glosario', ruta: '/glosario' }]} className="migas-arriba" />
           <p className="eyebrow">Academia · El idioma del mercado</p>
           <h1>{TITULO}</h1>
           <p className="lead">Las palabras básicas para leer una gráfica y entender las opciones, explicadas en una o dos frases y con un ejemplo. Por <Link href="/sobre-diana">{g.nombreSitio}</Link>.</p>
@@ -62,6 +65,7 @@ export default async function GlosarioPage() {
         </div>
       </section>
     </main>
+    <SigueAprendiendo actual="/glosario" />
     <SiteFooter />
   </>;
 }

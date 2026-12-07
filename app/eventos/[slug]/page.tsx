@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock3, Lock, Video, X } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
+import MigasDePan from '@/components/MigasDePan';
 import SiteFooter from '@/components/SiteFooter';
 import TextoEvento from '@/components/eventos/TextoEvento';
 import HoraLocal from '@/components/eventos/HoraLocal';
@@ -101,13 +102,6 @@ export default async function EventoPublicoPage({ params }: Props) {
     performer: { '@type': 'Person', '@id': `${SITIO}/#diana`, name: 'Diana Gamboa', url: `${SITIO}/sobre-diana` },
     offers: { '@type': 'Offer', url: urlEvento, availability: e.inscripcion_abierta && hayCupo ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut' },
   });
-  datos.push({
-    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITIO}/` },
-      { '@type': 'ListItem', position: 2, name: 'Eventos', item: `${SITIO}/eventos` },
-      { '@type': 'ListItem', position: 3, name: e.titulo, item: urlEvento },
-    ],
-  });
   if (preguntas.length) datos.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas });
 
   return <>
@@ -117,6 +111,7 @@ export default async function EventoPublicoPage({ params }: Props) {
     <main id="contenido" className="evento-publico">
       <section className="lesson-head evento-head">
         <div className="wrap">
+          <MigasDePan migas={[{ nombre: 'Eventos', ruta: '/eventos' }, { nombre: e.titulo, ruta: `/eventos/${e.slug}` }]} className="migas-arriba" />
           <div className="lesson-title"><div>
             {(e.etiqueta || e.detalles) && <p className="eyebrow">{e.etiqueta || e.detalles}</p>}
             <h1>{e.titulo}</h1>
