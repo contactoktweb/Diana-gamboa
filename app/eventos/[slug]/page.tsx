@@ -26,7 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [e] = await eventosPublicos(slug);
   if (!e) return { title: 'Evento | Diana Gamboa' };
   const descripcion = e.resumen || e.subtitulo;
-  return metaPagina(`/eventos/${e.slug}`, `${e.titulo} | Taller en vivo con Diana Gamboa`, descripcion);
+  const meta = metaPagina(`/eventos/${e.slug}`, `${e.titulo} | Taller en vivo con Diana Gamboa`, descripcion);
+  // Imagen para redes propia del evento (título, fecha y marca), generada por ./opengraph-image.tsx.
+  const imagen = { url: `/eventos/${e.slug}/opengraph-image`, width: 1200, height: 630, alt: `${e.titulo} · Taller en vivo con Diana Gamboa` };
+  return { ...meta, openGraph: { ...meta.openGraph, images: [imagen] }, twitter: { ...meta.twitter, images: [imagen] } };
 }
 
 /** Página pública del evento: se puede compartir y ver sin cuenta. La compra se hace dentro del portal. */
