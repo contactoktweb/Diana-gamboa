@@ -22,6 +22,8 @@ const meshitara = localFont({
   src: './fonts/MeshitaraSans-Regular.woff2',
   variable: '--font-meshitara',
   display: 'swap',
+  // Solo para etiquetas pequeñas (en celular, ninguna arriba del pliegue): sin precarga para no competir con la imagen principal.
+  preload: false,
   fallback: ['system-ui', 'sans-serif'],
 });
 
@@ -57,7 +59,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITIO}/#sitio`, name: g.nombreSitio, url: `${SITIO}/`, inLanguage: 'es', publisher: { '@id': `${SITIO}/#academia` } },
     ]} />
     <BarraNavegacion /><HeaderShadow />{children}
-    {/* Microsoft Clarity: solo si la administración configuró su código. */}
-    {clarity && <Script id="clarity" strategy="afterInteractive">{`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarity}");`}</Script>}
+    {/* Microsoft Clarity: solo si la administración configuró su código; se carga cuando la página ya está lista. */}
+    {clarity && <Script id="clarity" strategy="lazyOnload">{`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarity}");`}</Script>}
   </body></html>;
 }

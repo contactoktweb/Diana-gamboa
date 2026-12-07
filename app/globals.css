@@ -483,6 +483,9 @@ button{font:inherit;cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .hero-photo img,.portal-hero-photo img,.auth-visual img{animation:photo-in 1.2s var(--ease) backwards}
 @keyframes photo-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+/* La foto principal de la portada es el LCP: se pinta visible desde el primer cuadro (solo un leve zoom, sin desvanecer). */
+.hero-photo img{animation-name:photo-zoom}
+@keyframes photo-zoom{from{transform:scale(1.04)}to{transform:none}}
 .auth-box{animation:rise .7s var(--ease) backwards .1s}
 
 /* Encabezado con sombra al desplazarse */

@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Comprobantes de pago (el navegador reduce las fotos; Vercel admite hasta ~4,5 MB por envío).
   experimental: { serverActions: { bodySizeLimit: '5mb' } },
   images: {
+    // AVIF primero (pesa bastante menos que WebP en las fotos grandes de la portada); WebP para el resto de navegadores.
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com' },
       // Imágenes subidas desde la administración (Supabase Storage).

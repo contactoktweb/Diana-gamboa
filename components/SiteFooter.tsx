@@ -9,7 +9,7 @@ export default async function SiteFooter() {
   return <footer className="site-footer">
     <div className="wrap footer-grid">
       <div className="footer-brand">
-        <Brand logo={g.logoClaro} nombre={g.nombreSitio} />
+        <Brand logo={g.logoClaro} nombre={g.nombreSitio} prioridad={false} />
         <p>{g.pieFrase}</p>
       </div>
       <div>
