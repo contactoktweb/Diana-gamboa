@@ -68,26 +68,43 @@ export default async function EventoPublicoPage({ params }: Props) {
   };
 
   // Datos estructurados: el evento (fechas, modalidad en línea, organizadora) y sus preguntas frecuentes.
+  // Cada pregunta (### …) lleva como respuesta todo lo que viene debajo hasta el siguiente título: así la
+  // respuesta del FAQPage coincide con lo que se ve en la página y empieza por la frase directa.
   const bloques = analizar(e.contenido ?? '');
-  const preguntas = bloques.flatMap((b, i) => b.tipo === 'h3' && bloques[i + 1]?.tipo === 'p'
-    ? [{ '@type': 'Question', name: b.texto.replace(/\*\*/g, ''), acceptedAnswer: { '@type': 'Answer', text: (bloques[i + 1] as { texto: string }).texto.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } }] : []);
+  const limpiar = (t: string) => t.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
+  const preguntas = bloques.flatMap((b, i) => {
+    if (b.tipo !== 'h3' || !limpiar(b.texto).endsWith('?')) return [];
+    const partes: string[] = [];
+    for (const r of bloques.slice(i + 1)) {
+      if (r.tipo === 'h2' || r.tipo === 'h3') break;
+      if (r.tipo === 'lista') partes.push(r.items.flatMap(it => [it.texto, ...it.sub]).map(limpiar).join('; ') + '.');
+      else partes.push(limpiar(r.texto));
+    }
+    const texto = partes.join(' ').trim();
+    return texto ? [{ '@type': 'Question', name: limpiar(b.texto), acceptedAnswer: { '@type': 'Answer', text: texto } }] : [];
+  });
   const urlEvento = `${SITIO}/eventos/${e.slug}`;
-  const datos: object[] = [{
+  // Google exige fecha de inicio en un evento: si la fecha aún no es exacta, no se marca como evento.
+  const inicio = e.fecha_tipo === 'exacta' && e.fecha ? e.hora_inicio ?? e.fecha : null;
+  const fin = e.fecha_tipo === 'exacta' && e.fecha ? (e.fecha_fin && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha) : null;
+  const datos: object[] = [];
+  if (inicio) datos.push({
     '@context': 'https://schema.org', '@type': 'EducationEvent', name: e.titulo, description: e.resumen || e.subtitulo, url: urlEvento,
-    ...(e.fecha_tipo === 'exacta' && e.fecha ? { startDate: e.hora_inicio ?? e.fecha, endDate: e.fecha_fin ?? e.fecha } : {}),
+    startDate: inicio, ...(fin && fin !== inicio ? { endDate: fin } : {}),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
     location: { '@type': 'VirtualLocation', url: urlEvento }, inLanguage: 'es',
     image: [`${SITIO}/diana-borgona.webp`],
-    organizer: { '@type': 'Organization', '@id': `${SITIO}/#academia`, name: 'Academia Diana Gamboa', url: `${SITIO}/` },
-    performer: { '@type': 'Person', '@id': `${SITIO}/#diana`, name: 'Diana Gamboa' },
+    organizer: { '@type': 'EducationalOrganization', '@id': `${SITIO}/#academia`, name: 'Academia Diana Gamboa', url: `${SITIO}/` },
+    performer: { '@type': 'Person', '@id': `${SITIO}/#diana`, name: 'Diana Gamboa', url: `${SITIO}/sobre-diana` },
     offers: { '@type': 'Offer', url: urlEvento, availability: e.inscripcion_abierta && hayCupo ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut' },
-  }, {
+  });
+  datos.push({
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITIO}/` },
       { '@type': 'ListItem', position: 2, name: 'Eventos', item: `${SITIO}/eventos` },
       { '@type': 'ListItem', position: 3, name: e.titulo, item: urlEvento },
     ],
-  }];
+  });
   if (preguntas.length) datos.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas });
 
   return <>

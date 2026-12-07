@@ -49,7 +49,7 @@ export default async function SobreDianaPage() {
             <p className="lead">{c.intro}</p>
           </div>
           <div className="story-hero-photo">
-            <Image src={c.foto} alt={g.nombreSitio} fill priority sizes="(max-width: 860px) 100vw, 40vw" />
+            <Image src={c.foto} alt={`Retrato de ${g.nombreSitio}, analista del mercado de valores y educadora`} fill priority sizes="(max-width: 860px) 100vw, 40vw" />
           </div>
         </div>
       </section>

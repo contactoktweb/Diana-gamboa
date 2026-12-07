@@ -72,7 +72,7 @@ export default async function HomePage() {
       <section className="section section-cream" id="sobre-diana" aria-labelledby="sobre-title">
         <div className="wrap about-grid">
           <div className="about-photo" data-reveal>
-            <Image src={c.sobreFoto} alt={g.nombreSitio} fill sizes="(max-width: 860px) 100vw, 40vw" />
+            <Image src={c.sobreFoto} alt={`Retrato de ${g.nombreSitio}, fundadora de la academia`} fill sizes="(max-width: 860px) 100vw, 40vw" />
           </div>
           <div className="about-copy" data-reveal style={{ '--i': 1 } as React.CSSProperties}>
             <p className="eyebrow">{c.sobreEtiqueta}</p>
