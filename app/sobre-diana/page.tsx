@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { metaPagina } from '@/lib/seo';
+import { metaPagina, SITIO } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -13,7 +14,7 @@ import type { BloqueHistoria } from '@/lib/contenido/predeterminado';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { sobre, global } = await getContenido();
-  return metaPagina('/sobre-diana', `${sobre.etiqueta} | ${global.nombreSitio} · El idioma del mercado`, `${global.nombreSitio}: ${sobre.intro} Conoce su historia y su forma de enseñar.`, global.seoImagen);
+  return metaPagina('/sobre-diana', `${global.nombreSitio}, analista del mercado y educadora | ${sobre.etiqueta}`, `${global.nombreSitio}: ${sobre.intro} Conoce su historia y su forma de enseñar.`, global.seoImagen);
 }
 
 /** Agrupa los bloques de la historia en partes, separadas por los bloques «separador». */
@@ -40,6 +41,11 @@ function Bloque({ b }: { b: BloqueHistoria }) {
 export default async function SobreDianaPage() {
   const { sobre: c, global: g } = await getContenido();
   return <>
+    <JsonLd datos={{
+      '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': `${SITIO}/sobre-diana#perfil`, url: `${SITIO}/sobre-diana`,
+      name: `${c.etiqueta} | ${g.nombreSitio}`, description: c.intro, inLanguage: 'es',
+      isPartOf: { '@id': `${SITIO}/#sitio` }, mainEntity: { '@id': `${SITIO}/#diana` },
+    }} />
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
     <SiteHeader />
     <main id="contenido">

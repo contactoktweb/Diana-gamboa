@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { metaPagina } from '@/lib/seo';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import MigasDePan from '@/components/MigasDePan';
+import SigueAprendiendo from '@/components/SigueAprendiendo';
 import ListaResenas from '@/components/resenas/ListaResenas';
 import { resenasAprobadas } from '@/lib/resenas';
 
@@ -19,6 +21,7 @@ export default async function OpinionesPage() {
     <main id="contenido" className="evento-publico">
       <section className="lesson-head">
         <div className="wrap">
+          <MigasDePan migas={[{ nombre: 'Opiniones', ruta: '/opiniones' }]} className="migas-arriba" />
           <div className="lesson-title"><div><p className="eyebrow">Opiniones</p><h1>Lo que dicen los alumnos</h1></div></div>
           <p className="lead-sm">Opiniones de personas que tomaron las clases en vivo, las clases privadas y los talleres. Solo pueden opinar quienes participaron.</p>
         </div>
@@ -30,6 +33,7 @@ export default async function OpinionesPage() {
         <p className="resenas-mas"><Link href="/eventos" className="btn btn-green">Ver los próximos eventos <ArrowRight size={18} aria-hidden="true" /></Link></p>
       </div>
     </main>
+    <SigueAprendiendo actual="/opiniones" />
     <SiteFooter />
   </>;
 }

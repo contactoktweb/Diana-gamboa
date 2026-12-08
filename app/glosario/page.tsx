@@ -11,7 +11,7 @@ import { GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Qué es una vela, una tendencia, un soporte, una resistencia, una media móvil, el volumen, un call, un put, el strike y el vencimiento: definiciones claras con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Qué es una vela, una tendencia, un soporte, una media móvil, un call, un put o el strike: definiciones claras con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();
