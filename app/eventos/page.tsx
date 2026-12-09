@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { metaPagina } from '@/lib/seo';
+import { metaPagina, SITIO } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
@@ -9,13 +10,34 @@ import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 
-export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo | Diana Gamboa', 'Talleres en vivo con Diana Gamboa para aprender a leer el mercado y escoger mejor tus contratos de opciones. Fechas, cupos e inscripción.');
+export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo con Diana Gamboa: fechas y cupos',
+  'Próximos talleres en vivo de Diana Gamboa para aprender a leer el mercado. Mira fechas y cupos, crea tu cuenta gratis y entra a la clase desde la web, sin instalar nada.');
 export const dynamic = 'force-dynamic';
+
+const RESPUESTA = 'Los eventos de Diana Gamboa son clases y talleres en vivo para aprender a leer el mercado. Eliges un evento con cupos disponibles, creas tu cuenta gratuita, pagas de forma segura con Stripe y el día de la clase entras desde la web, sin instalar nada. Los cupos son limitados.';
+
+const PASOS = [
+  { nombre: 'Elige el evento', texto: 'Abre el evento que te interesa para ver de qué trata, la fecha, el horario en tu hora local y si quedan cupos.' },
+  { nombre: 'Crea tu cuenta gratuita o inicia sesión', texto: 'Con «Reserva tu cupo» creas tu cuenta en el Portal del Alumno o entras con la que ya tienes.' },
+  { nombre: 'Paga tu cupo de forma segura', texto: 'El pago se hace con Stripe dentro del portal. Si los cupos se agotan, puedes pedir que te avisemos cuando se libere uno.' },
+  { nombre: 'Entra a la clase en vivo', texto: 'El día del evento la clase se abre dentro de la web, desde tu portal: no necesitas instalar nada.' },
+];
 
 export default async function EventosPublicosPage() {
   const eventos = (await eventosPublicos()).filter(e => e.en_lista !== false);
   const cupos = await Promise.all(eventos.map(hayCupoPublico));
+  const url = `${SITIO}/eventos`;
+  const datos: object[] = [{
+    '@context': 'https://schema.org', '@type': 'HowTo', '@id': `${url}#como-funciona`, name: '¿Cómo funcionan los eventos en vivo de Diana Gamboa?', description: RESPUESTA, url, inLanguage: 'es',
+    author: { '@id': `${SITIO}/#diana` }, publisher: { '@id': `${SITIO}/#academia` },
+    step: PASOS.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: p.nombre, text: p.texto, url: `${url}#paso-${i + 1}` })),
+  }];
+  if (eventos.length) datos.push({
+    '@context': 'https://schema.org', '@type': 'ItemList', '@id': `${url}#lista`, name: 'Eventos y talleres en vivo con Diana Gamboa', url,
+    itemListElement: eventos.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.titulo, url: `${url}/${e.slug}` })),
+  });
   return <>
+    <JsonLd datos={datos} />
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
     <SiteHeader />
     <main id="contenido" className="evento-publico">
@@ -43,6 +65,16 @@ export default async function EventosPublicosPage() {
             </div>
           </li>)}</ul>}
       </div>
+      <section className="reto-como evento-como" aria-labelledby="como-funciona">
+        <div className="wrap">
+          <h2 id="como-funciona">¿Cómo funcionan los eventos en vivo de Diana Gamboa?</h2>
+          <p className="reto-como-respuesta">{RESPUESTA}</p>
+          <ol className="reto-pasos">
+            {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{p.texto}</p></li>)}
+          </ol>
+          <p className="reto-como-aviso">¿Tienes dudas sobre devoluciones? Consulta la <Link href="/reembolsos">política de reembolsos</Link>. Los eventos son educativos y no constituyen asesoría financiera ni recomendaciones de inversión.</p>
+        </div>
+      </section>
     </main>
     <SigueAprendiendo actual="/eventos" />
     <SiteFooter />
