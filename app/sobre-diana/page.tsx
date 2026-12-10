@@ -9,7 +9,7 @@ import SiteFooter from '@/components/SiteFooter';
 import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
-import { Enriquecido } from '@/lib/contenido/texto';
+import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
 import type { BloqueHistoria } from '@/lib/contenido/predeterminado';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,6 +40,9 @@ function Bloque({ b }: { b: BloqueHistoria }) {
 
 export default async function SobreDianaPage() {
   const { sobre: c, global: g } = await getContenido();
+  // Preguntas frecuentes (AEO): solo las que tienen pregunta y respuesta; el FAQPage repite exactamente lo visible.
+  const preguntas = c.preguntasMostrar ? c.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim()) : [];
+  const sinFormato = (t: string) => t.replace(/\*\*/g, '').replace(/\n\s*\n/g, ' ').trim();
   return <>
     <JsonLd datos={{
       '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': `${SITIO}/sobre-diana#perfil`, url: `${SITIO}/sobre-diana`,
@@ -72,6 +75,27 @@ export default async function SobreDianaPage() {
             : <Bloque key={j} b={b} />)}</div>;
         })}
       </article>
+
+      {preguntas.length > 0 && <section className="section faq-inicio" id="preguntas-frecuentes" aria-labelledby="faq-title">
+        <JsonLd datos={{
+          '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${SITIO}/sobre-diana#preguntas-frecuentes`, inLanguage: 'es',
+          about: { '@id': `${SITIO}/#diana` },
+          mainEntity: preguntas.map(p => ({ '@type': 'Question', name: sinFormato(p.pregunta), acceptedAnswer: { '@type': 'Answer', text: sinFormato(p.respuesta) } })),
+        }} />
+        <div className="wrap faq-inicio-inner">
+          <div className="section-head">
+            <p className="eyebrow">{c.preguntasEtiqueta}</p>
+            <h2 id="faq-title">{c.preguntasTitulo}</h2>
+          </div>
+          <div className="faq-lista">
+            {preguntas.map((p, i) => <div key={i} className="faq-item">
+              <h3>{p.pregunta}</h3>
+              <Parrafos texto={p.respuesta} />
+            </div>)}
+          </div>
+          <p className="faq-firma">Canales oficiales: {g.youtube && <a href={g.youtube} target="_blank" rel="noopener noreferrer">YouTube {g.youtubeUsuario}</a>}{g.youtube && g.instagram && ' · '}{g.instagram && <a href={g.instagram} target="_blank" rel="noopener noreferrer">Instagram {g.instagramUsuario}</a>}. ¿Un término nuevo? Míralo en el <Link href="/glosario">glosario del idioma del mercado</Link>. {g.avisoEducativo}</p>
+        </div>
+      </section>}
 
       <section className="section invite" aria-labelledby="historia-cta">
         <div className="wrap invite-inner">
