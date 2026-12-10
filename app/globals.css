@@ -1048,7 +1048,7 @@ button{font:inherit;cursor:pointer}
 .eventos-lista{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .evento-tarjeta{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
 .evento-tarjeta .eyebrow{display:flex;align-items:center;gap:6px}
-.evento-tarjeta h2{font-size:1.5rem;color:var(--green-900);margin:0 0 6px}
+.evento-tarjeta h2,.evento-tarjeta h3{font-size:1.5rem;color:var(--green-900);margin:0 0 6px}
 .evento-tarjeta p{color:var(--muted);margin:0 0 10px}
 .evento-sub{font-weight:600;color:var(--green-700)!important}
 .evento-tarjeta-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
@@ -1589,3 +1589,34 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .reto-pasos h3{font-size:1.05rem;margin-bottom:4px}
 .reto-pasos p{color:var(--muted)}
 .reto-como-aviso{max-width:760px;margin-top:16px;font-size:.92rem;color:var(--muted)}
+
+/* Resúmenes de talleres ya realizados: lista separada, etiqueta «Nuevo», número en «Eventos» y aviso flotante */
+.eventos-cuerpo{display:grid;gap:36px}
+.eventos-cuerpo section>.evento-nota{margin:-8px 0 16px}
+.eventos-grupo{font-size:1.6rem;margin:0 0 16px}
+.evento-realizado{border-color:var(--green-700)}
+.evento-realizado.es-nuevo{box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+.evento-tarjeta .evento-nuevo{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:var(--gold);color:var(--green-950);font-weight:700;font-size:.85rem}
+.resumen-incluye{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px;padding:0}
+.resumen-incluye li{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--green-50);color:var(--green-900);font-weight:600;font-size:.9rem}
+.resumen-acciones{display:flex;flex-wrap:wrap;gap:10px}
+.resumen-acciones .btn-outline svg{flex:none;color:var(--green-700)}
+.portal-nav-icono{position:relative;display:inline-flex}
+@media (min-width:641px){.portal-nav-icono:has(.portal-nav-nuevo){margin-right:10px}}
+.portal-nav-nuevo{position:absolute;top:-7px;right:-10px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--gold);color:var(--green-950);font-size:.72rem;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--white)}
+.aviso-resumen{position:fixed;z-index:60;right:20px;bottom:20px;width:min(380px,calc(100vw - 32px));padding:22px 22px 20px;border-radius:22px;background:radial-gradient(120% 80% at 100% 0,rgba(203,165,47,.2),transparent 60%),linear-gradient(180deg,var(--green-900),var(--green-950));color:#E8EFEA;box-shadow:0 24px 48px -16px rgba(10,47,35,.6);animation:aviso-entra .45s cubic-bezier(.2,.8,.2,1) both}
+.aviso-resumen h2{color:var(--white);font-size:1.2rem;margin:0 32px 8px 0}
+.aviso-resumen p{margin:0 0 14px;font-size:.98rem}
+.aviso-resumen .aviso-resumen-etiqueta{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font-family:var(--font-accent);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light)}
+.aviso-resumen-cerrar{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--white);cursor:pointer}
+.aviso-resumen-cerrar:hover{background:rgba(255,255,255,.18)}
+.aviso-resumen-acciones{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.aviso-resumen .btn-green{background:var(--white);color:var(--green-900)}
+.aviso-resumen-tarde{border:0;background:none;padding:8px 4px;color:#E8EFEA;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.aviso-resumen-lista{list-style:none;display:grid;gap:6px;margin:0 0 14px;padding:0}
+.aviso-resumen-lista a{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);color:var(--white);font-weight:600;text-decoration:none}
+.aviso-resumen-lista a:hover{background:rgba(255,255,255,.16)}
+.aviso-resumen-lista svg{flex:none;color:var(--gold-light)}
+@keyframes aviso-entra{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (max-width:600px){.aviso-resumen{right:16px;left:16px;bottom:16px;width:auto}}
+@media (prefers-reduced-motion:reduce){.aviso-resumen{animation:none}}
