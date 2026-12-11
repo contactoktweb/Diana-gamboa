@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, PlayCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, FileDown, PlayCircle, Sparkles } from 'lucide-react';
 import { supabaseServidor } from '@/lib/supabase/servidor';
-import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getSesion } from '@/lib/sesion';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
 import { fechaEvento, type Evento } from '@/lib/eventos/formato';
+import { resumenesDelAlumno, type ResumenAlumno } from '@/lib/resumenes';
 
 export const metadata: Metadata = { title: 'Eventos | Portal del Alumno' };
 export const dynamic = 'force-dynamic';
@@ -16,7 +16,7 @@ export default async function EventosPage() {
   let eventos: Evento[] = [];
   const cupo = new Map<string, boolean>();
   const inscrito = new Set<string>();
-  const conResumen = new Set<string>();
+  const resumenes = new Map<string, ResumenAlumno>();
   if (supabase) {
     // Todo lo que no depende de otra consulta sale a la vez: vincular cupos aprobados por correo,
     // los eventos visibles y las inscripciones de esta cuenta.
@@ -35,18 +35,16 @@ export default async function EventosPage() {
     }
     await Promise.all(eventos.filter(e => !e.privada).map(async e => { const { data: hay } = await supabase.rpc('evento_hay_cupo', { p_evento: e.id }); cupo.set(e.id, Boolean(hay)); }));
     for (const id of propias) inscrito.add(id);
-    // Clases ya dadas con video o material publicado: el botón lleva directo al resumen.
-    const admin = supabaseAdmin();
-    const hoy = new Date().toISOString().slice(0, 10);
-    const pasadas = eventos.filter(e => inscrito.has(e.id) && e.fecha && (e.fecha_fin && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha) < hoy).map(e => e.id);
-    if (admin && pasadas.length) {
-      const [{ data: g }, { data: m }] = await Promise.all([
-        admin.from('grabaciones').select('evento_id').in('evento_id', pasadas).eq('visible', true),
-        admin.from('materiales').select('evento_id').in('evento_id', pasadas),
-      ]);
-      for (const f of [...(g ?? []), ...(m ?? [])]) conResumen.add(f.evento_id as string);
-    }
+    // Clases ya dadas con video o material publicado: el video y el PDF se ven y se descargan desde la tarjeta.
+    if (sesion) for (const r of await resumenesDelAlumno(sesion.id, sesion.correo)) resumenes.set(r.eventoId, r);
   }
+
+  // Los talleres ya dados van aparte, con su video resumen y su PDF a un clic (el más reciente primero).
+  const hoy = new Date().toISOString().slice(0, 10);
+  const fin = (e: Evento) => (e.fecha_fin && e.fecha && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha);
+  const yaPaso = (e: Evento) => { const f = fin(e); return Boolean(f && f < hoy); };
+  const proximos = eventos.filter(e => !yaPaso(e));
+  const realizados = eventos.filter(yaPaso).sort((a, b) => (fin(b) ?? '').localeCompare(fin(a) ?? ''));
 
   return <>
     <section className="lesson-head">
@@ -61,12 +59,14 @@ export default async function EventosPage() {
       </div>
     </section>
 
-    <div className="wrap lesson-body">
-      {eventos.length === 0
-        ? <p className="admin-vacio">Por ahora no hay eventos publicados. Te avisaremos cuando abramos el próximo.</p>
-        : <ul className="eventos-lista">{eventos.map(e => <li key={e.id} className="evento-tarjeta">
+    <div className="wrap lesson-body eventos-cuerpo">
+      {eventos.length === 0 && <p className="admin-vacio">Por ahora no hay eventos publicados. Te avisaremos cuando abramos el próximo.</p>}
+
+      {proximos.length > 0 && <section aria-labelledby="proximos-titulo">
+        {realizados.length > 0 && <h2 id="proximos-titulo" className="eventos-grupo">Próximos eventos</h2>}
+        <ul className="eventos-lista">{proximos.map(e => <li key={e.id} className="evento-tarjeta">
           {(e.etiqueta || e.privada) && <p className="eyebrow evento-etiqueta">{e.privada ? 'Tu clase privada 1 a 1' : e.etiqueta}</p>}
-          <h2>{e.titulo}</h2>
+          <h3>{e.titulo}</h3>
           <p className="evento-fecha"><CalendarDays size={16} aria-hidden="true" /> {fechaEvento(e)}</p>
           {e.subtitulo && <p className="evento-sub">{e.subtitulo}</p>}
           {e.resumen && <p>{e.resumen}</p>}
@@ -77,11 +77,40 @@ export default async function EventosPage() {
               : !e.inscripcion_abierta ? <span className="evento-estado es-cerrado">Inscripciones cerradas</span>
                 : cupo.get(e.id) ? <span className="evento-estado es-disponible">Cupos disponibles</span>
                   : <span className="evento-estado es-agotado">Cupos agotados</span>}
-            {conResumen.has(e.id)
-              ? <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm"><PlayCircle size={16} aria-hidden="true" /> Ver el resumen</Link>
-              : <Link href={`/portal/eventos/${e.slug}`} className="btn btn-green btn-sm">{e.privada ? 'Ver mi clase' : 'Ver el evento'} <ArrowRight size={16} aria-hidden="true" /></Link>}
+            <Link href={`/portal/eventos/${e.slug}`} className="btn btn-green btn-sm">{e.privada ? 'Ver mi clase' : 'Ver el evento'} <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-        </li>)}</ul>}
+        </li>)}</ul>
+      </section>}
+
+      {realizados.length > 0 && <section id="realizados" aria-labelledby="realizados-titulo">
+        <h2 id="realizados-titulo" className="eventos-grupo">Talleres ya realizados</h2>
+        <p className="evento-nota">Si participaste, aquí tienes el video resumen y el PDF de cada taller para repasar cuando quieras.</p>
+        <ul className="eventos-lista">{realizados.map(e => {
+          const r = resumenes.get(e.id);
+          return <li key={e.id} className={`evento-tarjeta${r ? ' evento-realizado' : ''}${r?.nuevo ? ' es-nuevo' : ''}`}>
+            {r?.nuevo && <p className="evento-nuevo"><Sparkles size={14} aria-hidden="true" /> Nuevo: ya está el resumen</p>}
+            {(e.etiqueta || e.privada) && <p className="eyebrow evento-etiqueta">{e.privada ? 'Tu clase privada 1 a 1' : e.etiqueta}</p>}
+            <h3>{e.titulo}</h3>
+            <p className="evento-fecha"><CalendarDays size={16} aria-hidden="true" /> {fechaEvento(e)}</p>
+            {r ? <>
+              <ul className="resumen-incluye" aria-label="Qué incluye el resumen">
+                {r.videos > 0 && <li><PlayCircle size={16} aria-hidden="true" /> {r.videos > 1 ? `${r.videos} videos` : 'Video resumen'}</li>}
+                {r.materiales.length > 0 && <li><FileDown size={16} aria-hidden="true" /> {r.materiales.length > 1 ? `${r.materiales.length} archivos para descargar` : 'PDF descargable'}</li>}
+              </ul>
+              <div className="resumen-acciones">
+                {r.videos > 0 && <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm"><PlayCircle size={16} aria-hidden="true" /> Ver el video resumen</Link>}
+                {r.materiales.map(m => <a key={m.id} href={`/api/material/${m.id}`} className="btn btn-outline btn-sm" download>
+                  <FileDown size={18} aria-hidden="true" /> {r.materiales.length > 1 ? `Descargar «${m.titulo}»` : 'Descargar el PDF'}
+                </a>)}
+                {!r.videos && <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm">Ver el resumen <ArrowRight size={16} aria-hidden="true" /></Link>}
+              </div>
+            </> : <div className="evento-tarjeta-pie">
+              <span className="evento-estado es-cerrado">{inscrito.has(e.id) ? 'El resumen estará aquí muy pronto' : 'Este taller ya se realizó'}</span>
+              <Link href={`/portal/eventos/${e.slug}`} className="btn btn-outline btn-sm">Ver el evento <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>}
+          </li>;
+        })}</ul>
+      </section>}
     </div>
   </>;
 }
