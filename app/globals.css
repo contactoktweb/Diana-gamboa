@@ -1589,6 +1589,9 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .reto-pasos h3{font-size:1.05rem;margin-bottom:4px}
 .reto-pasos p{color:var(--muted)}
 .reto-como-aviso{max-width:760px;margin-top:16px;font-size:.92rem;color:var(--muted)}
+.reto-faq{padding:48px 0 8px}
+.reto-faq h2{margin-bottom:18px}
+.reto-faq .faq-lista{max-width:760px}
 
 /* Resúmenes de talleres ya realizados: lista separada, etiqueta «Nuevo», número en «Eventos» y aviso flotante */
 .eventos-cuerpo{display:grid;gap:36px}

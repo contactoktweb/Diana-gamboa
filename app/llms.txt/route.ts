@@ -10,6 +10,7 @@ export const revalidate = 3600;
 export async function GET() {
   const { global: g, sobre, inicio } = await getContenido();
   const preguntas = inicio.preguntasMostrar ? inicio.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim()) : [];
+  const sobreDiana = sobre.preguntasMostrar ? sobre.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim() && !preguntas.some(q => q.pregunta.trim() === p.pregunta.trim())) : [];
   const plano = (t: string) => t.replace(/\*\*/g, '').replace(/\s*\n\s*/g, ' ').trim();
   const eventos = (await eventosPublicos().catch(() => [])).filter(e => e.en_lista !== false);
   const texto = `# ${g.nombreSitio} · Academia «El idioma del mercado»
@@ -31,6 +32,10 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 
 ${preguntas.length ? `## Preguntas frecuentes
 ${preguntas.map(p => `### ${plano(p.pregunta)}
+${plano(p.respuesta)}`).join('\n\n')}
+
+` : ''}${sobreDiana.length ? `## Preguntas frecuentes sobre Diana Gamboa
+${sobreDiana.map(p => `### ${plano(p.pregunta)}
 ${plano(p.respuesta)}`).join('\n\n')}
 
 ` : ''}## Glosario del idioma del mercado (educativo)

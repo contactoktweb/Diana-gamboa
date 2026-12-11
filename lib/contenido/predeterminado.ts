@@ -153,6 +153,16 @@ export const PREDETERMINADO = {
       { tipo: 'destacado', texto: 'Es que un día ya no me necesites.', foto: '' },
       { tipo: 'firma', texto: 'Yo no adivino el mercado. Lo leo. Y te enseño a leerlo.', foto: '' },
     ] as BloqueHistoria[],
+    preguntasMostrar: true,
+    preguntasEtiqueta: 'En pocas palabras',
+    preguntasTitulo: 'Preguntas frecuentes sobre Diana Gamboa',
+    preguntas: [
+      { pregunta: '¿Quién es Diana Gamboa?', respuesta: 'Diana Gamboa es analista del mercado de valores y educadora. Creó el Método Diana Gamboa para enseñar a leer el idioma del mercado desde cero: velas japonesas, medias móviles y niveles, en orden y con calma. Enseña en su academia, en dianagamboa.com, y en los lives gratuitos de su canal de YouTube, sin prometer dinero fácil.' },
+      { pregunta: '¿Qué es Diana Gamboa Momentum?', respuesta: 'Diana Gamboa Momentum es el nombre de los canales oficiales de Diana Gamboa: @DianaGamboaMomentum en YouTube y @dianagamboamomentum en Instagram. En YouTube comparte lives gratuitos para ver el análisis de una gráfica en tiempo real. Las clases en video ordenadas desde cero, los recursos y los eventos en vivo están en su academia, en dianagamboa.com.' },
+      { pregunta: '¿Qué es el Método Diana Gamboa?', respuesta: 'El Método Diana Gamboa es la forma en que Diana enseña el idioma del mercado: pieza por pieza, en orden, con calma y desde cero. Primero aprendes qué te dice cada vela, después cómo respira el precio con las medias móviles y dónde están los niveles importantes, y al final conectas todas las piezas para leer la gráfica con tu propio criterio.' },
+      { pregunta: '¿Diana Gamboa enseña trading?', respuesta: 'Diana Gamboa enseña el paso previo a cualquier forma de operar o hacer trading: leer y entender el comportamiento del mercado, vela a vela. Sus clases explican las velas japonesas, las medias móviles y los niveles antes de hablar de patrones o estrategias. No da señales para copiar ni promete ganancias: enseña a analizar para que decidas con tu propio criterio.' },
+      { pregunta: '¿Diana Gamboa da señales o asesoría financiera?', respuesta: 'No. Diana Gamboa no da señales de compra y venta ni asesoría financiera, no administra cuentas y no pide dinero para operar en nombre de nadie. Su contenido es exclusivamente educativo: enseña a leer una gráfica y a reconocer el comportamiento del precio para que cada persona desarrolle su propio criterio y tome sus propias decisiones.' },
+    ],
     ctaTitulo: 'Comienza tu formación desde cero',
   },
 
