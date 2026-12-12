@@ -28,7 +28,7 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 - [El Reto de la Gráfica](${SITIO}/reto): prueba gratuita de cinco retos visuales para medir el nivel de lectura del mercado.
 - [Glosario del idioma del mercado](${SITIO}/glosario): definiciones directas con ejemplo de vela, tendencia, soporte, resistencia, media móvil, volumen, call, put, strike, vencimiento y prima.
 - [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases y los talleres.
-- [Registro gratuito](${SITIO}/registro): acceso al Portal del Alumno con clases, lives y recursos.
+- [Registro gratuito](${SITIO}/registro): crear la cuenta es gratis y no pide tarjeta; da acceso al Portal del Alumno con clases en video desde cero, ruta de aprendizaje, biblioteca de recursos y lives.
 
 ${preguntas.length ? `## Preguntas frecuentes
 ${preguntas.map(p => `### ${plano(p.pregunta)}
