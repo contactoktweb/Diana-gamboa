@@ -5,7 +5,7 @@
  * Se pueden sumar más correos sin tocar el código con la variable ACCESO_TOTAL_CORREOS
  * (separados por comas). Las mayúsculas no importan.
  */
-const FIJOS = ['youchillwecleanmg@gmail.com', 'ktrillos2@gmail.com'];
+const FIJOS = ['youchillwecleanmg@gmail.com', 'keteruse@gmail.com'];
 
 export const CORREOS_ACCESO_TOTAL = new Set(
   [...FIJOS, ...(process.env.ACCESO_TOTAL_CORREOS ?? '').split(',')].map(c => c.trim().toLowerCase()).filter(Boolean),
