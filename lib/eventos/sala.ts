@@ -3,6 +3,7 @@ import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { enlaceUnirse, partesClave, zoomSdkActivo } from '@/lib/zoom';
 import { leerEnlaceClase } from './enlaceClase';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 import type { Evento } from './formato';
 
 export type AccesoSala =
@@ -29,7 +30,7 @@ export async function accesoSala(slug: string, token?: string): Promise<AccesoSa
   let nombre = '';
   let correo = '';
   if (sesion) {
-    if (!anfitriona && !moderador) {
+    if (!anfitriona && !moderador && !(tieneAccesoTotal(sesion.correo) && !evento.privada)) {
       const { data: pago } = await admin.from('inscripciones').select('id').eq('evento_id', evento.id).eq('usuario_id', sesion.id).eq('estado', 'pagada').limit(1).maybeSingle();
       if (!pago) return { ok: false, motivo: 'sin_pago', evento };
     }
