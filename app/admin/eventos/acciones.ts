@@ -271,13 +271,13 @@ async function abrirATodosSin(eventoId: string, soloNovedades: boolean): Promise
  * «Revisar pagos de Stripe»: busca los pagos aprobados en Stripe (de los últimos días o de un correo)
  * y deja inscrita a toda persona que pagó y aún no aparecía. Devuelve lo que encontró.
  */
-export async function revisarPagosStripe(dias: number, correo: string):
+export async function revisarPagosStripe(dias: number, correo: string, todos = false):
   Promise<{ ok: true; revisadas: number; filas: FilaConciliacion[] } | { ok: false; error: string }> {
   if (!(await clienteAdmin())) return { ok: false, error: 'Tu sesión expiró o no tienes permiso.' };
   const limpio = correo.trim();
   if (limpio && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio)) return { ok: false, error: 'Escribe el correo completo (por ejemplo, nombre@gmail.com).' };
   try {
-    const r = limpio ? await conciliarPagosDeCorreo(limpio) : await conciliarPagosRecientes(dias);
+    const r = limpio ? await conciliarPagosDeCorreo(limpio) : await conciliarPagosRecientes(dias, 400, todos);
     revalidatePath('/admin/eventos', 'layout');
     revalidatePath('/admin/talleres', 'layout');
     return r;

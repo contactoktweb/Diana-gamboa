@@ -82,8 +82,8 @@ export async function procesarCompraTaller(sesionOId: string | Stripe.Checkout.S
   if (/^[0-9a-f-]{36}$/i.test(posible)) compra = (await admin.from('compras_talleres').select(columnas).eq('id', posible).maybeSingle<Compra>()).data;
   if (!compra) compra = (await admin.from('compras_talleres').select(columnas).eq('stripe_session_id', sesion.id).maybeSingle<Compra>()).data;
   if (!compra) return { pagada: true, resultado: 'sin_asignar', detalle: 'No se encontró la compra del taller.' };
-  if (compra.estado === 'reembolsada') return { pagada: false, resultado: 'reembolsada' };
-  if (compra.estado === 'pagada') return { pagada: true, resultado: 'ya_estaba' };
+  if (compra.estado === 'reembolsada') return { pagada: false, resultado: 'reembolsada', compra: compra.id };
+  if (compra.estado === 'pagada') return { pagada: true, resultado: 'ya_estaba', compra: compra.id };
 
   const { data: ok, error } = await admin.rpc('confirmar_compra_taller', { p_compra: compra.id, p_session: sesion.id, p_pago: pago, p_monto: sesion.amount_total });
   if (error) throw new Error('No se pudo registrar la compra del taller: ' + error.message);
@@ -100,7 +100,7 @@ export async function procesarCompraTaller(sesionOId: string | Stripe.Checkout.S
     if (cuenta) await admin.from('compras_talleres').update({ usuario_id: cuenta.id }).eq('id', compra.id);
   }
   if (nueva) await avisarCompraTaller(compra.id);
-  return { pagada: true, resultado: nueva ? 'inscrita' : 'ya_estaba' };
+  return { pagada: true, resultado: nueva ? 'inscrita' : 'ya_estaba', compra: compra.id };
 }
 
 /** Correos de una compra confirmada: a la administración (nueva venta) y al alumno (acceso al taller). */

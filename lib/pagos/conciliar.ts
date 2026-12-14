@@ -20,8 +20,32 @@ import { precioTexto } from '@/lib/eventos/formato';
 
 export type FilaConciliacion = {
   sesion: string; fecha: string; correo: string; monto: string; producto: string;
+  /** Por dónde se pagó: la web (página de pago) o un enlace de pago de Stripe. */
+  origen: 'web' | 'enlace';
+  /** Evento o taller donde quedó la persona (con la fecha del evento). */
+  destino: string;
   resultado: ResultadoPago['resultado'] | 'error'; detalle?: string;
 };
+
+/** «Antes de Comprar Ese Call o Ese Put · 19 dic 2026» (para saber a qué grupo quedó unido el pago). */
+async function destinoDe(r: ResultadoPago) {
+  const admin = supabaseAdmin();
+  if (!admin) return '';
+  if (r.inscripcion) {
+    const { data: i } = await admin.from('inscripciones').select('evento_id').eq('id', r.inscripcion).maybeSingle();
+    if (!i) return '';
+    const { data: e } = await admin.from('eventos_privados').select('titulo, fecha').eq('id', i.evento_id).maybeSingle();
+    if (!e) return '';
+    const fecha = e.fecha ? new Date(`${e.fecha as string}T12:00:00Z`).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+    return [e.titulo as string, fecha].filter(Boolean).join(' · ');
+  }
+  if (r.compra) {
+    const { data: c } = await admin.from('compras_talleres').select('taller_id').eq('id', r.compra).maybeSingle();
+    const { data: t } = c ? await admin.from('talleres').select('titulo').eq('id', c.taller_id).maybeSingle() : { data: null };
+    return t ? `Taller grabado: ${t.titulo as string}` : '';
+  }
+  return '';
+}
 
 /** Procesa una sesión de Stripe pagada (evento o taller grabado). Las membresías tienen su propio flujo. */
 export async function conciliarSesion(sesion: Stripe.Checkout.Session): Promise<ResultadoPago> {
@@ -37,24 +61,25 @@ async function nombreDelProducto(s: Stripe, sesion: Stripe.Checkout.Session) {
   } catch { return '—'; }
 }
 
-async function fila(s: Stripe, sesion: Stripe.Checkout.Session): Promise<FilaConciliacion> {
+async function fila(s: Stripe, sesion: Stripe.Checkout.Session, completa = false): Promise<FilaConciliacion> {
   const base = {
     sesion: sesion.id, fecha: new Date(sesion.created * 1000).toISOString(), correo: correoDelPago(sesion),
-    monto: precioTexto(sesion.amount_total ?? 0),
+    monto: precioTexto(sesion.amount_total ?? 0), origen: (sesion.payment_link ? 'enlace' : 'web') as FilaConciliacion['origen'],
   };
   try {
     const r = await conciliarSesion(sesion);
-    // El nombre del producto solo se busca cuando hay algo que mostrar (ahorra llamadas a Stripe).
-    const producto = r.resultado === 'ya_estaba' ? '' : await nombreDelProducto(s, sesion);
-    return { ...base, producto, resultado: r.resultado, detalle: r.detalle };
+    // El producto y el destino solo se buscan cuando se van a mostrar (ahorra llamadas a Stripe).
+    const mostrar = completa || r.resultado !== 'ya_estaba';
+    const [producto, destino] = mostrar ? await Promise.all([nombreDelProducto(s, sesion), destinoDe(r)]) : ['', ''];
+    return { ...base, producto, destino, resultado: r.resultado, detalle: r.detalle };
   } catch (e) {
     console.error('Conciliación de pago', sesion.id, e);
-    return { ...base, producto: await nombreDelProducto(s, sesion), resultado: 'error', detalle: (e as Error).message };
+    return { ...base, producto: await nombreDelProducto(s, sesion), destino: '', resultado: 'error', detalle: (e as Error).message };
   }
 }
 
 /** Revisa los pagos completados en Stripe en los últimos días y crea las inscripciones que falten. */
-export async function conciliarPagosRecientes(dias = 3, maximo = 400) {
+export async function conciliarPagosRecientes(dias = 3, maximo = 400, completa = false) {
   const s = stripe();
   if (!s) return { ok: false as const, error: 'Stripe no está configurado (faltan las claves en Vercel).' };
   const desde = Math.floor(Date.now() / 1000) - Math.max(1, Math.min(dias, 90)) * 86400;
@@ -64,30 +89,42 @@ export async function conciliarPagosRecientes(dias = 3, maximo = 400) {
     if (revisadas >= maximo) break;
     if (sesion.mode !== 'payment' || sesion.payment_status !== 'paid') continue;
     revisadas++;
-    filas.push(await fila(s, sesion));
+    filas.push(await fila(s, sesion, completa));
   }
   return { ok: true as const, revisadas, filas };
 }
 
-/** Sesiones de Stripe pagadas con un correo (Stripe distingue mayúsculas: se prueba tal cual y en minúsculas). */
+/**
+ * Sesiones de Stripe pagadas con un correo. Se busca de dos formas: por el correo escrito en la página de pago
+ * (Stripe distingue mayúsculas: se prueba tal cual y en minúsculas) y por los clientes de Stripe con ese correo.
+ */
 async function sesionesDelCorreo(s: Stripe, correo: string, dias: number) {
   const desde = Math.floor(Date.now() / 1000) - dias * 86400;
-  const variantes = [...new Set([correo.trim(), correo.trim().toLowerCase()])].filter(Boolean);
+  const limpio = correo.trim();
+  const variantes = [...new Set([limpio, limpio.toLowerCase()])].filter(Boolean);
   const vistas = new Map<string, Stripe.Checkout.Session>();
-  for (const email of variantes) {
-    const lista = await s.checkout.sessions.list({ customer_details: { email }, created: { gte: desde }, limit: 50 });
-    for (const sesion of lista.data) if (sesion.status === 'complete' && sesion.payment_status === 'paid' && sesion.mode === 'payment') vistas.set(sesion.id, sesion);
-  }
-  return [...vistas.values()];
+  const guardar = (lista: Stripe.Checkout.Session[]) => {
+    for (const sesion of lista) if (sesion.status === 'complete' && sesion.payment_status === 'paid' && sesion.mode === 'payment') vistas.set(sesion.id, sesion);
+  };
+  for (const email of variantes) guardar((await s.checkout.sessions.list({ customer_details: { email }, created: { gte: desde }, limit: 100 })).data);
+  try {
+    const clientes = await s.customers.search({ query: `email~"${limpio.toLowerCase().replace(/["\\]/g, '')}"`, limit: 10 });
+    for (const c of clientes.data) {
+      if ((c.email ?? '').toLowerCase() !== limpio.toLowerCase()) continue;
+      guardar((await s.checkout.sessions.list({ customer: c.id, created: { gte: desde }, limit: 100 })).data);
+    }
+  } catch (e) { console.error('Búsqueda de clientes en Stripe', e); }
+  return [...vistas.values()].sort((a, b) => b.created - a.created);
 }
 
 /** Administración: busca en Stripe los pagos de un correo y deja inscrito todo lo que esté pagado. */
-export async function conciliarPagosDeCorreo(correo: string, dias = 120) {
+export async function conciliarPagosDeCorreo(correo: string, dias = 365) {
   const s = stripe();
   if (!s) return { ok: false as const, error: 'Stripe no está configurado (faltan las claves en Vercel).' };
   const sesiones = await sesionesDelCorreo(s, correo, dias);
   const filas: FilaConciliacion[] = [];
-  for (const sesion of sesiones) filas.push(await fila(s, sesion));
+  // Por correo se muestran todos sus pagos, también los que ya estaban bien (con el evento donde quedó).
+  for (const sesion of sesiones) filas.push(await fila(s, sesion, true));
   return { ok: true as const, revisadas: sesiones.length, filas };
 }
 

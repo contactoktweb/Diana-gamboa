@@ -16,6 +16,8 @@ export type ResultadoPago = {
    */
   resultado: 'inscrita' | 'ya_estaba' | 'no_pagada' | 'reembolsada' | 'sin_asignar';
   inscripcion?: string;
+  /** Compra de taller grabado a la que corresponde el pago. */
+  compra?: string;
   detalle?: string;
 };
 
@@ -85,7 +87,7 @@ export async function procesarSesionPagada(sesionOId: string | Stripe.Checkout.S
 
   // 2. No hay inscripción guardada (pago por enlace de Stripe, o se perdió): se crea con el evento y el correo del pago.
   const eventoId = (sesion.metadata?.evento && UUID.test(sesion.metadata.evento) ? sesion.metadata.evento : null) ?? (await eventoDelEnlace(sesion));
-  if (!eventoId) return { pagada: true, resultado: 'sin_asignar', detalle: 'El pago no dice a qué evento corresponde.' };
+  if (!eventoId) return { pagada: true, resultado: 'sin_asignar', detalle: sesion.payment_link ? 'Pago con enlace de Stripe: el enlace no está en ningún evento que existiera en esa fecha.' : 'El pago no dice a qué evento corresponde.' };
   if (!correo) return { pagada: true, resultado: 'sin_asignar', detalle: 'El pago no trae correo.' };
   if (pago && (await fueReembolsado(s, pago))) return { pagada: false, resultado: 'reembolsada' };
   return asignarCupoPagado({ eventoId, correo, nombre: sesion.customer_details?.name ?? '', telefono, sesionId: sesion.id, pago, monto: sesion.amount_total });
@@ -118,7 +120,11 @@ async function eventoDelEnlace(sesion: Stripe.Checkout.Session): Promise<string 
     const enlace = await s.paymentLinks.retrieve(enlaceId);
     const codigo = enlace.url.split('?')[0].replace(/\/+$/, '').split('/').pop() ?? '';
     if (codigo.length < 6) return null;
-    const { data } = await admin.from('eventos_privados').select('id').ilike('enlace_pago', `%${codigo.replace(/([\\%_])/g, '\\$1')}%`).order('creado_en', { ascending: false }).limit(1).maybeSingle();
+    // Un mismo enlace se puede reutilizar en varios grupos: solo cuenta un evento que ya existía cuando se pagó
+    // (si no, un pago viejo terminaría en el grupo nuevo). Sin evento seguro, el pago queda para revisar a mano.
+    const pagadoEn = new Date(sesion.created * 1000).toISOString();
+    const { data } = await admin.from('eventos_privados').select('id').ilike('enlace_pago', `%${codigo.replace(/([\\%_])/g, '\\$1')}%`)
+      .lte('creado_en', pagadoEn).order('creado_en', { ascending: false }).limit(1).maybeSingle();
     return (data?.id as string) ?? null;
   } catch (e) {
     console.error('No se pudo leer el enlace de pago de Stripe', e);
@@ -171,7 +177,10 @@ export async function asignarCupoPagado(d: { eventoId: string; correo: string; n
       stripe_session_id: d.sesionId ?? null, stripe_pago_id: d.pago ?? null, telefono: d.telefono ?? null,
     }).select('id').single();
     // Otro proceso (aviso de Stripe y regreso del pago a la vez) ya la creó con esa misma sesión.
-    if (error?.code === '23505') return { pagada: true, resultado: 'ya_estaba' };
+    if (error?.code === '23505') {
+      const { data: otra } = d.sesionId ? await admin.from('inscripciones').select('id').eq('stripe_session_id', d.sesionId).maybeSingle() : { data: null };
+      return { pagada: true, resultado: 'ya_estaba', inscripcion: (otra?.id as string) ?? undefined };
+    }
     if (error || !data) throw new Error('No se pudo crear la inscripción pagada: ' + (error?.message ?? ''));
     id = data.id as string;
   }
