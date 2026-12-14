@@ -42,14 +42,21 @@ export async function guardarAjustesMembresia(d: AjustesMembresia & { precio: st
 }
 
 /** Guarda los ajustes de las clases privadas 1 a 1. */
-export async function guardarAjustesPrivadas(d: AjustesPrivadas & { precio: string }): Promise<Simple> {
+export async function guardarAjustesPrivadas(d: AjustesPrivadas & { precio: string; sesion_precio: string }): Promise<Simple> {
   const s = await servidor();
   if (!s?.admin) return SIN_PERMISO;
-  const precio = Math.round(Number(String(d.precio || '0').replace(',', '.')) * 100);
+  const dolares = (v: string) => Math.round(Number(String(v || '0').replace(/\s|US\$|\$/g, '').replace(',', '.')) * 100);
+  const precio = dolares(d.precio);
+  const sesionPrecio = dolares(d.sesion_precio);
   if (!Number.isFinite(precio) || precio < 0) return { ok: false, error: 'Escribe el valor en dólares (0 = «a convenir»).' };
+  if (!Number.isFinite(sesionPrecio) || sesionPrecio < 0) return { ok: false, error: 'Escribe el precio de la sesión inicial en dólares.' };
+  const minutos = (v: unknown, def: number) => Math.min(600, Math.max(15, Math.round(Number(v) || def)));
   const valor: AjustesPrivadas = {
     abiertas: Boolean(d.abiertas), precio_centavos: precio,
-    duracion_min: Math.min(600, Math.max(15, Math.round(Number(d.duracion_min) || 60))), descripcion: recortar(d.descripcion, 2000),
+    duracion_min: minutos(d.duracion_min, 60), descripcion: recortar(d.descripcion, 2000),
+    bienvenida_titulo: recortar(d.bienvenida_titulo, 160), bienvenida_texto: recortar(d.bienvenida_texto, 1000),
+    bienvenida_pasos: recortar(d.bienvenida_pasos, 2000), bienvenida_nota: recortar(d.bienvenida_nota, 500),
+    sesion_precio_centavos: sesionPrecio, sesion_duracion_min: minutos(d.sesion_duracion_min, 45), sesion_descripcion: recortar(d.sesion_descripcion, 1000),
   };
   const { error } = await s.admin.from('ajustes').upsert({ clave: 'clases_privadas', valor, actualizado_en: new Date().toISOString() }, { onConflict: 'clave' });
   if (error) return { ok: false, error: errorBd(error) };

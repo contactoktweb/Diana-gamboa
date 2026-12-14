@@ -191,3 +191,14 @@ Recomendado: probar primero con las claves de prueba de Stripe (`sk_test_…`) y
    pendiente, la tarea diaria le envía el aviso (variable opcional `LIMITE_AVISOS_DIA`, por defecto 1000 por envío).
 5. Mientras no estén las claves de Stripe, el pago usa el **enlace de pago** del evento con «Ya pagué» y verificación,
    como en noviembre. Con las claves, el pago es automático y el enlace no se usa.
+
+
+## Mentorías 1:1 (diciembre 2026)
+
+1. Ejecuta [`supabase/mentorias.sql`](../supabase/mentorias.sql) en el SQL Editor de Supabase (después de `academia-ampliada.sql`).
+   Se puede ejecutar varias veces y no borra datos: conserva todas las solicitudes, cierra los duplicados en revisión
+   y crea las tablas de observaciones privadas y propuestas.
+2. En **Administración → Mentorías 1:1 → Ajustes de las mentorías**, revisa el texto de bienvenida y pon el precio
+   y la duración de la sesión inicial.
+3. Hasta ejecutar el SQL, los alumnos pueden enviar el cuestionario igual (las respuestas quedan en el texto de la solicitud),
+   pero la ficha «Gestionar mentoría» muestra un aviso.

@@ -1600,3 +1600,88 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .reto-faq{padding:48px 0 8px}
 .reto-faq h2{margin-bottom:18px}
 .reto-faq .faq-lista{max-width:760px}
+
+/* ---------- Mentorías 1:1 (alumnos de 35 a 75 años: letra grande, contraste alto, botones amplios) ---------- */
+.mentoria{display:grid;gap:36px}
+.mentoria h2{font-size:clamp(1.5rem,2.4vw,1.9rem);margin-bottom:14px}
+.mentoria h3{font-size:1.3rem;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mentoria .admin-insignia{font-size:.95rem;padding:4px 12px;margin-left:0}
+.mentoria .privada-tarjeta h3{display:block}
+.mentoria-pasos{margin:0 0 20px;padding-left:1.4em;display:grid;gap:12px;font-size:1.1rem;line-height:1.55}
+.mentoria-pasos li::marker{font-weight:700;color:var(--green-700)}
+.mentoria-gratis{display:flex;gap:10px;align-items:flex-start;padding:14px 18px;margin-bottom:24px;border-radius:14px;background:var(--green-50);color:var(--green-900);font-weight:600}
+.mentoria-gratis svg{flex:none;margin-top:3px}
+.mentoria-cta{min-width:min(100%,320px)}
+.mentoria-avance{list-style:none;margin:0 0 10px;padding:0;display:flex;gap:8px;counter-reset:paso}
+.mentoria-avance li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:.95rem;color:var(--muted);position:relative}
+.mentoria-avance li:not(:last-child)::after{content:'';position:absolute;top:19px;left:calc(50% + 24px);right:calc(-50% + 24px);height:3px;border-radius:2px;background:var(--line)}
+.mentoria-avance li.es-hecho:not(:last-child)::after{background:var(--green-700)}
+.mentoria-avance-num{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--white);font-weight:700;color:var(--muted)}
+.mentoria-avance li.es-hecho .mentoria-avance-num{background:var(--green-700);border-color:var(--green-700);color:var(--white)}
+.mentoria-avance li.es-actual{color:var(--green-900);font-weight:700}
+.mentoria-avance li.es-actual .mentoria-avance-num{background:var(--gold);border-color:var(--gold);color:var(--green-900)}
+.mentoria-paso-texto{margin:0 0 18px;font-size:1.05rem;color:var(--muted)}
+.mentoria-cuestionario{margin-top:24px;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:var(--shadow);scroll-margin-top:96px}
+.mentoria-campos{display:grid;gap:20px}
+.mentoria-ayuda{margin-top:-14px;color:var(--muted);font-size:.95rem}
+.mentoria .field>span{font-size:1.08rem;color:var(--green-900)}
+.mentoria .field input[readonly]{background:#F3F5F4;color:var(--muted)}
+.mentoria-pregunta{margin:0;padding:0;border:0;min-width:0}
+.mentoria-pregunta legend{padding:0;margin-bottom:10px;font-weight:700;font-size:1.08rem;color:var(--green-900)}
+.mentoria-pregunta legend small{display:block;font-weight:400;font-size:.95rem;color:var(--muted)}
+.mentoria-opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.mentoria-opcion{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border:2px solid #CFC7B3;border-radius:14px;background:var(--white);font-size:1.05rem;cursor:pointer;transition:border-color .2s,background .2s}
+.mentoria-opcion:hover{border-color:var(--green-700)}
+.mentoria-opcion input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--green-900)}
+.mentoria-opcion.es-elegida{border-color:var(--green-900);background:var(--green-50);font-weight:700;color:var(--green-900)}
+.mentoria-opcion:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.mentoria-botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.mentoria-botones .btn{flex:1 1 auto;min-width:min(100%,240px)}
+.mentoria-enlace{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:48px;padding:6px 4px;border:0;background:none;color:var(--green-900);font-weight:700;font-size:1.02rem;text-decoration:underline;text-underline-offset:4px}
+.mentoria-confirmar-no{display:grid;gap:10px;padding:16px;border-radius:14px;background:var(--cream)}
+.mentoria-confirmacion{display:grid;justify-items:center;gap:10px;text-align:center;margin-top:24px;padding:32px 24px;border-radius:18px;background:var(--green-50);color:var(--green-900);scroll-margin-top:96px}
+.mentoria-confirmacion p{font-size:1.1rem;max-width:46ch}
+.mentoria-estado{display:grid;gap:22px}
+.mentoria-tarjeta{padding:26px;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:18px;background:var(--white);box-shadow:var(--shadow);display:grid;gap:14px}
+.mentoria-etiqueta{font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-text)}
+.mentoria-tarjeta>h2{margin:0}
+.mentoria-texto{font-size:1.12rem}
+.mentoria-paso{display:grid;gap:14px;padding-top:18px;border-top:1px solid var(--line)}
+.mentoria-paso p{font-size:1.05rem}
+.mentoria-cita{margin:0;padding:14px 18px;border-left:4px solid var(--gold);background:var(--cream);border-radius:0 12px 12px 0;font-size:1.08rem;white-space:pre-wrap}
+.mentoria-datos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mentoria-datos li{display:flex;gap:12px;align-items:flex-start;font-size:1.08rem}
+.mentoria-datos svg{flex:none;margin-top:3px;color:var(--green-700)}
+.mentoria-nota{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.98rem}
+.mentoria-aviso{padding:14px 18px;border-radius:14px;background:#FFF5DE;color:#5E4505;border:1px solid #F0DCA6;font-size:1.05rem}
+.mentoria-siguiente{font-size:1.08rem;color:var(--green-900)}
+.mentoria-siguiente svg{vertical-align:-3px;margin-right:4px}
+.mentoria-propuesta-datos{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:0}
+.mentoria-propuesta-datos dt{font-weight:700;color:var(--green-900)}
+.mentoria-propuesta-datos dd{margin:0;white-space:pre-wrap}
+.mentoria-clase-num{font-size:.95rem;font-weight:700;color:var(--gold-text);text-transform:uppercase;letter-spacing:.05em}
+.privada-tarjeta.es-cancelada{opacity:.7;border-left-color:var(--alert)}
+/* Administración de las mentorías */
+.mentoria-admin-fila .privada-admin-cabeza{align-items:center}
+.mentoria-admin-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mentoria-admin-contacto{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.mentoria-admin-contacto a{display:inline-flex;align-items:center;gap:6px;color:var(--green-900)}
+.mentoria-admin-datos{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.mentoria-admin-datos li{display:flex;gap:8px;align-items:center}
+.mentoria-admin-par{display:contents}
+.mentoria-notas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.mentoria-notas li{padding:12px 14px;border-radius:12px;background:var(--cream)}
+.mentoria-notas p{white-space:pre-wrap;margin-bottom:6px}
+.mentoria-notas small{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.mentoria-admin-propuesta{padding:12px 14px;margin-bottom:12px;border-radius:12px;background:var(--green-50)}
+.mentoria-admin-propuesta a{color:var(--green-900);display:inline-flex;align-items:center;gap:4px}
+.subir-archivo{justify-self:start;cursor:pointer}
+@media (max-width:640px){
+  .mentoria-cuestionario,.mentoria-tarjeta{padding:18px}
+  .mentoria-avance li{font-size:.8rem}
+  .mentoria-avance-proceso li>span:last-child{display:none}
+  .mentoria-avance li:not(:last-child)::after{left:calc(50% + 22px);right:calc(-50% + 22px)}
+  .mentoria-propuesta-datos{grid-template-columns:1fr;gap:2px}
+  .mentoria-propuesta-datos dd{margin-bottom:10px}
+  .mentoria-botones .btn{width:100%}
+}

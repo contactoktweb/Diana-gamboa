@@ -1,20 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, Mail, MessageCircle } from 'lucide-react';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { AVISO_MIGRACION, faltaMigracion } from '@/lib/bd';
 import { ajustesMembresia, ajustesPrivadas } from '@/lib/ajustes';
 import { zoomApiActiva } from '@/lib/zoom';
 import { enlaceWhatsApp } from '@/lib/telefono';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
-import { ESTADO_SOLICITUD, nombreZona, type EstadoSolicitud } from '@/lib/clases-privadas';
+import { ETAPA_ADMIN, esActiva, type Etapa } from '@/lib/mentorias';
 import Hora from '@/components/soporte/Hora';
-import { AjustesPrivadasForm, DescartarSolicitud, ProgramarClase } from '@/components/admin/ClasesPrivadasAdmin';
+import { AjustesPrivadasForm, ProgramarClase } from '@/components/admin/ClasesPrivadasAdmin';
 
-export const metadata: Metadata = { title: 'Clases privadas 1 a 1 | Administración' };
+export const metadata: Metadata = { title: 'Mentorías 1:1 | Administración' };
 export const dynamic = 'force-dynamic';
 
-interface Solicitud { id: string; usuario_id: string; nombre: string; correo: string; telefono: string | null; tema: string; disponibilidad: string; zona: string; estado: EstadoSolicitud; evento_id: string | null; creado_en: string }
+interface Solicitud { id: string; usuario_id: string; nombre: string; correo: string; telefono: string | null; tema: string; objetivo?: string; estado: string; etapa?: Etapa; cuestionario_completo?: boolean; info_respuesta?: string; otro_horario?: string; creado_en: string; actualizado_en: string }
 interface Clase { evento_id: string; usuario_id: string | null; correo: string; nombre: string; tema: string; duracion_min: number }
 
 export default async function ClasesPrivadasAdminPage() {
@@ -26,9 +26,34 @@ export default async function ClasesPrivadasAdminPage() {
     admin.from('clases_privadas').select('evento_id, usuario_id, correo, nombre, tema, duracion_min').order('creado_en', { ascending: false }).limit(200),
   ]);
   const sinTabla = faltaMigracion(sol.error) || faltaMigracion(cla.error);
-  const solicitudes = (sol.data ?? []) as Solicitud[];
-  const pendientes = solicitudes.filter(s => s.estado === 'pendiente').reverse();
-  const anteriores = solicitudes.filter(s => s.estado !== 'pendiente').slice(0, 20);
+  const solicitudes = ((sol.data ?? []) as Solicitud[]);
+  // Antes de ejecutar supabase/mentorias.sql no existe «etapa».
+  const sinMentorias = solicitudes.length > 0 && solicitudes[0].etapa === undefined;
+  const etapa = (x: Solicitud): Etapa => x.etapa ?? (x.estado === 'pendiente' ? 'recibida' : x.estado === 'descartada' ? 'cerrada' : 'finalizada');
+  const activas = solicitudes.filter(x => esActiva(etapa(x)));
+  const anteriores = solicitudes.filter(x => !esActiva(etapa(x))).slice(0, 30);
+  const GRUPOS: { titulo: string; etapas: Etapa[]; vacio?: string }[] = [
+    { titulo: 'Por evaluar', etapas: ['recibida', 'evaluacion'], vacio: ajustes.abiertas ? 'No hay solicitudes nuevas. Cuando un alumno envíe el cuestionario, te llega un correo y aparece aquí.' : 'Las solicitudes están cerradas (puedes abrirlas abajo, en «Ajustes»).' },
+    { titulo: 'Esperando información del alumno', etapas: ['informacion'] },
+    { titulo: 'Sesión inicial', etapas: ['aprobada'] },
+    { titulo: 'Propuesta enviada', etapas: ['propuesta'] },
+    { titulo: 'Mentorías contratadas', etapas: ['contratada'] },
+  ];
+  const fila = (x: Solicitud) => <li key={x.id} className="admin-panel mentoria-admin-fila">
+    <div className="privada-admin-cabeza">
+      <div>
+        <strong>{x.nombre || 'Alumno'}</strong>
+        <small><a href={`mailto:${x.correo}`}><Mail size={13} aria-hidden="true" /> {x.correo}</a>
+          {x.telefono && <> · <a href={enlaceWhatsApp(x.telefono)} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} aria-hidden="true" /> {x.telefono}</a></>}</small>
+        <small>Recibida el <Hora iso={x.creado_en} />{x.cuestionario_completo === false && etapa(x) !== 'cerrada' ? ' · aún no responde el cuestionario nuevo' : ''}
+          {etapa(x) === 'evaluacion' && x.info_respuesta ? ' · respondió tu pregunta' : ''}{etapa(x) === 'aprobada' && x.otro_horario ? ' · pide otro horario' : ''}</small>
+      </div>
+      <span className="mentoria-admin-acciones">
+        <span className={`admin-insignia ${etapa(x) === 'cerrada' ? 'es-rechazada' : etapa(x) === 'recibida' ? 'es-pendiente' : 'es-aprobada'}`}>{ETAPA_ADMIN[etapa(x)]}</span>
+        <Link href={`/admin/clases-privadas/${x.id}`} className="btn btn-green btn-sm">Gestionar mentoría <ArrowRight size={16} aria-hidden="true" /></Link>
+      </span>
+    </div>
+  </li>;
   const clases = (cla.data ?? []) as Clase[];
 
   // Datos de cada clase: su evento, si ya está pagada y si tiene sala de Zoom.
@@ -67,47 +92,34 @@ export default async function ClasesPrivadasAdminPage() {
 
   return <>
     <header className="admin-cabecera">
-      <h1>Clases privadas 1 a 1</h1>
-      <p>Los alumnos te piden una clase desde su portal y te llega un correo. Acuerdas la fecha con ellos (por ejemplo, por WhatsApp) y la programas aquí: les llega un correo para confirmarla y pagarla{membresia.descuento_privadas ? ` (los miembros con su ${membresia.descuento_privadas} % de descuento)` : ''}. Cada clase usa la misma sala de Zoom, recordatorios, grabación y material que los demás eventos, y solo la ven tú y ese alumno.</p>
+      <h1>Mentorías 1:1</h1>
+      <p>Los alumnos envían el cuestionario desde su portal y te llega un correo. En «Gestionar mentoría» ves sus respuestas y decides: aprobar y programar la sesión inicial, pedir más información o cerrar la solicitud. Después envías la propuesta y programas las clases. Cada clase usa la misma sala de Zoom, recordatorios, grabación y material que los demás eventos, y solo la ven tú y ese alumno{membresia.descuento_privadas ? ` (los miembros pagan la sesión inicial con su ${membresia.descuento_privadas} % de descuento)` : ''}.</p>
     </header>
 
     {sinTabla && <p className="auth-error" role="alert">{AVISO_MIGRACION}</p>}
+    {sinMentorias && <p className="auth-error" role="alert">Falta ejecutar el archivo supabase/mentorias.sql en Supabase (SQL Editor → pegar → Run). Hasta entonces no se pueden gestionar las mentorías.</p>}
 
     {!sinTabla && <>
-      <section className="admin-seccion" aria-labelledby="solicitudes-titulo">
-        <h2 id="solicitudes-titulo">Solicitudes por atender {pendientes.length > 0 && <small>· {pendientes.length}</small>}</h2>
-        {pendientes.length === 0
-          ? <p className="admin-vacio">No hay solicitudes nuevas. {ajustes.abiertas ? 'Cuando un alumno pida una clase, te llega un correo y aparece aquí.' : 'Las solicitudes están cerradas (puedes abrirlas abajo, en «Ajustes»).'}</p>
-          : <ul className="privada-admin-lista">{pendientes.map(s => <li key={s.id} className="admin-panel">
-            <div className="privada-admin-cabeza">
-              <div>
-                <strong>{s.nombre || 'Alumno'}</strong>
-                <small><a href={`mailto:${s.correo}`}><Mail size={13} aria-hidden="true" /> {s.correo}</a>
-                  {s.telefono && <> · <a href={enlaceWhatsApp(s.telefono)} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} aria-hidden="true" /> {s.telefono}</a></>}</small>
-              </div>
-              <small>Pedida el <Hora iso={s.creado_en} /></small>
-            </div>
-            <dl className="privada-admin-datos">
-              <dt>Qué quiere trabajar</dt><dd>{s.tema}</dd>
-              <dt>Cuándo puede</dt><dd>{s.disponibilidad}</dd>
-              <dt>Zona horaria</dt><dd>{nombreZona(s.zona)}</dd>
-            </dl>
-            <details className="agregar-inscrito">
-              <summary>Programar esta clase</summary>
-              <ProgramarClase solicitud={{ id: s.id, nombre: s.nombre, correo: s.correo, tema: s.tema, zona: s.zona }} duracion={ajustes.duracion_min} precio={ajustes.precio_centavos} zoom={zoomApiActiva} />
-            </details>
-            <div className="admin-botones"><DescartarSolicitud id={s.id} /></div>
-          </li>)}</ul>}
+      {GRUPOS.map(g => {
+        const lista = activas.filter(x => g.etapas.includes(etapa(x)));
+        if (!lista.length && !g.vacio) return null;
+        return <section key={g.titulo} className="admin-seccion" aria-label={g.titulo}>
+          <h2>{g.titulo} {lista.length > 0 && <small>· {lista.length}</small>}</h2>
+          {lista.length ? <ul className="privada-admin-lista">{lista.map(fila)}</ul> : <p className="admin-vacio">{g.vacio}</p>}
+        </section>;
+      })}
+
+      <section className="admin-seccion" aria-label="Clase sin solicitud">
         <details className="agregar-inscrito">
-          <summary>Programar una clase sin solicitud</summary>
-          <p className="admin-nota">Para un alumno con quien ya acordaste la clase por otro medio.</p>
+          <summary>Programar una clase privada sin solicitud</summary>
+          <p className="admin-nota">Para un alumno con quien ya acordaste una clase suelta por otro medio.</p>
           <ProgramarClase duracion={ajustes.duracion_min} precio={ajustes.precio_centavos} zoom={zoomApiActiva} />
         </details>
       </section>
 
       <section className="admin-seccion" aria-labelledby="proximas-titulo">
         <h2 id="proximas-titulo">Próximas clases</h2>
-        {tabla(proximas, 'No hay clases privadas programadas.')}
+        {tabla(proximas, 'No hay clases programadas.')}
       </section>
 
       {pasadas.length > 0 && <section className="admin-seccion" aria-labelledby="pasadas-titulo">
@@ -118,11 +130,8 @@ export default async function ClasesPrivadasAdminPage() {
 
       {anteriores.length > 0 && <section className="admin-seccion" aria-labelledby="historial-titulo">
         <details>
-          <summary><h2 id="historial-titulo" className="privada-historial-titulo">Solicitudes anteriores</h2></summary>
-          <ul className="privada-solicitudes">{anteriores.map(s => <li key={s.id}>
-            <span><strong>{s.nombre || s.correo}</strong><small>{s.tema.length > 120 ? `${s.tema.slice(0, 120)}…` : s.tema}</small></span>
-            <span className={`admin-insignia ${s.estado === 'programada' ? 'es-aprobada' : 'es-rechazada'}`}>{ESTADO_SOLICITUD[s.estado]}</span>
-          </li>)}</ul>
+          <summary><h2 id="historial-titulo" className="privada-historial-titulo">Solicitudes cerradas y finalizadas</h2></summary>
+          <ul className="privada-admin-lista">{anteriores.map(fila)}</ul>
         </details>
       </section>}
 

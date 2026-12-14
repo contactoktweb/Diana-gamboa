@@ -165,12 +165,20 @@ export default function ManualPage() {
     </section>
 
     <section id="academia">
-      <h2>8. Clases 1 a 1, talleres, membresía y soporte</h2>
+      <h2>8. Mentorías 1:1, talleres, membresía y soporte</h2>
       <dl className="manual-recetas">
-        <dt>Clases privadas 1 a 1</dt>
-        <dd>Los alumnos la piden desde su portal (tema, cuándo pueden y su WhatsApp) y te llega un correo. Acuerda la fecha con ellos y, en <strong>Clases 1 a 1</strong>, pulsa «Programar esta clase»: eliges fecha, hora, duración y valor, y se crea la sala de Zoom. Al alumno le llega un correo para confirmarla y pagarla; solo él y tú la ven. Con valor 0 queda confirmada de una vez.</dd>
+        <dt>Mentorías 1:1: solicitudes</dt>
+        <dd>Los alumnos ven tu pantalla de bienvenida y envían el cuestionario en 3 pasos desde su portal. Te llega un correo y la solicitud aparece en <strong>Mentorías 1:1 → Por evaluar</strong>. Pulsa «Gestionar mentoría» para ver todas sus respuestas: al abrirla, el alumno ve «Solicitud en evaluación». Desde ahí puedes aprobarla, pedir información adicional (el alumno responde desde su portal) o rechazarla.</dd>
+        <dt>Sesión inicial de evaluación</dt>
+        <dd>Al aprobar eliges fecha, hora, duración y precio (los valores sugeridos se cambian en «Ajustes de las mentorías»), y opcionalmente pegas el enlace de pago de Stripe. Al alumno le llega la invitación: confirma el horario y paga. Si paga con tarjeta, el pago se confirma solo; si usa el enlace, pulsa «Confirmar pago» cuando lo veas en Stripe. Con el pago confirmado, le aparece «Unirme a mi sesión por Zoom». Si necesitas cambiar la fecha, usa «Cambiar fecha u hora»: le llega un correo para confirmar el nuevo horario.</dd>
+        <dt>Propuesta y clases</dt>
+        <dd>Después de la sesión inicial, en la misma ficha creas la propuesta (programa, objetivo, contenidos, número de clases, duración, precio, PDF y enlace de pago). El alumno la acepta y va al pago, o elige «No deseo continuar por ahora». Cuando veas el pago en Stripe, pulsa «Confirmar pago del programa» y programa las clases numeradas (sin cobro: ya están pagadas). Cada clase tiene su sala de Zoom, recordatorios, material y grabación, que solo ve el alumno cuando tú la publicas. Al terminar, pulsa «Marcar mentoría como finalizada».</dd>
+        <dt>Observaciones privadas</dt>
+        <dd>En cada ficha puedes anotar observaciones. Solo las ves tú: el alumno nunca tiene acceso a ellas.</dd>
+        <dt>Clases privadas sueltas</dt>
+        <dd>Para una clase acordada por otro medio, usa «Programar una clase privada sin solicitud»: eliges fecha, hora, duración y valor, y al alumno le llega un correo para confirmarla y pagarla. Con valor 0 queda confirmada de una vez.</dd>
         <dt>Grabación y PDF de una clase</dt>
-        <dd>En la página de cada evento (o en «Gestionar» de una clase 1 a 1), sección «Grabación y material»: busca la grabación en la nube de Zoom y publícala, y sube el PDF. Solo la ven quienes pagaron.</dd>
+        <dd>En la página de cada evento (o en «Zoom, grabación y material» de una clase de mentoría), sección «Grabación y material»: busca la grabación en la nube de Zoom y publícala, y sube el PDF. Solo la ven quienes pagaron.</dd>
         <dt>Reseñas</dt>
         <dd>Después de la clase, los alumnos pueden dejar su opinión (con fotos o PDF). Te llega un correo y queda en <strong>Reseñas</strong> «por revisar»: apruébala para publicarla en la web y en el portal, recházala o elimínala.</dd>
         <dt>Talleres grabados</dt>
