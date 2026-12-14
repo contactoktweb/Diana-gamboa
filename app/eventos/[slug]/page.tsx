@@ -12,6 +12,7 @@ import TextoEvento from '@/components/eventos/TextoEvento';
 import HoraLocal from '@/components/eventos/HoraLocal';
 import { Parrafos } from '@/lib/contenido/texto';
 import { getSesion } from '@/lib/sesion';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
@@ -46,7 +47,7 @@ export default async function EventoPublicoPage({ params }: Props) {
     await vincularPorCorreo(sesion.id, sesion.correo);
     const admin = supabaseAdmin();
     const { data } = admin ? await admin.from('inscripciones').select('id').eq('evento_id', e.id).eq('estado', 'pagada').eq('usuario_id', sesion.id).limit(1) : { data: null };
-    pagado = Boolean(data?.length);
+    pagado = Boolean(data?.length) || (tieneAccesoTotal(sesion.correo) && !e.privada);
   }
 
   const llamado = (principal = true) => {

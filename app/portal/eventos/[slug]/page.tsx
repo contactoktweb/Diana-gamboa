@@ -18,6 +18,7 @@ import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 import { precioEvento } from '@/lib/eventos/precio';
 import { opcionSaldo } from '@/lib/creditos';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { resenasAprobadas } from '@/lib/resenas';
 import ContenidoClase, { type GrabacionAlumno, type MaterialAlumno } from '@/components/clase/ContenidoClase';
 import ListaResenas from '@/components/resenas/ListaResenas';
@@ -79,7 +80,8 @@ export default async function EventoPage({ params, searchParams }: Props) {
   let estado: EstadoUsuario = 'ninguno';
   if (sesion) {
     const estados = (mias ?? []).map(m => m.estado as string);
-    estado = estados.includes('pagada') ? 'pagada' : estados.includes('verificacion') ? 'verificacion' : estados.includes('preinscrita') ? 'preinscrita' : estados.includes('espera') ? 'espera' : 'ninguno';
+    // Acceso total: cuenta como cupo pagado en todas las clases (no en las privadas 1 a 1 de otros).
+    estado = estados.includes('pagada') || (tieneAccesoTotal(sesion.correo) && !evento.privada) ? 'pagada' : estados.includes('verificacion') ? 'verificacion' : estados.includes('preinscrita') ? 'preinscrita' : estados.includes('espera') ? 'espera' : 'ninguno';
   }
   const precio = evento.precio_centavos === 0 ? 'Gratis' : precioTexto(evento.precio_centavos);
   // Con claves de Stripe: pago automático. Sin claves pero con enlace de pago: pago por enlace y verificación.

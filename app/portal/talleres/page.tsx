@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Clock3, Crown, PlayC
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { esMiembro } from '@/lib/membresia';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { precioTexto } from '@/lib/eventos/formato';
 import { talleresVisibles } from '@/lib/talleres';
 
@@ -20,7 +21,8 @@ export default async function TalleresPage() {
     sesion && admin ? admin.from('compras_talleres').select('taller_id').eq('usuario_id', sesion.id).eq('estado', 'pagada').then(r => r.data ?? []) : [],
   ]);
   const comprados = new Set(compras.map(c => c.taller_id as string));
-  const tiene = (t: (typeof talleres)[number]) => comprados.has(t.id) || t.acceso === 'gratis' || (t.acceso === 'miembros' && miembro);
+  const total = tieneAccesoTotal(sesion?.correo);
+  const tiene = (t: (typeof talleres)[number]) => comprados.has(t.id) || total || t.acceso === 'gratis' || (t.acceso === 'miembros' && miembro);
 
   return <>
     <section className="lesson-head">
