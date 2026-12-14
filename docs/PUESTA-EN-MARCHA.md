@@ -43,6 +43,7 @@ Vercel → proyecto → **Settings → Environment Variables** (en *Production* 
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → *Secret keys* (`sb_secret_…`) | **Sí** |
 | `RESEND_API_KEY` | Resend → API Keys → *Create API Key* (permiso «Sending access») | **Sí** |
 | `CORREO_REMITENTE` | Un remitente de un dominio verificado en Resend, p. ej. `Academia Diana Gamboa <hola@dianagamboa.com>` | No |
+| `CORREO_RESPUESTA` | A dónde llegan las respuestas a los correos (por defecto, el correo de la administradora) | No |
 | `NEXT_PUBLIC_SITE_URL` | La dirección pública de la web | No |
 
 Las claves secretas solo van en Vercel: nunca en el código, en GitHub ni en mensajes.
