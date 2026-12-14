@@ -192,6 +192,17 @@ Recomendado: probar primero con las claves de prueba de Stripe (`sk_test_…`) y
 5. Mientras no estén las claves de Stripe, el pago usa el **enlace de pago** del evento con «Ya pagué» y verificación,
    como en noviembre. Con las claves, el pago es automático y el enlace no se usa.
 
+## Aviso de resumen nuevo (video y PDF de talleres ya realizados)
+
+1. Ejecuta [`supabase/resumenes-vistos.sql`](../supabase/resumenes-vistos.sql) en el SQL Editor (se puede ejecutar varias veces).
+   Guarda qué resumen abrió cada alumno. Mientras no se ejecute, el portal funciona igual y recuerda lo visto
+   en el navegador de cada alumno.
+2. Sube el video y el PDF del taller desde **Administración → Eventos → (taller)** como siempre. No hace falta nada más:
+   - En **Eventos**, los talleres que ya pasaron salen aparte en **«Talleres ya realizados»**, con los botones
+     **«Ver el video resumen»** y **«Descargar el PDF»** (solo para quienes tienen su cupo pagado).
+   - Cada alumno con un resumen sin abrir ve un **aviso flotante** en cualquier página del portal, un **número dorado**
+     junto a «Eventos» y la etiqueta **«Nuevo»** en la tarjeta. «Más tarde» lo esconde hasta su próxima visita;
+     al abrir el resumen deja de salir. Si después se sube otro archivo a ese taller, el aviso vuelve a aparecer.
 
 ## Mentorías 1:1 (diciembre 2026)
 
