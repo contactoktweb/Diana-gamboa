@@ -63,7 +63,7 @@ export const PRIVADAS_PREDETERMINADO: AjustesPrivadas = {
     'Si aceptas la propuesta, podrás realizar el pago y comenzar tu mentoría.',
   ].join('\n'),
   bienvenida_nota: 'Completar la solicitud es gratuito y no implica ningún compromiso de contratación.',
-  sesion_precio_centavos: 0, sesion_duracion_min: 45,
+  sesion_precio_centavos: 5000, sesion_duracion_min: 45,
   sesion_descripcion: 'Una conversación por Zoom para conocerte, escuchar tus necesidades, evaluar tus conocimientos y definir qué formación es la adecuada para ti.',
 };
 
@@ -104,7 +104,7 @@ export async function ajustesPrivadas(): Promise<AjustesPrivadas> {
     bienvenida_texto: texto(v.bienvenida_texto, d.bienvenida_texto, 1000) || d.bienvenida_texto,
     bienvenida_pasos: texto(v.bienvenida_pasos, d.bienvenida_pasos, 2000) || d.bienvenida_pasos,
     bienvenida_nota: texto(v.bienvenida_nota, d.bienvenida_nota, 500),
-    sesion_precio_centavos: centavos(v.sesion_precio_centavos),
+    sesion_precio_centavos: v.sesion_precio_centavos === undefined ? d.sesion_precio_centavos : centavos(v.sesion_precio_centavos),
     sesion_duracion_min: Math.min(600, Math.max(15, Math.round(Number(v.sesion_duracion_min) || d.sesion_duracion_min))),
     sesion_descripcion: texto(v.sesion_descripcion, d.sesion_descripcion, 1000) || d.sesion_descripcion,
   };
