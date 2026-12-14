@@ -86,7 +86,7 @@ export async function enviarAviso(e: Evento, tipo: TipoAviso, sitio: string, pru
   if (!admin || !envioPropio) return { enviados: 0, fallidos: [] as string[], pendientes: 0, detalle: '', error: 'Falta configurar Resend o la clave secreta de Supabase.' };
   if (prueba) {
     const c = armar(e, tipo, sitio, 'Diana');
-    const r = await enviarCorreosLote([{ para: CORREO_ADMINISTRADORA, ...c, asunto: `[Prueba] ${c.asunto}` }]);
+    const r = await enviarCorreosLote([{ para: CORREO_ADMINISTRADORA, masivo: true, ...c, asunto: `[Prueba] ${c.asunto}` }]);
     return { ...r, pendientes: 0, error: '' };
   }
   const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).range(a, b));
@@ -94,7 +94,7 @@ export async function enviarAviso(e: Evento, tipo: TipoAviso, sitio: string, pru
   const faltan = (await destinatarios(e, tipo)).filter(p => !hechos.has(p.correo));
   const lote = faltan.slice(0, LIMITE_AVISOS);
   if (!lote.length) return { enviados: 0, fallidos: [], pendientes: 0, detalle: '', error: '' };
-  const r = await enviarCorreosLote(lote.map(p => ({ para: p.correo, ...armar(e, tipo, sitio, primerNombre(p.nombre)) })));
+  const r = await enviarCorreosLote(lote.map(p => ({ para: p.correo, masivo: true, ...armar(e, tipo, sitio, primerNombre(p.nombre)) })));
   const fallidos = new Set(r.fallidos);
   const ok = lote.filter(p => !fallidos.has(p.correo)).map(p => ({ evento_id: e.id, tipo, correo: p.correo }));
   if (ok.length) await admin.from('avisos_enviados').upsert(ok, { ignoreDuplicates: true });

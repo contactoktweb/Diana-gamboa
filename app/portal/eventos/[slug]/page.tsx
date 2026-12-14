@@ -18,6 +18,7 @@ import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 import { precioEvento } from '@/lib/eventos/precio';
 import { opcionSaldo } from '@/lib/creditos';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { resenasAprobadas } from '@/lib/resenas';
 import ContenidoClase, { type GrabacionAlumno, type MaterialAlumno } from '@/components/clase/ContenidoClase';
 import ListaResenas from '@/components/resenas/ListaResenas';
@@ -90,7 +91,9 @@ export default async function EventoPage({ params, searchParams }: Props) {
   // Grabaciones y material (solo con cupo pagado o para el equipo), reseñas y precio con descuento o saldo a favor.
   // Si las tablas nuevas aún no existen, estas consultas responden vacío y la página sigue igual.
   const admin = supabaseAdmin();
-  const conContenido = estado === 'pagada' || esAdmin || esModerador;
+  // Acceso total: ve todo, pero no cuenta como cupo pagado ni ocupa cupo (no en las privadas 1 a 1 de otros).
+  const total = Boolean(sesion && tieneAccesoTotal(sesion.correo) && !evento.privada);
+  const conContenido = estado === 'pagada' || total || esAdmin || esModerador;
   const hoy = new Date().toISOString().slice(0, 10);
   const [contenido, resenas, miResena, cobro] = await Promise.all([
     conContenido && admin ? Promise.all([
@@ -114,7 +117,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
     aPagar={cobro && cobro.precio !== cobro.base ? { texto: precioTexto(cobro.precio), centavos: cobro.precio } : undefined}
     saldo={cobro ? opcionSaldo(cobro) : undefined} notasPrecio={notasPrecio}
     etiquetaPrecio={privada ? 'Valor de tu clase privada' : undefined} />;
-  const conSala = estado === 'pagada' && salaGuardada;
+  const conSala = (estado === 'pagada' || total) && salaGuardada;
   // Después de la clase, el video y el PDF son el «Resumen de la clase» y van primero.
   const yaPaso = Boolean(evento.fecha && (evento.fecha_fin && evento.fecha_fin > evento.fecha ? evento.fecha_fin : evento.fecha) < hoy);
   const hayResumen = conContenido && (materiales.length > 0 || grabaciones.length > 0);
@@ -168,8 +171,8 @@ export default async function EventoPage({ params, searchParams }: Props) {
 
       {yaPaso && resumen}
 
-      {estado === 'pagada' && !esModerador && <section className="evento-acceso" aria-label="Tu acceso">
-        <h2><CheckCircle2 size={22} aria-hidden="true" /> Tu acceso al evento</h2>
+      {(estado === 'pagada' || total) && !esModerador && <section className="evento-acceso" aria-label="Tu acceso">
+        <h2><CheckCircle2 size={22} aria-hidden="true" /> {estado === 'pagada' ? 'Tu acceso al evento' : 'Tienes acceso total'}</h2>
         {!conSala && <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón <strong>«Entrar a la clase»</strong> aparecerá aquí cuando la sala esté disponible, antes de la hora de inicio. También te avisaremos por correo.</span></p>}
         {conSala && <div className="evento-sala">
           <p>{zoomSdkActivo ? 'La clase se abre aquí mismo, dentro de la web. No necesitas instalar Zoom.' : 'La clase es por Zoom.'} Entra unos 10 minutos antes.</p>
@@ -188,7 +191,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
 
       <article className="evento-texto"><TextoEvento texto={evento.contenido} /></article>
 
-      {estado !== 'pagada' && !esModerador && <section className="evento-reserva" aria-labelledby="reserva-titulo">
+      {estado !== 'pagada' && !total && !esModerador && <section className="evento-reserva" aria-labelledby="reserva-titulo">
         <h2 id="reserva-titulo">{privada ? 'Confirma tu clase' : 'Reserva tu cupo'}</h2>
         {evento.detalles && <p>{evento.detalles}</p>}
         {!privada && <p className="evento-nota">Inscripciones abiertas hasta llenar los cupos.</p>}

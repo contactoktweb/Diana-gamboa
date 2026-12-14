@@ -50,7 +50,8 @@ export function marco({ sitio, previa, etiqueta, titulo, parrafos, boton, destac
     <tr><td style="padding:22px 34px 28px;background:#FAFBFA;border-top:1px solid #EEF1EF;font-size:12px;line-height:1.7;color:#6B746F">
       <strong style="color:#0F4131">Academia Diana Gamboa</strong> · El idioma del mercado<br>
       Contenido educativo. No constituye asesoría financiera.<br>
-      Diana Gamboa nunca te pedirá dinero, contraseñas ni acceso a tus cuentas de inversión.
+      Diana Gamboa nunca te pedirá dinero, contraseñas ni acceso a tus cuentas de inversión.<br>
+      Recibes este correo por tu cuenta en <a href="${sitio}" style="color:#176244">dianagamboa.com</a>. ¿Dudas? Responde a este correo.
     </td></tr>
   </table>
   <p style="margin:18px 0 0;font-size:11px;color:#8A938E">«Aprende a leer. Aprende a analizar. Aprende a decidir.»</p>
@@ -60,8 +61,12 @@ export function marco({ sitio, previa, etiqueta, titulo, parrafos, boton, destac
 }
 
 /** Versión en texto plano (para los programas de correo que no muestran HTML). */
+const ENTIDADES: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&nbsp;': ' ', '&rarr;': '→', '&amp;': '&' };
+/** Quita etiquetas y entidades HTML: un texto plano «sucio» suma puntos de spam. */
+const limpio = (s: string) => s.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&(lt|gt|quot|nbsp|rarr|amp);/g, m => ENTIDADES[m]);
+
 function textoPlano(titulo: string, parrafos: string[], extra: string[]) {
-  return [titulo, '', ...parrafos.map(p => p.replace(/<[^>]+>/g, '')), '', ...extra, '', 'Academia Diana Gamboa · El idioma del mercado', 'Contenido educativo. No constituye asesoría financiera.'].join('\n');
+  return [limpio(titulo), '', ...parrafos.map(limpio), '', ...extra, '', 'Academia Diana Gamboa · El idioma del mercado', 'Contenido educativo. No constituye asesoría financiera.'].join('\n');
 }
 
 export function correoConfirmacion({ sitio, nombre, enlace }: { sitio: string; nombre: string; enlace: string }) {

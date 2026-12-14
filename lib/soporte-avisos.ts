@@ -7,6 +7,15 @@ import { precioTexto } from '@/lib/eventos/formato';
 import { primerNombre } from '@/lib/eventos/pago';
 import { CATEGORIAS_TICKET, type AutorMensaje, type Ticket } from '@/lib/soporte';
 
+/**
+ * Quiénes reciben los avisos de soporte: la administradora y, además, los correos de
+ * SOPORTE_AVISOS_CORREOS (separados por comas). Por defecto se suma ktrillos2@gmail.com.
+ */
+const AVISOS_SOPORTE = [...new Set([
+  CORREO_ADMINISTRADORA,
+  ...(process.env.SOPORTE_AVISOS_CORREOS ?? 'ktrillos2@gmail.com').split(',').map(c => c.trim().toLowerCase()).filter(Boolean),
+])];
+
 type DatosTicket = Pick<Ticket, 'id' | 'numero' | 'asunto' | 'categoria' | 'nombre' | 'correo'>;
 
 /** El mensaje citado dentro del correo (escapado, con sus saltos de línea y recortado si es muy largo). */
@@ -30,7 +39,7 @@ export function tocaAvisar(anteriores: { autor: AutorMensaje; creado_en: string 
 export async function avisarAdministracion(t: DatosTicket, texto: string, nueva: boolean) {
   const sitio = await urlDelSitio();
   const quien = t.nombre || t.correo;
-  await enviarCorreo({ para: CORREO_ADMINISTRADORA, ...correoGenerico({
+  const correo = correoGenerico({
     sitio,
     asunto: `${nueva ? '' : 'Re: '}Soporte #${t.numero}: ${t.asunto}`,
     previa: `${quien} ${nueva ? 'abrió una consulta' : 'escribió en su consulta'}.`,
@@ -42,7 +51,11 @@ export async function avisarAdministracion(t: DatosTicket, texto: string, nueva:
     ],
     boton: { texto: 'Responder', enlace: `${sitio}/admin/soporte/${t.id}` },
     nota: 'Responde desde la administración: el alumno recibe tu respuesta por correo y la ve en su portal.',
-  }) });
+  });
+  // Si a una persona no le llega, las demás igual reciben el aviso; solo falla si no llega a nadie.
+  const envios = await Promise.allSettled(AVISOS_SOPORTE.map(para => enviarCorreo({ para, ...correo })));
+  const fallo = envios.find(e => e.status === 'rejected');
+  if (fallo && envios.every(e => e.status === 'rejected')) throw (fallo as PromiseRejectedResult).reason;
 }
 
 /** Aviso al alumno: respondimos su consulta y, si se cerró, que el chat ya no recibe mensajes. */

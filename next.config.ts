@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' },
     ],
   },
+  // Páginas privadas o de acceso: «noindex» también como cabecera, para que salgan de los buscadores.
+  async headers() {
+    const sinIndexar = [{ key: 'X-Robots-Tag', value: 'noindex, follow' }];
+    return ['/portal', '/portal/:ruta*', '/recuperar', '/nueva-clave', '/ingresar'].map(source => ({ source, headers: sinIndexar }));
+  },
   // La antigua biblioteca de playlists ahora vive dentro del Portal del Alumno.
   async redirects() {
     return [

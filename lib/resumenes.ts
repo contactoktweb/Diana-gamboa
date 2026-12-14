@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { faltaMigracion } from '@/lib/bd';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 
 /**
  * Resumen de una clase ya dada (video y/o PDF publicados) al que el alumno tiene acceso.
@@ -31,7 +32,7 @@ const leerCookie = async (): Promise<Record<string, string>> => {
 const fin = (e: { fecha: string | null; fecha_fin: string | null }) => (e.fecha_fin && e.fecha && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha);
 
 /**
- * Los resúmenes de las clases ya dadas en las que el alumno tiene su cupo pagado,
+ * Los resúmenes de las clases ya dadas en las que el alumno tiene su cupo pagado (o acceso total),
  * del más reciente al más antiguo. Si algo falla, responde vacío y el portal sigue igual.
  */
 export async function resumenesDelAlumno(usuarioId: string, correo: string): Promise<ResumenAlumno[]> {
@@ -44,10 +45,15 @@ export async function resumenesDelAlumno(usuarioId: string, correo: string): Pro
       correo ? base().eq('correo', correo.toLowerCase()) : Promise.resolve({ data: [] as { evento_id: string }[] }),
     ]);
     const ids = [...new Set([...(porCuenta ?? []), ...(porCorreo ?? [])].map(i => i.evento_id as string))];
-    if (!ids.length) return [];
+    // Acceso total: todas las clases publicadas (menos las privadas 1 a 1), sin necesidad de cupo.
+    const total = tieneAccesoTotal(correo);
+    if (!ids.length && !total) return [];
 
     const hoy = new Date().toISOString().slice(0, 10);
-    const { data: ev } = await admin.from('eventos_privados').select('id, slug, titulo, fecha, fecha_fin').in('id', ids).eq('visible', true);
+    const consulta = admin.from('eventos_privados').select('id, slug, titulo, fecha, fecha_fin, privada').eq('visible', true);
+    const { data: ev } = total
+      ? await consulta.or(ids.length ? `privada.is.false,privada.is.null,id.in.(${ids.join(',')})` : 'privada.is.false,privada.is.null')
+      : await consulta.in('id', ids);
     const pasadas = (ev ?? []).filter(e => { const f = fin(e); return f && f < hoy; });
     if (!pasadas.length) return [];
     const idsPasadas = pasadas.map(e => e.id as string);
