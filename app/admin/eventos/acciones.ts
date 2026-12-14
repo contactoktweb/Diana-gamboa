@@ -8,11 +8,12 @@ import { crearReunionZoom, numeroReunion, pwdDeEnlace, unirClave, zoomApiActiva 
 import { enviarRecordatorio, planRecordatorios } from '@/lib/eventos/recordatorios';
 import { enviarAviso, type TipoAviso } from '@/lib/eventos/avisos';
 import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
-import { primerNombre } from '@/lib/eventos/pago';
+import { patronCorreo, primerNombre } from '@/lib/eventos/pago';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { enviarCorreosLote } from '@/lib/correo/enviar';
 import { correoCupoAprobado } from '@/lib/correo/plantillas';
 import { urlDelSitio } from '@/lib/sitio';
+import { conciliarPagosDeCorreo, conciliarPagosRecientes, type FilaConciliacion } from '@/lib/pagos/conciliar';
 
 export type DatosEvento = Omit<Evento, 'id' | 'precio_centavos' | 'aviso_publico_en' | 'aviso_solo_novedades'> & { id?: string; precio: string; hora_local?: string; zona?: string };
 type Resultado = { ok: true; id: string } | { ok: false; error: string };
@@ -117,7 +118,7 @@ export async function aprobarPagosStripe(eventoId: string, texto: string, enviar
     if (vistos.has(correo)) { filas.push({ correo, nombre, resultado: 'repetido' }); continue; }
     vistos.add(correo);
 
-    const { data: actual } = await servidor.from('inscripciones').select('id, estado').eq('evento_id', evento.id).eq('correo', correo).in('estado', ['pagada', 'verificacion']).limit(1).maybeSingle();
+    const { data: actual } = await servidor.from('inscripciones').select('id, estado').eq('evento_id', evento.id).ilike('correo', patronCorreo(correo)).in('estado', ['pagada', 'verificacion']).limit(1).maybeSingle();
     if (actual?.estado === 'pagada') { filas.push({ correo, nombre, resultado: 'ya_aprobado' }); continue; }
     if (actual?.estado === 'verificacion') {
       const { error } = await servidor.from('inscripciones').update({ estado: 'pagada', pagado_en: ahora, actualizado_en: ahora }).eq('id', actual.id);
@@ -126,7 +127,7 @@ export async function aprobarPagosStripe(eventoId: string, texto: string, enviar
       continue;
     }
     // Si ya tiene cuenta en la web, la inscripción queda unida a su cuenta desde ya.
-    const { data: perfil } = await servidor.from('perfiles').select('id, nombre').eq('correo', correo).maybeSingle();
+    const { data: perfil } = await servidor.from('perfiles').select('id, nombre').ilike('correo', patronCorreo(correo)).limit(1).maybeSingle();
     if (perfil) await servidor.from('inscripciones').update({ estado: 'cancelada', actualizado_en: ahora })
       .eq('evento_id', evento.id).eq('usuario_id', perfil.id).in('estado', ['pendiente', 'preinscrita', 'espera']);
     const { error } = await servidor.from('inscripciones').insert({
@@ -264,4 +265,24 @@ async function abrirATodosSin(eventoId: string, soloNovedades: boolean): Promise
   const r = await enviarAviso(e, 'nuevo_grupo', await urlDelSitio());
   revalidatePath('/admin/eventos', 'layout');
   return { ok: true, aviso: `Listo: el grupo ya está abierto para todos y aparece en Eventos. Aviso enviado a ${r.enviados} ${r.enviados === 1 ? 'persona' : 'personas'}.${r.pendientes ? ` Faltan ${r.pendientes}: pulsa «Enviar ya a los pendientes».` : ''}` };
+}
+
+/**
+ * «Revisar pagos de Stripe»: busca los pagos aprobados en Stripe (de los últimos días o de un correo)
+ * y deja inscrita a toda persona que pagó y aún no aparecía. Devuelve lo que encontró.
+ */
+export async function revisarPagosStripe(dias: number, correo: string):
+  Promise<{ ok: true; revisadas: number; filas: FilaConciliacion[] } | { ok: false; error: string }> {
+  if (!(await clienteAdmin())) return { ok: false, error: 'Tu sesión expiró o no tienes permiso.' };
+  const limpio = correo.trim();
+  if (limpio && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio)) return { ok: false, error: 'Escribe el correo completo (por ejemplo, nombre@gmail.com).' };
+  try {
+    const r = limpio ? await conciliarPagosDeCorreo(limpio) : await conciliarPagosRecientes(dias);
+    revalidatePath('/admin/eventos', 'layout');
+    revalidatePath('/admin/talleres', 'layout');
+    return r;
+  } catch (e) {
+    console.error('Revisar pagos de Stripe', e);
+    return { ok: false, error: `No se pudo consultar Stripe: ${(e as Error).message || 'error desconocido'}.` };
+  }
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import type Stripe from 'stripe';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
 import { enviarCorreo } from '@/lib/correo/enviar';
@@ -6,7 +7,7 @@ import { correoGenerico, esc } from '@/lib/correo/plantillas';
 import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
 import { urlDelSitio } from '@/lib/sitio';
 import { precioTexto } from '@/lib/eventos/formato';
-import { primerNombre } from '@/lib/eventos/pago';
+import { correoDelPago, cuentaPorCorreo, idDelPago, primerNombre, type ResultadoPago } from '@/lib/eventos/pago';
 import { ajustesMembresia } from '@/lib/ajustes';
 import { conDescuento, esMiembro } from '@/lib/membresia';
 import { creditoAplicable, saldoDe } from '@/lib/creditos';
@@ -65,18 +66,41 @@ export async function precioTaller(taller: Pick<Taller, 'precio_centavos'>, usua
  * Confirma una compra pagada en Stripe (desde el aviso de Stripe o al volver de la página de pago).
  * Es seguro llamarla varias veces: los correos salen solo la primera.
  */
-export async function procesarCompraTaller(sessionId: string) {
+export async function procesarCompraTaller(sesionOId: string | Stripe.Checkout.Session): Promise<ResultadoPago> {
   const s = stripe();
   const admin = supabaseAdmin();
-  if (!s || !admin) return { pagada: false };
-  const sesion = await s.checkout.sessions.retrieve(sessionId);
-  const compra = sesion.metadata?.compra_taller;
-  if (!compra || sesion.payment_status !== 'paid') return { pagada: false };
-  const pago = typeof sesion.payment_intent === 'string' ? sesion.payment_intent : sesion.payment_intent?.id ?? null;
-  const { data: nueva, error } = await admin.rpc('confirmar_compra_taller', { p_compra: compra, p_session: sesion.id, p_pago: pago, p_monto: sesion.amount_total });
+  if (!s || !admin) return { pagada: false, resultado: 'no_pagada', detalle: 'Stripe no está configurado.' };
+  const sesion = typeof sesionOId === 'string' ? await s.checkout.sessions.retrieve(sesionOId) : sesionOId;
+  if (sesion.payment_status !== 'paid') return { pagada: false, resultado: 'no_pagada' };
+  const pago = idDelPago(sesion);
+
+  // La compra se busca por la metadata, la referencia del pago o la sesión de Stripe.
+  type Compra = { id: string; estado: string; usuario_id: string | null; correo: string };
+  const columnas = 'id, estado, usuario_id, correo';
+  const posible = sesion.metadata?.compra_taller || sesion.client_reference_id || '';
+  let compra: Compra | null = null;
+  if (/^[0-9a-f-]{36}$/i.test(posible)) compra = (await admin.from('compras_talleres').select(columnas).eq('id', posible).maybeSingle<Compra>()).data;
+  if (!compra) compra = (await admin.from('compras_talleres').select(columnas).eq('stripe_session_id', sesion.id).maybeSingle<Compra>()).data;
+  if (!compra) return { pagada: true, resultado: 'sin_asignar', detalle: 'No se encontró la compra del taller.' };
+  if (compra.estado === 'reembolsada') return { pagada: false, resultado: 'reembolsada' };
+  if (compra.estado === 'pagada') return { pagada: true, resultado: 'ya_estaba' };
+
+  const { data: ok, error } = await admin.rpc('confirmar_compra_taller', { p_compra: compra.id, p_session: sesion.id, p_pago: pago, p_monto: sesion.amount_total });
   if (error) throw new Error('No se pudo registrar la compra del taller: ' + error.message);
-  if (nueva) await avisarCompraTaller(compra);
-  return { pagada: true };
+  let nueva = Boolean(ok);
+  if (!nueva) {
+    // La compra se había cancelado (segundo intento, página vencida) pero el cobro sí entró: se aprueba igual.
+    const ahora = new Date().toISOString();
+    const { data } = await admin.from('compras_talleres').update({ estado: 'pagada', pagado_en: ahora, actualizado_en: ahora, stripe_session_id: sesion.id, stripe_pago_id: pago, monto_centavos: sesion.amount_total })
+      .eq('id', compra.id).in('estado', ['pendiente', 'cancelada']).select('id');
+    nueva = Boolean(data?.length);
+  }
+  if (!compra.usuario_id) {
+    const cuenta = await cuentaPorCorreo(compra.correo || correoDelPago(sesion));
+    if (cuenta) await admin.from('compras_talleres').update({ usuario_id: cuenta.id }).eq('id', compra.id);
+  }
+  if (nueva) await avisarCompraTaller(compra.id);
+  return { pagada: true, resultado: nueva ? 'inscrita' : 'ya_estaba' };
 }
 
 /** Correos de una compra confirmada: a la administración (nueva venta) y al alumno (acceso al taller). */

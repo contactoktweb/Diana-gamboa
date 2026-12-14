@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ejecutarRecordatorios, simularRecordatorios } from '@/lib/eventos/recordatorios';
 import { continuarAvisos } from '@/lib/eventos/avisos';
 import { urlDelSitio } from '@/lib/sitio';
+import { conciliarPagosRecientes, resumenPagos } from '@/lib/pagos/conciliar';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -20,7 +21,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: true, clave: 'correcta', ...(await simularRecordatorios()) });
   }
   const sitio = await urlDelSitio();
-  const r = { ...(await ejecutarRecordatorios(sitio)), avisos: await continuarAvisos(sitio) };
+  // Primero, la red de seguridad de los pagos: todo cobro de Stripe de los últimos 3 días queda inscrito.
+  const pagos = await conciliarPagosRecientes(3).then(resumenPagos).catch(e => ({ error: (e as Error).message }));
+  const r = { pagos, ...(await ejecutarRecordatorios(sitio)), avisos: await continuarAvisos(sitio) };
   console.log('Recordatorios de eventos', JSON.stringify(r));
   return NextResponse.json(r);
 }

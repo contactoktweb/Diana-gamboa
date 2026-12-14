@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { stripe, WEBHOOK_SECRETO } from '@/lib/stripe';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { procesarSesionPagada } from '@/lib/eventos/pago';
-import { procesarCompraTaller } from '@/lib/talleres';
+import { avisarPagoSinAsignar, conciliarSesion } from '@/lib/pagos/conciliar';
 import { guardarSuscripcion, procesarSuscripcion } from '@/lib/membresia';
 import { reintegrarCredito } from '@/lib/creditos';
 
@@ -33,10 +32,12 @@ export async function POST(req: Request) {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded': {
         const sesion = evento.data.object;
-        // Membresía (suscripción mensual o anual), taller grabado o cupo de un evento.
-        if (sesion.mode === 'subscription') await procesarSuscripcion(sesion.id, evento.type === 'checkout.session.completed');
-        else if (sesion.metadata?.compra_taller) await procesarCompraTaller(sesion.id);
-        else await procesarSesionPagada(sesion.id);
+        // Membresía (suscripción mensual o anual), taller grabado o cupo de un evento (también pagos por enlace de Stripe).
+        if (sesion.mode === 'subscription') { await procesarSuscripcion(sesion.id, evento.type === 'checkout.session.completed'); break; }
+        const r = await conciliarSesion(await stripeSesion(s, sesion.id));
+        console.log('Pago de Stripe', evento.type, sesion.id, r.resultado, r.detalle ?? '');
+        // Un cobro real que no se pudo unir a nada: se avisa a la administración para inscribir a mano.
+        if (r.resultado === 'sin_asignar') await avisarPagoSinAsignar(sesion, r.detalle);
         break;
       }
       case 'checkout.session.expired': {
@@ -78,4 +79,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Error interno.' }, { status: 500 });
   }
   return NextResponse.json({ recibido: true });
+}
+
+/** La sesión se vuelve a leer en Stripe (el aviso puede venir desactualizado o repetido). */
+function stripeSesion(s: Stripe, id: string) {
+  return s.checkout.sessions.retrieve(id);
 }

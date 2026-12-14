@@ -11,6 +11,7 @@ import { supabaseServidor } from '@/lib/supabase/servidor';
 import { getSesion } from '@/lib/sesion';
 import { stripeActivo } from '@/lib/stripe';
 import { procesarSesionPagada, vincularPorCorreo } from '@/lib/eventos/pago';
+import { conciliarPagosDelAlumno } from '@/lib/pagos/conciliar';
 import { salaLista } from '@/lib/eventos/sala';
 import { zoomSdkActivo } from '@/lib/zoom';
 import { MENSAJE_PRIORIDAD, sinPrioridad } from '@/lib/eventos/prioridad';
@@ -57,6 +58,8 @@ export default async function EventoPage({ params, searchParams }: Props) {
   if (q.pago === 'ok' && q.session_id) {
     try { await procesarSesionPagada(q.session_id); } catch (e) { errorPago = (e as Error).message; }
   }
+  // Red de seguridad: si el alumno pagó en Stripe y su cupo no quedó registrado, se registra ahora.
+  if (sesion && evento.precio_centavos > 0) await conciliarPagosDelAlumno(sesion.id, sesion.correo);
 
   const misInscripciones = () => sesion
     ? supabase.from('inscripciones').select('estado').eq('evento_id', evento.id).eq('usuario_id', sesion.id).in('estado', ['pagada', 'verificacion', 'preinscrita', 'espera'])

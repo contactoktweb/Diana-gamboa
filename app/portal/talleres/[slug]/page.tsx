@@ -15,6 +15,7 @@ import { accesoTaller } from '@/lib/acceso';
 import { precioTexto } from '@/lib/eventos/formato';
 import { stripeActivo } from '@/lib/stripe';
 import { precioTaller, procesarCompraTaller, tallerPorSlug } from '@/lib/talleres';
+import { conciliarPagosDelAlumno } from '@/lib/pagos/conciliar';
 import { opcionSaldo } from '@/lib/creditos';
 import { resenasAprobadas } from '@/lib/resenas';
 
@@ -39,6 +40,8 @@ export default async function TallerPage({ params, searchParams }: Props) {
   if (q.pago === 'ok' && q.session_id) {
     try { await procesarCompraTaller(q.session_id); } catch (e) { errorPago = (e as Error).message; }
   }
+  // Red de seguridad: si el alumno pagó en Stripe y la compra no quedó registrada, se registra ahora.
+  if (sesion && taller.acceso === 'venta') await conciliarPagosDelAlumno(sesion.id, sesion.correo);
 
   const admin = supabaseAdmin();
   const { acceso, comprado, miembro } = await accesoTaller(taller, sesion);

@@ -1,0 +1,169 @@
+import 'server-only';
+import type Stripe from 'stripe';
+import { stripe } from '@/lib/stripe';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { correoDelPago, procesarSesionPagada, type ResultadoPago } from '@/lib/eventos/pago';
+import { procesarCompraTaller } from '@/lib/talleres';
+import { enviarCorreo } from '@/lib/correo/enviar';
+import { correoGenerico, esc } from '@/lib/correo/plantillas';
+import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
+import { urlDelSitio } from '@/lib/sitio';
+import { precioTexto } from '@/lib/eventos/formato';
+
+/*
+ * Red de seguridad de los pagos: que todo cobro aprobado en Stripe termine en un cupo o compra pagada.
+ * Se usa en tres lugares, además del aviso de Stripe (webhook) y la página de regreso del pago:
+ * - Cuando el alumno abre sus eventos o talleres: se revisan sus propios pagos.
+ * - Cada día (cron de Vercel): se revisan los pagos de los últimos días.
+ * - En la administración: «Revisar pagos de Stripe» (por días o por correo).
+ */
+
+export type FilaConciliacion = {
+  sesion: string; fecha: string; correo: string; monto: string; producto: string;
+  resultado: ResultadoPago['resultado'] | 'error'; detalle?: string;
+};
+
+/** Procesa una sesión de Stripe pagada (evento o taller grabado). Las membresías tienen su propio flujo. */
+export async function conciliarSesion(sesion: Stripe.Checkout.Session): Promise<ResultadoPago> {
+  if (sesion.mode !== 'payment') return { pagada: false, resultado: 'no_pagada', detalle: 'Membresía (se revisa aparte).' };
+  if (sesion.metadata?.compra_taller) return procesarCompraTaller(sesion);
+  return procesarSesionPagada(sesion);
+}
+
+async function nombreDelProducto(s: Stripe, sesion: Stripe.Checkout.Session) {
+  try {
+    const items = await s.checkout.sessions.listLineItems(sesion.id, { limit: 3 });
+    return items.data.map(i => i.description).filter(Boolean).join(', ') || '—';
+  } catch { return '—'; }
+}
+
+async function fila(s: Stripe, sesion: Stripe.Checkout.Session): Promise<FilaConciliacion> {
+  const base = {
+    sesion: sesion.id, fecha: new Date(sesion.created * 1000).toISOString(), correo: correoDelPago(sesion),
+    monto: precioTexto(sesion.amount_total ?? 0),
+  };
+  try {
+    const r = await conciliarSesion(sesion);
+    // El nombre del producto solo se busca cuando hay algo que mostrar (ahorra llamadas a Stripe).
+    const producto = r.resultado === 'ya_estaba' ? '' : await nombreDelProducto(s, sesion);
+    return { ...base, producto, resultado: r.resultado, detalle: r.detalle };
+  } catch (e) {
+    console.error('Conciliación de pago', sesion.id, e);
+    return { ...base, producto: await nombreDelProducto(s, sesion), resultado: 'error', detalle: (e as Error).message };
+  }
+}
+
+/** Revisa los pagos completados en Stripe en los últimos días y crea las inscripciones que falten. */
+export async function conciliarPagosRecientes(dias = 3, maximo = 400) {
+  const s = stripe();
+  if (!s) return { ok: false as const, error: 'Stripe no está configurado (faltan las claves en Vercel).' };
+  const desde = Math.floor(Date.now() / 1000) - Math.max(1, Math.min(dias, 90)) * 86400;
+  const filas: FilaConciliacion[] = [];
+  let revisadas = 0;
+  for await (const sesion of s.checkout.sessions.list({ created: { gte: desde }, status: 'complete', limit: 100 })) {
+    if (revisadas >= maximo) break;
+    if (sesion.mode !== 'payment' || sesion.payment_status !== 'paid') continue;
+    revisadas++;
+    filas.push(await fila(s, sesion));
+  }
+  return { ok: true as const, revisadas, filas };
+}
+
+/** Sesiones de Stripe pagadas con un correo (Stripe distingue mayúsculas: se prueba tal cual y en minúsculas). */
+async function sesionesDelCorreo(s: Stripe, correo: string, dias: number) {
+  const desde = Math.floor(Date.now() / 1000) - dias * 86400;
+  const variantes = [...new Set([correo.trim(), correo.trim().toLowerCase()])].filter(Boolean);
+  const vistas = new Map<string, Stripe.Checkout.Session>();
+  for (const email of variantes) {
+    const lista = await s.checkout.sessions.list({ customer_details: { email }, created: { gte: desde }, limit: 50 });
+    for (const sesion of lista.data) if (sesion.status === 'complete' && sesion.payment_status === 'paid' && sesion.mode === 'payment') vistas.set(sesion.id, sesion);
+  }
+  return [...vistas.values()];
+}
+
+/** Administración: busca en Stripe los pagos de un correo y deja inscrito todo lo que esté pagado. */
+export async function conciliarPagosDeCorreo(correo: string, dias = 120) {
+  const s = stripe();
+  if (!s) return { ok: false as const, error: 'Stripe no está configurado (faltan las claves en Vercel).' };
+  const sesiones = await sesionesDelCorreo(s, correo, dias);
+  const filas: FilaConciliacion[] = [];
+  for (const sesion of sesiones) filas.push(await fila(s, sesion));
+  return { ok: true as const, revisadas: sesiones.length, filas };
+}
+
+// Para no consultar Stripe en cada visita del mismo alumno (por servidor, 10 minutos).
+const revisados = new Map<string, number>();
+
+/**
+ * Cuando el alumno abre sus eventos o talleres: si pagó y su inscripción no quedó registrada
+ * (cerró la pestaña antes de volver, el aviso de Stripe falló…), se registra en ese momento.
+ * Devuelve cuántos cupos o compras nuevas quedaron. Nunca lanza errores.
+ */
+export async function conciliarPagosDelAlumno(usuarioId: string, correo: string): Promise<number> {
+  // Si Stripe tarda, la página no espera más de 5 segundos (la revisión diaria lo recoge después).
+  return Promise.race([revisarAlumno(usuarioId, correo), new Promise<number>(r => setTimeout(() => r(0), 5000))]);
+}
+
+async function revisarAlumno(usuarioId: string, correo: string): Promise<number> {
+  const s = stripe();
+  const admin = supabaseAdmin();
+  if (!s || !admin || !correo) return 0;
+  const clave = `${usuarioId}:${correo.toLowerCase()}`;
+  const ultima = revisados.get(clave) ?? 0;
+  if (Date.now() - ultima < 10 * 60 * 1000) return 0;
+  revisados.set(clave, Date.now());
+  if (revisados.size > 5000) revisados.clear();
+
+  let nuevas = 0;
+  try {
+    const hace = new Date(Date.now() - 60 * 86400 * 1000).toISOString();
+    // 1. Intentos de pago guardados que no quedaron como pagados.
+    const [ins, com] = await Promise.all([
+      admin.from('inscripciones').select('stripe_session_id').eq('usuario_id', usuarioId).in('estado', ['pendiente', 'cancelada']).not('stripe_session_id', 'is', null).gte('creado_en', hace),
+      admin.from('compras_talleres').select('stripe_session_id').eq('usuario_id', usuarioId).in('estado', ['pendiente', 'cancelada']).not('stripe_session_id', 'is', null).gte('creado_en', hace),
+    ]);
+    const ids = new Set<string>([...(ins.data ?? []), ...(com.data ?? [])].map(f => f.stripe_session_id as string));
+    const sesiones = new Map<string, Stripe.Checkout.Session>();
+    for (const id of [...ids].slice(0, 10)) {
+      const sesion = await s.checkout.sessions.retrieve(id).catch(() => null);
+      if (sesion?.status === 'complete' && sesion.payment_status === 'paid') sesiones.set(sesion.id, sesion);
+    }
+    // 2. Pagos hechos en Stripe con el correo de su cuenta (por ejemplo, con un enlace de pago).
+    for (const sesion of await sesionesDelCorreo(s, correo, 60)) sesiones.set(sesion.id, sesion);
+    for (const sesion of sesiones.values()) {
+      const r = await conciliarSesion(sesion).catch(e => { console.error('Conciliación del alumno', sesion.id, e); return null; });
+      if (r?.resultado === 'inscrita') nuevas++;
+    }
+  } catch (e) {
+    console.error('No se pudieron revisar los pagos del alumno', e);
+  }
+  return nuevas;
+}
+
+/** Aviso a la administración: entró un pago que no se pudo unir a ningún evento ni taller. */
+export async function avisarPagoSinAsignar(sesion: Stripe.Checkout.Session, detalle?: string) {
+  const s = stripe();
+  const sitio = await urlDelSitio();
+  const producto = s ? await nombreDelProducto(s, sesion) : '—';
+  const correo = correoDelPago(sesion) || 'sin correo';
+  await enviarCorreo({
+    para: CORREO_ADMINISTRADORA,
+    ...correoGenerico({
+      sitio, asunto: `Revisa un pago: ${correo}`, previa: 'Entró un pago en Stripe que no quedó unido a ningún evento.', etiqueta: 'Pagos', titulo: 'Un pago necesita revisión',
+      parrafos: [
+        `Stripe aprobó un pago de <strong>${esc(precioTexto(sesion.amount_total ?? 0))}</strong> de <strong>${esc(correo)}</strong> por <strong>${esc(producto)}</strong>, pero la web no pudo saber a qué evento corresponde.`,
+        detalle ? esc(detalle) : '',
+        'Entra a Eventos, busca el evento y usa «Inscribir alumno» con ese correo. También puedes usar «Revisar pagos de Stripe».',
+      ].filter(Boolean),
+      boton: { texto: 'Ir a Eventos', enlace: `${sitio}/admin/eventos` },
+    }),
+  }).catch(e => console.error('Aviso de pago sin asignar no enviado', e));
+}
+
+/** Resumen corto de una revisión (para los registros del cron). */
+export function resumenPagos(r: Awaited<ReturnType<typeof conciliarPagosRecientes>>) {
+  if (!r.ok) return { error: r.error };
+  const cuenta: Record<string, number> = {};
+  for (const f of r.filas) cuenta[f.resultado] = (cuenta[f.resultado] ?? 0) + 1;
+  return { revisadas: r.revisadas, ...cuenta, pendientes: r.filas.filter(f => f.resultado === 'sin_asignar' || f.resultado === 'error').map(f => `${f.correo} ${f.monto} ${f.producto}`) };
+}
