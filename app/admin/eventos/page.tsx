@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { stripeActivo } from '@/lib/stripe';
+import ConciliarPagos from '@/components/admin/ConciliarPagos';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ export default async function EventosAdminPage() {
       <p>Talleres y clases en vivo para tus alumnos. Aparecen en «Eventos» del Portal y se pagan con Stripe. Las clases 1 a 1 están en <Link href="/admin/clases-privadas">Clases 1 a 1</Link>.</p>
     </header>
     {!stripeActivo && <p className="correos-estado es-pendiente">Stripe aún no está conectado. Los eventos con «Enlace de pago de Stripe» se pagan con ese enlace y cada compra queda por verificar aquí; los que no lo tienen reciben preinscripciones.</p>}
+    {stripeActivo && <ConciliarPagos />}
     {falta && <p className="admin-aviso" role="status">Falta crear las tablas de eventos en Supabase: ejecuta el archivo <code>supabase/eventos.sql</code> en el SQL Editor.</p>}
 
     <div className="admin-barra-tabla">

@@ -8,6 +8,7 @@ import { esMiembro } from '@/lib/membresia';
 import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { precioTexto } from '@/lib/eventos/formato';
 import { talleresVisibles } from '@/lib/talleres';
+import { conciliarPagosDelAlumno } from '@/lib/pagos/conciliar';
 
 export const metadata: Metadata = { title: 'Talleres grabados | Portal del Alumno' };
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,8 @@ export const dynamic = 'force-dynamic';
 export default async function TalleresPage() {
   const sesion = await getSesion();
   const admin = supabaseAdmin();
+  // Red de seguridad: compras pagadas en Stripe que aún no quedaron registradas (se registran ahora).
+  if (sesion) await conciliarPagosDelAlumno(sesion.id, sesion.correo);
   const [talleres, miembro, compras] = await Promise.all([
     talleresVisibles(),
     sesion ? esMiembro(sesion.id) : false,

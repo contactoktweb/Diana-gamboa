@@ -5,6 +5,7 @@ import { supabaseServidor } from '@/lib/supabase/servidor';
 import { getSesion } from '@/lib/sesion';
 import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
+import { conciliarPagosDelAlumno } from '@/lib/pagos/conciliar';
 import { fechaEvento, type Evento } from '@/lib/eventos/formato';
 import { resumenesDelAlumno, type ResumenAlumno } from '@/lib/resumenes';
 
@@ -20,6 +21,8 @@ export default async function EventosPage() {
   const total = new Set<string>();
   const resumenes = new Map<string, ResumenAlumno>();
   if (supabase) {
+    // Red de seguridad: pagos de Stripe de este alumno que aún no quedaron como cupo (se registran ahora).
+    if (sesion) await conciliarPagosDelAlumno(sesion.id, sesion.correo);
     // Todo lo que no depende de otra consulta sale a la vez: vincular cupos aprobados por correo,
     // los eventos visibles y las inscripciones de esta cuenta.
     const [, { data }, { data: mias }] = await Promise.all([

@@ -1715,3 +1715,8 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
   .mentoria-propuesta-datos dd{margin-bottom:10px}
   .mentoria-botones .btn{width:100%}
 }
+
+/* Revisar pagos de Stripe (administración → Eventos) */
+.conciliar-form{display:grid;gap:12px;margin-top:12px}
+@media (min-width:760px){.conciliar-form{grid-template-columns:2fr 1fr auto;align-items:end}.conciliar-form .admin-botones{margin:0}}
+.conciliar-pagos .admin-tabla small{display:block;color:var(--muted);font-weight:400}
