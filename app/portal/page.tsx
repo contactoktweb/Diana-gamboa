@@ -44,7 +44,7 @@ export default async function PortalPage() {
   // «Más para ti»: solo lo que está abierto (si todavía no hay talleres o la membresía está cerrada, no se muestra).
   const extras = supabaseActivo ? [
     talleres.length > 0 && { href: '/portal/talleres', icono: Clapperboard, titulo: 'Talleres grabados', texto: 'Videos cortos con Diana sobre un tema puntual, con su PDF. Los compras una vez y quedan en tu portal.', boton: 'Ver los talleres' },
-    privadas.abiertas && { href: '/portal/clases-privadas', icono: UserRound, titulo: 'Clases privadas 1 a 1', texto: 'Una clase por Zoom solo para ti, sobre el tema que necesites. Queda grabada en tu portal.', boton: 'Pedir mi clase' },
+    privadas.abiertas && { href: '/portal/clases-privadas', icono: UserRound, titulo: 'Mentorías 1:1 con Diana', texto: 'Formación individual por Zoom, diseñada según tus conocimientos y objetivos.', boton: 'Ver las mentorías' },
     (membresia.activa || miembro) && { href: '/portal/membresia', icono: Crown, titulo: membresia.nombre, texto: miembro ? 'Tu membresía está activa: material exclusivo y tus descuentos.' : 'Material exclusivo y descuentos en las clases privadas y los talleres.', boton: miembro ? 'Ver mis beneficios' : 'Conocer la membresía' },
     { href: '/portal/soporte', icono: LifeBuoy, titulo: 'Soporte', texto: '¿Algo no funciona o tienes una duda con un pago o una clase? Escríbenos y te respondemos.', boton: 'Escribir a soporte' },
   ].filter(x => x !== false) : [];

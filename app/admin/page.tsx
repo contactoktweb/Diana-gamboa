@@ -36,7 +36,7 @@ export default async function ResumenPage() {
   const [{ rutas, biblioteca }, pendientes] = await Promise.all([getContenido(), pendientesAdmin()]);
   const porAtender = [
     pendientes.soporte > 0 && { href: '/admin/soporte', texto: `${pendientes.soporte} ${pendientes.soporte === 1 ? 'consulta de soporte' : 'consultas de soporte'} por responder` },
-    pendientes.privadas > 0 && { href: '/admin/clases-privadas', texto: `${pendientes.privadas} ${pendientes.privadas === 1 ? 'solicitud' : 'solicitudes'} de clase privada` },
+    pendientes.privadas > 0 && { href: '/admin/clases-privadas', texto: `${pendientes.privadas} ${pendientes.privadas === 1 ? 'solicitud' : 'solicitudes'} de mentoría` },
     pendientes.resenas > 0 && { href: '/admin/resenas', texto: `${pendientes.resenas} ${pendientes.resenas === 1 ? 'reseña' : 'reseñas'} por revisar` },
   ].filter(x => x !== false);
   let r = VACIO;

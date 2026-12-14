@@ -1,13 +1,12 @@
 'use server';
 
-import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { errorBd, esId } from '@/lib/bd';
-import { aInstante, precioTexto, ZONAS } from '@/lib/eventos/formato';
-import { crearReunionZoom, zoomApiActiva } from '@/lib/zoom';
-import { AVISO_CLASE_PRIVADA, nombreZona, zonaValida } from '@/lib/clases-privadas';
+import { precioTexto } from '@/lib/eventos/formato';
+import { nombreZona } from '@/lib/clases-privadas';
+import { aCentavos, crearClasePrivada } from '@/lib/clases-privadas-servidor';
 import { ajustesMembresia } from '@/lib/ajustes';
 import { enviarCorreo } from '@/lib/correo/enviar';
 import { correoGenerico, esc } from '@/lib/correo/plantillas';
@@ -52,7 +51,7 @@ export async function programarClasePrivada(d: DatosClasePrivada): Promise<{ ok:
     const { data: sol, error } = await admin.from('solicitudes_privadas').select('id, usuario_id, correo, nombre, estado').eq('id', d.solicitudId).maybeSingle();
     if (error) return { ok: false, error: errorBd(error) };
     if (!sol) return { ok: false, error: 'No se encontró la solicitud.' };
-    if (sol.estado === 'programada') return { ok: false, error: 'Esta solicitud ya tiene su clase programada.' };
+    if (sol.estado !== 'pendiente') return { ok: false, error: 'Esta solicitud ya no está en revisión.' };
     solicitudId = sol.id as string;
     alumno = { id: sol.usuario_id as string, correo: String(sol.correo).toLowerCase(), nombre: (sol.nombre as string) ?? '' };
   } else {
@@ -62,60 +61,16 @@ export async function programarClasePrivada(d: DatosClasePrivada): Promise<{ ok:
     alumno = { id: (p?.id as string) ?? null, correo, nombre: linea(d.nombre, 120) || (p?.nombre as string) || '' };
   }
 
-  const tema = texto(d.tema, 2000);
-  const nota = texto(d.nota, 2000);
-  const duracion = Math.round(Number(d.duracion));
-  const precio = Math.round(Number(String(d.precio || '0').replace(/\s|US\$|\$/g, '').replace(',', '.')) * 100);
-  const zona = ZONAS.some(z => z.zona === d.zona) || zonaValida(d.zona) ? d.zona : '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha ?? '')) return { ok: false, error: 'Elige la fecha de la clase.' };
-  if (!/^\d{2}:\d{2}$/.test(d.hora ?? '')) return { ok: false, error: 'Elige la hora de la clase.' };
-  if (!zona) return { ok: false, error: 'Elige la zona horaria de la hora que escribiste.' };
-  if (!(duracion >= 15 && duracion <= 600)) return { ok: false, error: 'La duración debe ser de 15 a 600 minutos.' };
-  if (!Number.isFinite(precio) || precio < 0 || (precio > 0 && precio < 50)) return { ok: false, error: 'Escribe el valor en dólares: 0 si es sin costo, o desde 0.50.' };
-  const inicio = aInstante(d.fecha, d.hora, zona);
-  if (new Date(inicio).getTime() < Date.now() - 60 * 60000) return { ok: false, error: 'La fecha y la hora ya pasaron. Revisa el día.' };
+  const precio = aCentavos(d.precio);
   const titulo = linea(d.titulo, 160) || `Clase privada 1 a 1 · ${primerNombre(alumno.nombre) || alumno.correo}`;
-
-  // El evento: un solo cupo, fuera de la lista de eventos y visible solo para el alumno (reglas de la base de datos).
-  const slug = `clase-privada-${randomBytes(4).toString('hex')}`;
-  const contenido = [tema ? `## Lo que vamos a trabajar\n\n${tema}` : '', nota ? `## Antes de la clase\n\n${nota}` : ''].filter(Boolean).join('\n\n');
-  const { data: ev, error: e1 } = await admin.from('eventos_privados').insert({
-    slug, titulo, subtitulo: 'Clase privada 1 a 1 por Zoom con Diana Gamboa', detalles: '', resumen: '', contenido, acceso: '', aviso: AVISO_CLASE_PRIVADA,
-    fecha_tipo: 'exacta', fecha: d.fecha, fecha_fin: null, hora_inicio: inicio, fecha_periodo: null, fecha_mes: null, fecha_anio: null,
-    horario: `${duracion} minutos`, precio_centavos: precio, cupos: 1, inscripcion_abierta: true, visible: true, recordatorios: true,
-    enlace_pago: '', etiqueta: 'CLASE PRIVADA 1 A 1', en_lista: false, solo_lista_espera: false, lista_de: null, privada: true,
-  }).select('id').single();
-  if (e1 || !ev) return { ok: false, error: errorBd(e1 ?? {}) };
-  const eventoId = ev.id as string;
-
-  const { error: e2 } = await admin.from('clases_privadas').insert({
-    evento_id: eventoId, usuario_id: alumno.id, correo: alumno.correo, nombre: alumno.nombre, tema, duracion_min: duracion, solicitud_id: solicitudId,
+  const tema = texto(d.tema, 2000);
+  const r = await crearClasePrivada(admin, {
+    alumno, titulo, tema, nota: texto(d.nota, 2000), fecha: d.fecha, hora: d.hora, zona: d.zona,
+    duracion: Math.round(Number(d.duracion)), precio, crearZoom: d.crearZoom, solicitudId,
   });
-  if (e2) {
-    await admin.from('eventos_privados').delete().eq('id', eventoId);
-    return { ok: false, error: errorBd(e2) };
-  }
-
-  // Sin costo: queda confirmada de una vez (si aún no tiene cuenta, se une a ella al registrarse con ese correo).
-  if (precio === 0) {
-    await admin.from('inscripciones').insert({
-      evento_id: eventoId, usuario_id: alumno.id, nombre: alumno.nombre, correo: alumno.correo, estado: 'pagada', monto_centavos: 0, pagado_en: new Date().toISOString(),
-    });
-  }
-
-  const avisos: string[] = [];
-  if (d.crearZoom) {
-    if (!zoomApiActiva) avisos.push('La sala de Zoom no se creó: falta la app de Zoom en Vercel. Pégala desde «Gestionar la clase».');
-    else {
-      try {
-        const { reunion, clave } = await crearReunionZoom({ titulo, inicio, dias: 1, duracionMin: duracion });
-        const { error } = await admin.from('eventos_zoom').upsert({ evento_id: eventoId, reunion, clave, actualizado_en: new Date().toISOString() });
-        if (error) throw new Error(error.message);
-      } catch (e) {
-        avisos.push(`La sala de Zoom no se creó (${(e as Error).message}). Créala desde «Gestionar la clase».`);
-      }
-    }
-  }
+  if (!r.ok) return r;
+  const { eventoId, slug, inicio, zona, avisos } = r;
+  const duracion = Math.round(Number(d.duracion));
 
   if (solicitudId) await admin.from('solicitudes_privadas').update({ estado: 'programada', evento_id: eventoId, actualizado_en: new Date().toISOString() }).eq('id', solicitudId);
 

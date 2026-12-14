@@ -13,7 +13,7 @@ const ENLACES: { href: string; texto: string; icono: typeof Users; pendiente?: P
   { href: '/admin/contenido', texto: 'Contenido de la web', icono: FilePenLine },
   { href: '/admin/academia', texto: 'Clases y recursos', icono: MonitorPlay },
   { href: '/admin/eventos', texto: 'Eventos', icono: CalendarDays },
-  { href: '/admin/clases-privadas', texto: 'Clases 1 a 1', icono: UserRound, pendiente: 'privadas' },
+  { href: '/admin/clases-privadas', texto: 'Mentorías 1:1', icono: UserRound, pendiente: 'privadas' },
   { href: '/admin/talleres', texto: 'Talleres grabados', icono: Clapperboard },
   { href: '/admin/membresia', texto: 'Membresía', icono: Crown },
   { href: '/admin/alumnos', texto: 'Alumnos', icono: Users },

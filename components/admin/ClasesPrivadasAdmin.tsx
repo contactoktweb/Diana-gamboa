@@ -10,23 +10,47 @@ import { ZONAS } from '@/lib/eventos/formato';
 import { nombreZona } from '@/lib/clases-privadas';
 import { useAccion } from './useAccion';
 
-/** Ajustes de las clases privadas: si se reciben solicitudes, el valor de referencia y la descripción. */
+/** Ajustes de las mentorías: bienvenida, sesión inicial y valores de las clases sueltas. */
 export function AjustesPrivadasForm({ inicial }: { inicial: AjustesPrivadas }) {
-  const [d, setD] = useState({ ...inicial, precio: inicial.precio_centavos ? (inicial.precio_centavos / 100).toFixed(2) : '' });
+  const [d, setD] = useState({
+    ...inicial, precio: inicial.precio_centavos ? (inicial.precio_centavos / 100).toFixed(2) : '',
+    sesion_precio: inicial.sesion_precio_centavos ? (inicial.sesion_precio_centavos / 100).toFixed(2) : '',
+  });
   const { ejecutar, enCurso, aviso, ocupado } = useAccion();
   const cambiar = (c: Partial<typeof d>) => setD(x => ({ ...x, ...c }));
   return <form className="admin-panel form-evento" onSubmit={e => { e.preventDefault(); ejecutar('guardar', () => guardarAjustesPrivadas(d)); }}>
-    <h2>Ajustes de las clases privadas</h2>
-    <label className="check"><input type="checkbox" checked={d.abiertas} onChange={e => cambiar({ abiertas: e.target.checked })} /> <span><strong>Recibir solicitudes:</strong> los alumnos pueden pedir una clase desde su portal</span></label>
+    <h2>Ajustes de las mentorías</h2>
+    <label className="check"><input type="checkbox" checked={d.abiertas} onChange={e => cambiar({ abiertas: e.target.checked })} /> <span><strong>Recibir solicitudes:</strong> los alumnos pueden enviar el cuestionario desde su portal</span></label>
+
+    <h3>Pantalla de bienvenida (la ven los alumnos)</h3>
+    <label className="editor-campo"><span className="editor-etiqueta">Título</span>
+      <input maxLength={160} value={d.bienvenida_titulo} onChange={e => cambiar({ bienvenida_titulo: e.target.value })} /></label>
+    <label className="editor-campo"><span className="editor-etiqueta">Texto de bienvenida</span>
+      <textarea rows={2} value={d.bienvenida_texto} onChange={e => cambiar({ bienvenida_texto: e.target.value })} /></label>
+    <label className="editor-campo"><span className="editor-etiqueta">¿Cómo funciona? (un paso por línea)</span>
+      <textarea rows={6} value={d.bienvenida_pasos} onChange={e => cambiar({ bienvenida_pasos: e.target.value })} /></label>
+    <label className="editor-campo"><span className="editor-etiqueta">Nota final</span>
+      <input maxLength={500} value={d.bienvenida_nota} onChange={e => cambiar({ bienvenida_nota: e.target.value })} /></label>
+
+    <h3>Sesión inicial de evaluación</h3>
+    <div className="form-evento-fila">
+      <label className="editor-campo"><span className="editor-etiqueta">Precio (USD)</span>
+        <input inputMode="decimal" value={d.sesion_precio} placeholder="Ej.: 50" onChange={e => cambiar({ sesion_precio: e.target.value })} /></label>
+      <label className="editor-campo"><span className="editor-etiqueta">Duración (minutos)</span>
+        <input type="number" min={15} max={600} value={d.sesion_duracion_min} onChange={e => cambiar({ sesion_duracion_min: Number(e.target.value) })} /></label>
+    </div>
+    <label className="editor-campo"><span className="editor-etiqueta">Descripción breve (aparece en la invitación)</span>
+      <textarea rows={2} value={d.sesion_descripcion} onChange={e => cambiar({ sesion_descripcion: e.target.value })} /></label>
+    <small className="editor-ayuda">Son los valores que se proponen al aprobar una solicitud. Puedes cambiarlos para cada alumno.</small>
+
+    <h3>Clases privadas sueltas</h3>
     <div className="form-evento-fila">
       <label className="editor-campo"><span className="editor-etiqueta">Valor de referencia (USD)</span>
         <input inputMode="decimal" value={d.precio} placeholder="0 = «a convenir»" onChange={e => cambiar({ precio: e.target.value })} /></label>
-      <label className="editor-campo"><span className="editor-etiqueta">Duración habitual (minutos)</span>
+      <label className="editor-campo"><span className="editor-etiqueta">Duración habitual de una clase (minutos)</span>
         <input type="number" min={15} max={600} value={d.duracion_min} onChange={e => cambiar({ duracion_min: Number(e.target.value) })} /></label>
     </div>
-    <small className="editor-ayuda">Es lo que ven los alumnos antes de pedirla. Al programar cada clase eliges su valor y duración reales.</small>
-    <label className="editor-campo"><span className="editor-etiqueta">Descripción (la ven los alumnos)</span>
-      <textarea rows={4} value={d.descripcion} onChange={e => cambiar({ descripcion: e.target.value })} /></label>
+    <small className="editor-ayuda">Se usan al programar una clase sin solicitud y como duración sugerida de las clases de cada programa.</small>
     <div className="form-evento-botones">
       <button className="btn btn-green" disabled={ocupado}><Save size={18} aria-hidden="true" /> {enCurso('guardar') ? 'Guardando…' : 'Guardar ajustes'}</button>
     </div>

@@ -32,6 +32,16 @@ export interface AjustesPrivadas {
   precio_centavos: number;
   duracion_min: number;
   descripcion: string;
+  /** Pantalla de bienvenida de las mentorías (la ve el alumno antes de solicitar). */
+  bienvenida_titulo: string;
+  bienvenida_texto: string;
+  /** Un paso por línea («¿Cómo funciona?»). */
+  bienvenida_pasos: string;
+  bienvenida_nota: string;
+  /** Sesión inicial de evaluación: valores que se proponen al aprobar una solicitud. */
+  sesion_precio_centavos: number;
+  sesion_duracion_min: number;
+  sesion_descripcion: string;
 }
 
 export const MEMBRESIA_PREDETERMINADA: AjustesMembresia = {
@@ -43,6 +53,18 @@ export const MEMBRESIA_PREDETERMINADA: AjustesMembresia = {
 export const PRIVADAS_PREDETERMINADO: AjustesPrivadas = {
   abiertas: true, precio_centavos: 0, duracion_min: 60,
   descripcion: 'Una clase solo para ti, por Zoom, sobre el tema que necesites: revisar tu plan, resolver dudas de opciones o practicar el análisis de un gráfico. Cuéntanos qué te gustaría trabajar y cuándo te queda bien; Diana te propone la fecha y la hora.',
+  bienvenida_titulo: 'Bienvenido a las mentorías personalizadas 1:1 con Diana',
+  bienvenida_texto: 'Un espacio de formación individual diseñado de acuerdo con tus conocimientos, necesidades y objetivos de aprendizaje.',
+  bienvenida_pasos: [
+    'Completa el cuestionario de solicitud.',
+    'Diana evaluará personalmente tu información.',
+    'Si tu solicitud es aprobada, recibirás una invitación para una sesión inicial de evaluación por Zoom, con costo.',
+    'Después de esta conversación, recibirás una propuesta de formación personalizada con los contenidos, número de clases, duración y precio.',
+    'Si aceptas la propuesta, podrás realizar el pago y comenzar tu mentoría.',
+  ].join('\n'),
+  bienvenida_nota: 'Completar la solicitud es gratuito y no implica ningún compromiso de contratación.',
+  sesion_precio_centavos: 0, sesion_duracion_min: 45,
+  sesion_descripcion: 'Una conversación por Zoom para conocerte, escuchar tus necesidades, evaluar tus conocimientos y definir qué formación es la adecuada para ti.',
 };
 
 const porcentaje = (v: unknown) => Math.min(100, Math.max(0, Math.round(Number(v) || 0)));
@@ -78,6 +100,13 @@ export async function ajustesPrivadas(): Promise<AjustesPrivadas> {
     abiertas: v.abiertas !== false, precio_centavos: centavos(v.precio_centavos),
     duracion_min: Math.min(600, Math.max(15, Math.round(Number(v.duracion_min) || d.duracion_min))),
     descripcion: texto(v.descripcion, d.descripcion, 2000) || d.descripcion,
+    bienvenida_titulo: texto(v.bienvenida_titulo, d.bienvenida_titulo, 160) || d.bienvenida_titulo,
+    bienvenida_texto: texto(v.bienvenida_texto, d.bienvenida_texto, 1000) || d.bienvenida_texto,
+    bienvenida_pasos: texto(v.bienvenida_pasos, d.bienvenida_pasos, 2000) || d.bienvenida_pasos,
+    bienvenida_nota: texto(v.bienvenida_nota, d.bienvenida_nota, 500),
+    sesion_precio_centavos: centavos(v.sesion_precio_centavos),
+    sesion_duracion_min: Math.min(600, Math.max(15, Math.round(Number(v.sesion_duracion_min) || d.sesion_duracion_min))),
+    sesion_descripcion: texto(v.sesion_descripcion, d.sesion_descripcion, 1000) || d.sesion_descripcion,
   };
 }
 
