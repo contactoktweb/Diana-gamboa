@@ -27,7 +27,7 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 - [Eventos y talleres en vivo](${SITIO}/eventos): talleres pagos con cupos limitados.
 - [El Reto de la Gráfica](${SITIO}/reto): prueba gratuita de cinco retos visuales para medir el nivel de lectura del mercado.
 - [Glosario del idioma del mercado](${SITIO}/glosario): definiciones directas con ejemplo de vela, tendencia, soporte, resistencia, media móvil, volumen, call, put, strike, vencimiento y prima.
-- [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases y los talleres.
+- [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases en vivo, las clases privadas y los talleres. Solo opinan alumnos con cuenta que participaron en la clase y cada reseña se revisa antes de publicarse; cuentan la experiencia de aprendizaje, no resultados de inversión.
 - [Registro gratuito](${SITIO}/registro): crear la cuenta es gratis y no pide tarjeta; da acceso al Portal del Alumno con clases en video desde cero, ruta de aprendizaje, biblioteca de recursos y lives.
 
 ${preguntas.length ? `## Preguntas frecuentes

@@ -1600,6 +1600,7 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .reto-faq{padding:48px 0 8px}
 .reto-faq h2{margin-bottom:18px}
 .reto-faq .faq-lista{max-width:760px}
+.opiniones-faq{padding:16px 0 56px}
 
 /* Resúmenes de talleres ya realizados: lista separada, etiqueta «Nuevo», número en «Eventos» y aviso flotante */
 .eventos-cuerpo{display:grid;gap:36px}
