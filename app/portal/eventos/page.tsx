@@ -17,6 +17,7 @@ export default async function EventosPage() {
   let eventos: Evento[] = [];
   const cupo = new Map<string, boolean>();
   const inscrito = new Set<string>();
+  const total = new Set<string>();
   const conResumen = new Set<string>();
   if (supabase) {
     // Todo lo que no depende de otra consulta sale a la vez: vincular cupos aprobados por correo,
@@ -29,19 +30,19 @@ export default async function EventosPage() {
     // Clases privadas 1 a 1: cada alumno ve solo las suyas (la administración las ve en su sección).
     eventos = ((data as Evento[]) ?? []).filter(e => !e.privada || sesion?.perfil?.rol !== 'admin');
     const propias = new Set((mias ?? []).filter(m => m.estado === 'pagada' || m.estado === 'verificacion').map(m => m.evento_id as string));
-    // Acceso total: todas las clases cuentan como suyas (menos las privadas 1 a 1).
-    if (tieneAccesoTotal(sesion?.correo)) for (const e of eventos) if (!e.privada) propias.add(e.id);
     // Grupos fuera de la lista (etapa de prioridad): solo los ve su lista de espera o quien ya tiene cupo.
     if (eventos.some(e => e.en_lista === false)) {
       const espera = new Set((mias ?? []).filter(m => m.estado === 'espera').map(m => m.evento_id as string));
-      eventos = eventos.filter(e => e.en_lista !== false || e.privada || propias.has(e.id) || (e.lista_de && espera.has(e.lista_de)) || sesion?.perfil?.rol === 'admin');
+      eventos = eventos.filter(e => e.en_lista !== false || e.privada || propias.has(e.id) || (e.lista_de && espera.has(e.lista_de)) || sesion?.perfil?.rol === 'admin' || tieneAccesoTotal(sesion?.correo));
     }
     await Promise.all(eventos.filter(e => !e.privada).map(async e => { const { data: hay } = await supabase.rpc('evento_hay_cupo', { p_evento: e.id }); cupo.set(e.id, Boolean(hay)); }));
     for (const id of propias) inscrito.add(id);
+    // Acceso total: ve todas las clases (menos las privadas 1 a 1), sin contar como cupo pagado.
+    if (tieneAccesoTotal(sesion?.correo)) for (const e of eventos) if (!e.privada) total.add(e.id);
     // Clases ya dadas con video o material publicado: el botón lleva directo al resumen.
     const admin = supabaseAdmin();
     const hoy = new Date().toISOString().slice(0, 10);
-    const pasadas = eventos.filter(e => inscrito.has(e.id) && e.fecha && (e.fecha_fin && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha) < hoy).map(e => e.id);
+    const pasadas = eventos.filter(e => (inscrito.has(e.id) || total.has(e.id)) && e.fecha && (e.fecha_fin && e.fecha_fin > e.fecha ? e.fecha_fin : e.fecha) < hoy).map(e => e.id);
     if (admin && pasadas.length) {
       const [{ data: g }, { data: m }] = await Promise.all([
         admin.from('grabaciones').select('evento_id').in('evento_id', pasadas).eq('visible', true),
@@ -76,6 +77,7 @@ export default async function EventosPage() {
           <div className="evento-tarjeta-pie">
             {inscrito.has(e.id)
               ? <span className="evento-estado es-ok"><CheckCircle2 size={18} aria-hidden="true" /> {e.privada ? 'Clase confirmada' : 'Tu cupo está apartado'}</span>
+              : total.has(e.id) ? <span className="evento-estado es-ok"><CheckCircle2 size={18} aria-hidden="true" /> Tienes acceso total</span>
               : e.privada ? <span className="evento-estado es-verificacion">Falta confirmar tu clase</span>
               : !e.inscripcion_abierta ? <span className="evento-estado es-cerrado">Inscripciones cerradas</span>
                 : cupo.get(e.id) ? <span className="evento-estado es-disponible">Cupos disponibles</span>

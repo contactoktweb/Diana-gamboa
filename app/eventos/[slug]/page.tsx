@@ -42,17 +42,20 @@ export default async function EventoPublicoPage({ params }: Props) {
   const [sesion, hayCupo, resenas] = await Promise.all([getSesion(), hayCupoPublico(e), resenasAprobadas({ eventoId: e.id, limite: 12 })]);
   const portal = `/portal/eventos/${e.slug}`;
   let pagado = false;
+  let total = false;
   if (sesion) {
     // Cupos aprobados con el correo de esta cuenta quedan unidos a ella.
     await vincularPorCorreo(sesion.id, sesion.correo);
     const admin = supabaseAdmin();
     const { data } = admin ? await admin.from('inscripciones').select('id').eq('evento_id', e.id).eq('estado', 'pagada').eq('usuario_id', sesion.id).limit(1) : { data: null };
-    pagado = Boolean(data?.length) || (tieneAccesoTotal(sesion.correo) && !e.privada);
+    pagado = Boolean(data?.length);
+    // Acceso total: entra a todo sin contar como cupo pagado.
+    total = !pagado && tieneAccesoTotal(sesion.correo) && !e.privada;
   }
 
   const llamado = (principal = true) => {
-    if (pagado) return <div className="evento-inscripcion">
-      <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> Ya tienes tu cupo en este evento.</p>
+    if (pagado || total) return <div className="evento-inscripcion">
+      <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> {pagado ? 'Ya tienes tu cupo en este evento.' : 'Tienes acceso total a este evento.'}</p>
       <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>
     </div>;
     if (e.solo_lista_espera && e.lista_de) return <div className="evento-inscripcion">
@@ -130,7 +133,7 @@ export default async function EventoPublicoPage({ params }: Props) {
 
       <div className="wrap lesson-body evento-cuerpo">
         <article className="evento-texto"><TextoEvento texto={e.contenido} /></article>
-        {!pagado && <section className="evento-reserva" aria-labelledby="reserva-titulo">
+        {!pagado && !total && <section className="evento-reserva" aria-labelledby="reserva-titulo">
           <h2 id="reserva-titulo">Reserva tu cupo</h2>
           {e.detalles && <p>{e.detalles}</p>}
           <p className="evento-nota">La clase es en vivo y se abre dentro de la web: no necesitas instalar nada.</p>
