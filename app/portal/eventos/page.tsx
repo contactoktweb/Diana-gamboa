@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, PlayCi
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getSesion } from '@/lib/sesion';
+import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
 import { fechaEvento, type Evento } from '@/lib/eventos/formato';
 
@@ -28,6 +29,8 @@ export default async function EventosPage() {
     // Clases privadas 1 a 1: cada alumno ve solo las suyas (la administración las ve en su sección).
     eventos = ((data as Evento[]) ?? []).filter(e => !e.privada || sesion?.perfil?.rol !== 'admin');
     const propias = new Set((mias ?? []).filter(m => m.estado === 'pagada' || m.estado === 'verificacion').map(m => m.evento_id as string));
+    // Acceso total: todas las clases cuentan como suyas (menos las privadas 1 a 1).
+    if (tieneAccesoTotal(sesion?.correo)) for (const e of eventos) if (!e.privada) propias.add(e.id);
     // Grupos fuera de la lista (etapa de prioridad): solo los ve su lista de espera o quien ya tiene cupo.
     if (eventos.some(e => e.en_lista === false)) {
       const espera = new Set((mias ?? []).filter(m => m.estado === 'espera').map(m => m.evento_id as string));
