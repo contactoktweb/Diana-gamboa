@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { supabaseActivo } from '@/lib/supabase/config';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { esModeradorFijo } from '@/lib/moderadores';
 
 export interface Perfil {
   id: string; nombre: string; correo: string; rol: 'alumno' | 'admin' | 'moderador';
@@ -22,7 +23,11 @@ export const getSesion = cache(async (): Promise<{ id: string; correo: string; d
   // «*»: así una columna nueva (por ejemplo, el teléfono) no rompe el inicio de sesión si aún no existe en la base de datos.
   const { data: perfil } = await supabase.from('perfiles').select('*').eq('id', c.sub).maybeSingle();
   const meta = (c.user_metadata ?? {}) as Record<string, unknown>;
-  return { id: c.sub, correo: typeof c.email === 'string' ? c.email : '', debeCambiarClave: Boolean(meta.debe_cambiar_clave), perfil: (perfil as Perfil | null) ?? null };
+  const correo = typeof c.email === 'string' ? c.email : '';
+  let p = (perfil as Perfil | null) ?? null;
+  // Moderadores fijos (lib/moderadores.ts): siempre moderan todas las clases, aunque su rol en Supabase diga «alumno».
+  if (p && p.rol !== 'admin' && esModeradorFijo(correo || p.correo)) p = { ...p, rol: 'moderador' };
+  return { id: c.sub, correo, debeCambiarClave: Boolean(meta.debe_cambiar_clave), perfil: p };
 });
 
 /** Exige sesión iniciada (solo si Supabase está activo; sin él, el portal funciona en modo demostración). */
