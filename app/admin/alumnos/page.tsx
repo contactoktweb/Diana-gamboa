@@ -5,9 +5,10 @@ import { envioPropio } from '@/lib/correo/enviar';
 import { NIVELES } from '@/data/reto';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { enlaceWhatsApp } from '@/lib/telefono';
+import { esModeradorFijo } from '@/lib/moderadores';
 
 interface Alumno {
-  id: string; nombre: string; correo: string; rol: 'alumno' | 'admin' | 'moderador'; creado_en: string; acepta_novedades: boolean; telefono?: string | null;
+  id: string; nombre: string; correo: string; rol: 'alumno' | 'admin' | 'moderador'; fijo?: boolean; creado_en: string; acepta_novedades: boolean; telefono?: string | null;
   pais: string | null; primer_nivel: string | null; primer_puntaje: number | null; ultimo_nivel: string | null; ultimo_puntaje: number | null; retos_completos: number;
 }
 
@@ -23,7 +24,7 @@ export default async function AlumnosPage({ searchParams }: Props) {
     const { data } = await supabase.rpc('admin_alumnos', {
       p_busqueda: filtros.busqueda || null, p_nivel: filtros.nivel || null, p_desde: filtros.desde || null, p_hasta: filtros.hasta || null,
     });
-    alumnos = (data as Alumno[]) ?? [];
+    alumnos = ((data as Alumno[]) ?? []).map(a => a.rol !== 'admin' && esModeradorFijo(a.correo) ? { ...a, rol: 'moderador' as const, fijo: true } : a);
   }
   const consulta = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v)).toString();
   const enlace = (tipo: string, formato: string) => `/admin/exportar/${tipo}?formato=${formato}${consulta ? '&' + consulta : ''}`;
@@ -67,7 +68,7 @@ export default async function AlumnosPage({ searchParams }: Props) {
           <td data-titulo="Nivel inicial">{a.primer_nivel ? <>{a.primer_nivel} ({a.primer_puntaje}/20)<small><a href={`/admin/reto?usuario=${a.id}&estado=todos`}>Ver {a.retos_completos === 1 ? 'su reto' : `sus ${a.retos_completos} retos`}</a></small></> : <span className="admin-tenue">Sin reto</span>}</td>
           <td data-titulo="Nivel actual">{a.ultimo_nivel && a.retos_completos > 1 ? `${a.ultimo_nivel} (${a.ultimo_puntaje}/20)` : <span className="admin-tenue">—</span>}</td>
           <td data-titulo="Novedades">{a.acepta_novedades ? 'Sí' : 'No'}</td>
-          <td><AccionesAlumno id={a.id} nombre={a.nombre} esAdmin={a.rol === 'admin'} esModerador={a.rol === 'moderador'} /></td>
+          <td><AccionesAlumno id={a.id} nombre={a.nombre} esAdmin={a.rol === 'admin'} esModerador={a.rol === 'moderador'} moderadorFijo={a.fijo} /></td>
         </tr>)}</tbody>
       </table></div>}
   </>;
