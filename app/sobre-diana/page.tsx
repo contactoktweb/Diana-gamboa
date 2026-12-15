@@ -13,8 +13,12 @@ import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
 import type { BloqueHistoria } from '@/lib/contenido/predeterminado';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { sobre, global } = await getContenido();
-  return metaPagina('/sobre-diana', `${global.nombreSitio}, analista del mercado y educadora | ${sobre.etiqueta}`, `${global.nombreSitio}: ${sobre.intro} Conoce su historia y su forma de enseñar.`, global.seoImagen);
+  const { global } = await getContenido();
+  // Search Console: la página sale para «diana gamboa» y «diana gamboa trader»; el título responde «quién es»
+  // y la descripción resume en una frase qué hace y qué no promete (sin señales ni dinero fácil).
+  const n = global.nombreSitio;
+  return metaPagina('/sobre-diana', `${n}: quién es la analista y educadora de trading`,
+    `${n} (${n} Momentum) es analista del mercado de valores y educadora: enseña a leer gráficas desde cero, sin señales ni dinero fácil.`, global.seoImagen);
 }
 
 /** Agrupa los bloques de la historia en partes, separadas por los bloques «separador». */
