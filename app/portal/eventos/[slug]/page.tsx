@@ -87,7 +87,8 @@ export default async function EventoPage({ params, searchParams }: Props) {
   }
   const precio = evento.precio_centavos === 0 ? 'Gratis' : precioTexto(evento.precio_centavos);
   // Con claves de Stripe: pago automático. Sin claves pero con enlace de pago: pago por enlace y verificación.
-  const modo = evento.precio_centavos === 0 ? 'gratis' : stripeActivo ? 'stripe' : evento.enlace_pago ? 'enlace' : 'preinscripcion';
+  // Solo se paga dentro de la plataforma: el enlace de pago de Stripe ya no se muestra (sin Stripe, preinscripción).
+  const modo = evento.precio_centavos === 0 ? 'gratis' : stripeActivo ? 'stripe' : 'preinscripcion';
   const bloqueo = sesion && estado === 'ninguno' && sinPrio ? MENSAJE_PRIORIDAD : undefined;
   const privada = Boolean(evento.privada);
   // Sesión inicial o clase de una mentoría 1:1.

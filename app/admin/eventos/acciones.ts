@@ -72,7 +72,7 @@ export async function guardarEvento(d: DatosEvento): Promise<Resultado> {
     ? await supabase.from('eventos_privados').update(fila).eq('id', d.id).select('id').single()
     : await supabase.from('eventos_privados').insert(fila).select('id').single();
   if (r.error) return { ok: false, error: /duplicate|unique/i.test(r.error.message) ? 'Ya existe un evento con esa dirección. Cámbiala.' : 'No se pudo guardar: ' + r.error.message };
-  // Más cupos, inscripciones cerradas o un enlace nuevo: el enlace de pago de Stripe se abre o se cierra según haya cupo.
+  // Los eventos se pagan solo en la plataforma: si tiene enlace de pago de Stripe, se desactiva.
   await sincronizarEnlacePago(r.data.id as string);
   revalidatePath('/admin/eventos');
   revalidatePath('/portal/eventos', 'layout');
@@ -141,7 +141,6 @@ export async function aprobarPagosStripe(eventoId: string, texto: string, enviar
     if (!error) nuevos.push({ correo, nombre: nombre || (perfil?.nombre as string) || '' });
   }
 
-  await sincronizarEnlacePago(evento.id as string);
   let enviados = 0;
   let fallidos: string[] = [];
   if (enviar && nuevos.length) {

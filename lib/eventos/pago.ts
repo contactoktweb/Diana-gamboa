@@ -7,7 +7,6 @@ import { correoGraciasEvento, correoNuevoCupo } from '@/lib/correo/plantillas';
 import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
 import { urlDelSitio } from '@/lib/sitio';
 import { fechaEvento, horarioCorreo, precioTexto, type Evento } from './formato';
-import { sincronizarEnlacePago } from './enlace-pago';
 
 export type ResultadoPago = {
   pagada: boolean;
@@ -214,8 +213,6 @@ export async function avisarInscripcion(inscripcionId: string, enviar: { admin?:
     para: i.correo,
     ...correoGraciasEvento({ sitio, nombre: primerNombre(i.nombre || ''), evento: e.titulo, fecha: fechaEvento(e), ...horarioCorreo(e), enlace: `${sitio}/portal/eventos/${e.slug}` }),
   }));
-  // Si con este cupo el evento se llenó, el enlace de pago de Stripe deja de recibir pagos.
-  envios.push(sincronizarEnlacePago(e.id));
   const resultados = await Promise.allSettled(envios);
   for (const r of resultados) if (r.status === 'rejected') console.error('Correo de evento no enviado:', r.reason);
   // ¿Le llegó el correo a la persona? (para mostrarlo en la administración)
