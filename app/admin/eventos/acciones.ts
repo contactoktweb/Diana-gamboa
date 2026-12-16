@@ -13,6 +13,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { enviarCorreosLote } from '@/lib/correo/enviar';
 import { correoCupoAprobado } from '@/lib/correo/plantillas';
 import { urlDelSitio } from '@/lib/sitio';
+import { sincronizarEnlacePago } from '@/lib/eventos/enlace-pago';
 import { conciliarPagosDeCorreo, conciliarPagosRecientes, type FilaConciliacion } from '@/lib/pagos/conciliar';
 
 export type DatosEvento = Omit<Evento, 'id' | 'precio_centavos' | 'aviso_publico_en' | 'aviso_solo_novedades'> & { id?: string; precio: string; hora_local?: string; zona?: string };
@@ -71,6 +72,8 @@ export async function guardarEvento(d: DatosEvento): Promise<Resultado> {
     ? await supabase.from('eventos_privados').update(fila).eq('id', d.id).select('id').single()
     : await supabase.from('eventos_privados').insert(fila).select('id').single();
   if (r.error) return { ok: false, error: /duplicate|unique/i.test(r.error.message) ? 'Ya existe un evento con esa dirección. Cámbiala.' : 'No se pudo guardar: ' + r.error.message };
+  // Más cupos, inscripciones cerradas o un enlace nuevo: el enlace de pago de Stripe se abre o se cierra según haya cupo.
+  await sincronizarEnlacePago(r.data.id as string);
   revalidatePath('/admin/eventos');
   revalidatePath('/portal/eventos', 'layout');
   return { ok: true, id: r.data.id as string };
@@ -138,6 +141,7 @@ export async function aprobarPagosStripe(eventoId: string, texto: string, enviar
     if (!error) nuevos.push({ correo, nombre: nombre || (perfil?.nombre as string) || '' });
   }
 
+  await sincronizarEnlacePago(evento.id as string);
   let enviados = 0;
   let fallidos: string[] = [];
   if (enviar && nuevos.length) {
