@@ -9,7 +9,7 @@ import { nombreZona } from '@/lib/clases-privadas';
 import { precioTexto } from '@/lib/eventos/formato';
 import { primerNombre } from '@/lib/eventos/pago';
 import { SESION_INICIAL, estadoLegado, type Etapa } from '@/lib/mentorias';
-import { avisarAlumno, conSaltos } from '@/lib/mentorias-servidor';
+import { activarPropuestaPagada, avisarAlumno, conSaltos } from '@/lib/mentorias-servidor';
 import { aCentavos, crearClasePrivada, cuandoEnZona, validarHorario } from '@/lib/clases-privadas-servidor';
 
 /* Acciones de «Gestionar mentoría»: evaluar, programar la sesión inicial, propuestas y clases. */
@@ -95,7 +95,7 @@ export async function reabrirSolicitud(id: string): Promise<Simple> {
 
 /* ---------------------------- Sesión inicial ---------------------------- */
 
-export interface DatosSesion { fecha: string; hora: string; zona: string; duracion: number; precio: string; enlacePago: string; crearZoom: boolean; nota: string }
+export interface DatosSesion { fecha: string; hora: string; zona: string; duracion: number; precio: string; crearZoom: boolean; nota: string }
 
 /** Aprueba la solicitud y programa la sesión inicial de evaluación. Al alumno le llega la invitación. */
 export async function aprobarYProgramarSesion(id: string, d: DatosSesion): Promise<Simple> {
@@ -111,7 +111,7 @@ export async function aprobarYProgramarSesion(id: string, d: DatosSesion): Promi
     subtitulo: 'Por Zoom con Diana Gamboa: para conocerte, escuchar tus necesidades y definir tu formación', etiqueta: 'MENTORÍA 1:1',
     tema: 'Conocerte, escuchar tus necesidades, evaluar tus conocimientos y definir qué formación es la adecuada para ti.',
     nota: texto(d.nota, 2000), fecha: d.fecha, hora: d.hora, zona: d.zona, duracion: Math.round(Number(d.duracion)), precio,
-    crearZoom: d.crearZoom, enlacePago: d.enlacePago, solicitudId: id, tipo: 'sesion_inicial',
+    crearZoom: d.crearZoom, solicitudId: id, tipo: 'sesion_inicial',
   });
   if (!r.ok) return r;
   const { error } = await cambiarEtapa(admin, id, 'aprobada', { sesion_evento_id: r.eventoId, evento_id: r.eventoId, horario_confirmado_en: null, otro_horario: '' });
@@ -130,7 +130,7 @@ export async function aprobarYProgramarSesion(id: string, d: DatosSesion): Promi
   return { ok: true, aviso: ['Solicitud aprobada y sesión inicial programada.', enviado ? 'Le enviamos la invitación por correo.' : 'Ojo: el correo no salió; el alumno verá la invitación en su portal.', ...r.avisos].join(' ') };
 }
 
-/** Confirma a mano el pago de una clase (por ejemplo, pagada con el enlace de Stripe). */
+/** Confirma a mano el pago de una clase (por ejemplo, si el pago con Stripe no se registró solo). */
 export async function confirmarPagoClase(eventoId: string, solicitudId: string): Promise<Simple> {
   const admin = await servidor();
   if (!admin) return SIN_PERMISO;
@@ -217,7 +217,7 @@ export async function borrarNota(notaId: string, id: string): Promise<Simple> {
 /* ---------------------------- Propuesta personalizada ---------------------------- */
 
 export interface DatosPropuesta {
-  programa: string; objetivo: string; contenidos: string; num_clases: number; duracion_min: number; precio: string; enlace_pago: string;
+  programa: string; objetivo: string; contenidos: string; num_clases: number; duracion_min: number; precio: string;
   pdf_ruta?: string; pdf_nombre?: string;
 }
 
@@ -234,7 +234,6 @@ export async function enviarPropuesta(id: string, d: DatosPropuesta): Promise<Si
   const numClases = Math.round(Number(d.num_clases));
   const duracion = Math.round(Number(d.duracion_min));
   const precio = aCentavos(d.precio);
-  const enlace = linea(d.enlace_pago, 300);
   const ruta = d.pdf_ruta && d.pdf_ruta.startsWith(`propuestas/${id}/`) && !d.pdf_ruta.includes('..') ? d.pdf_ruta : null;
   if (programa.length < 3) return { ok: false, error: 'Escribe el nombre del programa.' };
   if (objetivo.length < 5) return { ok: false, error: 'Escribe el objetivo de la formación.' };
@@ -242,11 +241,10 @@ export async function enviarPropuesta(id: string, d: DatosPropuesta): Promise<Si
   if (!(numClases >= 1 && numClases <= 100)) return { ok: false, error: 'El número de clases debe ser de 1 a 100.' };
   if (!(duracion >= 15 && duracion <= 600)) return { ok: false, error: 'La duración de cada clase debe ser de 15 a 600 minutos.' };
   if (!(precio >= 50)) return { ok: false, error: 'Escribe el precio total en dólares.' };
-  if (enlace && !/^https:\/\/\S+$/.test(enlace)) return { ok: false, error: 'El enlace de pago debe empezar por https://' };
   const ahora = new Date().toISOString();
   await admin.from('mentoria_propuestas').update({ estado: 'retirada', actualizado_en: ahora }).eq('solicitud_id', id).eq('estado', 'enviada');
   const { error } = await admin.from('mentoria_propuestas').insert({
-    solicitud_id: id, programa, objetivo, contenidos, num_clases: numClases, duracion_min: duracion, precio_centavos: precio, enlace_pago: enlace,
+    solicitud_id: id, programa, objetivo, contenidos, num_clases: numClases, duracion_min: duracion, precio_centavos: precio,
     pdf_ruta: ruta, pdf_nombre: ruta ? linea(d.pdf_nombre, 200) || 'propuesta.pdf' : null,
   });
   if (error) return { ok: false, error: errorBd(error) };
@@ -267,20 +265,8 @@ export async function confirmarPagoPropuesta(propuestaId: string, id: string): P
   if (!admin) return SIN_PERMISO;
   const s = await leerSolicitud(admin, id);
   if (!s || !esId(propuestaId)) return { ok: false, error: 'No se encontró la propuesta.' };
-  const ahora = new Date().toISOString();
-  const { data: p, error } = await admin.from('mentoria_propuestas').update({ estado: 'pagada', pagada_en: ahora, actualizado_en: ahora })
-    .eq('id', propuestaId).eq('solicitud_id', id).in('estado', ['enviada', 'aceptada']).select('programa').maybeSingle();
-  if (error) return { ok: false, error: errorBd(error) };
-  if (!p) return { ok: false, error: 'Esta propuesta ya fue pagada o retirada.' };
-  // Si había otra propuesta sin responder, queda retirada.
-  await admin.from('mentoria_propuestas').update({ estado: 'retirada', actualizado_en: ahora }).eq('solicitud_id', id).eq('estado', 'enviada');
-  const { error: e2 } = await cambiarEtapa(admin, id, 'contratada');
-  if (e2) return { ok: false, error: errorBd(e2) };
-  await avisarAlumno({
-    correo: s.correo, nombre: s.nombre, asunto: 'Tu mentoría está contratada', titulo: '¡Bienvenido a tu mentoría!',
-    parrafos: [`Recibimos tu pago de <strong>${esc(String(p.programa))}</strong>.`, 'Diana programará tus clases. Te avisaremos por correo cada vez que haya una nueva.'],
-    boton: 'Ver mi mentoría',
-  });
+  const r = await activarPropuestaPagada(admin, propuestaId, id);
+  if (!r.ok) return { ok: false, error: r.error };
   refrescar(id);
   return { ok: true, aviso: 'Pago confirmado: la mentoría quedó contratada. Ahora puedes programar las clases.' };
 }

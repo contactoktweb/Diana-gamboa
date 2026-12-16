@@ -70,7 +70,7 @@ export function Reabrir({ id }: { id: string }) {
 
 export function AprobarSesion({ id, zonaAlumno, duracion, precio, zoom }: { id: string; zonaAlumno: string; duracion: number; precio: number; zoom: boolean }) {
   const [d, setD] = useState({
-    fecha: manana(), hora: '18:00', zona: zonaInicial(zonaAlumno), duracion, precio: precio ? (precio / 100).toFixed(2) : '', enlacePago: '', crearZoom: zoom, nota: '',
+    fecha: manana(), hora: '18:00', zona: zonaInicial(zonaAlumno), duracion, precio: precio ? (precio / 100).toFixed(2) : '', crearZoom: zoom, nota: '',
   });
   const { ejecutar, enCurso, aviso, ocupado } = useAccion();
   const cambiar = (c: Partial<typeof d>) => setD(x => ({ ...x, ...c }));
@@ -82,9 +82,7 @@ export function AprobarSesion({ id, zonaAlumno, duracion, precio, zoom }: { id: 
       <label className="editor-campo"><span className="editor-etiqueta">Precio (USD)</span>
         <input inputMode="decimal" required value={d.precio} placeholder="Ej.: 50" onChange={e => cambiar({ precio: e.target.value })} /></label>
     </div>
-    <label className="editor-campo"><span className="editor-etiqueta">Enlace de pago de Stripe (opcional)</span>
-      <input type="url" value={d.enlacePago} placeholder="https://buy.stripe.com/…" onChange={e => cambiar({ enlacePago: e.target.value })} /></label>
-    <small className="editor-ayuda">Si la academia tiene Stripe conectado, el alumno paga con tarjeta y el pago se confirma solo. Si no, usa este enlace: el alumno avisa que pagó y tú lo confirmas aquí.</small>
+    <small className="editor-ayuda">El alumno paga con tarjeta dentro de la academia y el pago se confirma solo.</small>
     <label className="editor-campo"><span className="editor-etiqueta">Nota para antes de la sesión (opcional)</span>
       <textarea rows={2} value={d.nota} placeholder="Ej.: ten a mano tu plataforma y una operación reciente para revisarla juntos." onChange={e => cambiar({ nota: e.target.value })} /></label>
     <label className="check"><input type="checkbox" checked={d.crearZoom} disabled={!zoom} onChange={e => cambiar({ crearZoom: e.target.checked })} />
@@ -144,7 +142,7 @@ export function BorrarNota({ notaId, id }: { notaId: string; id: string }) {
 /* ---------------------------- Propuesta ---------------------------- */
 
 export function FormPropuesta({ id, duracion }: { id: string; duracion: number }) {
-  const [d, setD] = useState({ programa: '', objetivo: '', contenidos: '', num_clases: 4, duracion_min: duracion, precio: '', enlace_pago: '', pdf_ruta: '', pdf_nombre: '' });
+  const [d, setD] = useState({ programa: '', objetivo: '', contenidos: '', num_clases: 4, duracion_min: duracion, precio: '', pdf_ruta: '', pdf_nombre: '' });
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState('');
   const { ejecutar, enCurso, aviso, ocupado } = useAccion();
@@ -180,9 +178,7 @@ export function FormPropuesta({ id, duracion }: { id: string; duracion: number }
       <label className="editor-campo"><span className="editor-etiqueta">Precio total (USD)</span>
         <input inputMode="decimal" required value={d.precio} onChange={e => cambiar({ precio: e.target.value })} /></label>
     </div>
-    <label className="editor-campo"><span className="editor-etiqueta">Enlace de pago de Stripe</span>
-      <input type="url" value={d.enlace_pago} placeholder="https://buy.stripe.com/…" onChange={e => cambiar({ enlace_pago: e.target.value })} /></label>
-    <small className="editor-ayuda">Al aceptar la propuesta, el alumno va directo a este enlace. Cuando veas el pago en Stripe, pulsa «Confirmar pago del programa».</small>
+    <small className="editor-ayuda">Al aceptar la propuesta, el alumno paga con tarjeta dentro de la academia y la mentoría queda contratada sola.</small>
     <div className="editor-campo">
       <span className="editor-etiqueta">Documento PDF (opcional)</span>
       {d.pdf_ruta

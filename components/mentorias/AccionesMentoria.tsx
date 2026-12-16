@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, CalendarCheck2, CreditCard, Send, X } from 'lucide-react';
-import { confirmarHorario, pedirOtroHorario, responderInformacion, responderPropuesta, retirarSolicitud } from '@/app/portal/clases-privadas/acciones';
+import { confirmarHorario, pagarPropuesta, pedirOtroHorario, responderInformacion, responderPropuesta, retirarSolicitud } from '@/app/portal/clases-privadas/acciones';
 import { useAccion } from '@/components/admin/useAccion';
 
 /** Botón «Solicitar mi mentoría» de la pantalla de bienvenida: muestra el cuestionario. */
@@ -47,6 +47,21 @@ export function ConfirmarHorario({ id }: { id: string }) {
         </div>
         {aviso('otro')}
       </form>}
+  </div>;
+}
+
+/** Propuesta ya aceptada: lleva al pago seguro con tarjeta dentro de la academia. */
+export function PagarPropuesta({ id }: { id: string }) {
+  const { ejecutar, enCurso, aviso, ocupado } = useAccion();
+  return <div className="mentoria-campos">
+    <div className="mentoria-botones">
+      <button type="button" className="btn btn-green btn-lg" disabled={ocupado} onClick={() => ejecutar('pagar', async () => {
+        const r = await pagarPropuesta(id);
+        if (r.ok) window.location.href = r.enlace;
+        return r.ok ? { ok: true as const, aviso: 'Te llevamos al pago seguro con tarjeta.' } : r;
+      })}><CreditCard size={18} aria-hidden="true" /> {enCurso('pagar') ? 'Un momento…' : 'Realizar pago'}</button>
+    </div>
+    {aviso('pagar')}
   </div>;
 }
 

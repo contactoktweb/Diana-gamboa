@@ -5,7 +5,7 @@ import { correoGenerico, esc } from '@/lib/correo/plantillas';
 import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
 import { urlDelSitio } from '@/lib/sitio';
 import { primerNombre } from '@/lib/eventos/pago';
-import type { Etapa, EstadoAlumno } from '@/lib/mentorias';
+import { estadoLegado, type Etapa, type EstadoAlumno } from '@/lib/mentorias';
 
 /* Mentorías 1:1: datos de una solicitud y correos cortos con un botón a la sección correspondiente. */
 
@@ -104,3 +104,30 @@ export async function avisarAdministradora(d: { solicitudId?: string; asunto: st
 }
 
 export const conSaltos = (s: string) => esc(s).replace(/\n/g, '<br>\n');
+
+/**
+ * El programa de una propuesta quedó pagado: la mentoría pasa a «contratada» y se avisa al alumno.
+ * La usan el botón «Confirmar pago del programa» de la administración y el pago con Stripe dentro de la plataforma.
+ * Devuelve false si la propuesta ya estaba pagada o retirada (así el correo sale una sola vez).
+ */
+export async function activarPropuestaPagada(admin: SupabaseClient, propuestaId: string, solicitudId?: string): Promise<{ ok: true; programa: string } | { ok: false; error: string }> {
+  const ahora = new Date().toISOString();
+  let consulta = admin.from('mentoria_propuestas').update({ estado: 'pagada', pagada_en: ahora, actualizado_en: ahora })
+    .eq('id', propuestaId).in('estado', ['enviada', 'aceptada']);
+  if (solicitudId) consulta = consulta.eq('solicitud_id', solicitudId);
+  const { data: p, error } = await consulta.select('programa, solicitud_id').maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!p) return { ok: false, error: 'Esta propuesta ya fue pagada o retirada.' };
+  const id = p.solicitud_id as string;
+  // Si había otra propuesta sin responder, queda retirada.
+  await admin.from('mentoria_propuestas').update({ estado: 'retirada', actualizado_en: ahora }).eq('solicitud_id', id).eq('estado', 'enviada');
+  const { error: e2 } = await admin.from('solicitudes_privadas').update({ etapa: 'contratada', estado: estadoLegado('contratada'), actualizado_en: ahora }).eq('id', id);
+  if (e2) return { ok: false, error: e2.message };
+  const { data: s } = await admin.from('solicitudes_privadas').select('correo, nombre').eq('id', id).maybeSingle();
+  if (s) await avisarAlumno({
+    correo: s.correo as string, nombre: (s.nombre as string) ?? '', asunto: 'Tu mentoría está contratada', titulo: '¡Bienvenido a tu mentoría!',
+    parrafos: [`Recibimos tu pago de <strong>${esc(String(p.programa))}</strong>.`, 'Diana programará tus clases. Te avisaremos por correo cada vez que haya una nueva.'],
+    boton: 'Ver mi mentoría',
+  });
+  return { ok: true, programa: p.programa as string };
+}

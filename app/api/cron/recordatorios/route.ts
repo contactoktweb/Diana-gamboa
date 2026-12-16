@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   const sitio = await urlDelSitio();
   // Primero, la red de seguridad de los pagos: todo cobro de Stripe de los últimos 3 días queda inscrito.
   const pagos = await conciliarPagosRecientes(3).then(resumenPagos).catch(e => ({ error: (e as Error).message }));
-  // Enlaces de pago de Stripe: cerrados en los eventos llenos, abiertos donde hay cupo.
+  // Enlaces de pago de Stripe de los eventos: desactivados (los eventos se pagan solo en la plataforma).
   const enlaces = await sincronizarEnlacesPago().catch(() => 0);
   const r = { pagos, enlaces, ...(await ejecutarRecordatorios(sitio)), avisos: await continuarAvisos(sitio) };
   console.log('Recordatorios de eventos', JSON.stringify(r));

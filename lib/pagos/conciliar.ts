@@ -9,6 +9,7 @@ import { correoGenerico, esc } from '@/lib/correo/plantillas';
 import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
 import { urlDelSitio } from '@/lib/sitio';
 import { precioTexto } from '@/lib/eventos/formato';
+import { activarPropuestaPagada } from '@/lib/mentorias-servidor';
 
 /*
  * Red de seguridad de los pagos: que todo cobro aprobado en Stripe termine en un cupo o compra pagada.
@@ -51,7 +52,16 @@ async function destinoDe(r: ResultadoPago) {
 export async function conciliarSesion(sesion: Stripe.Checkout.Session): Promise<ResultadoPago> {
   if (sesion.mode !== 'payment') return { pagada: false, resultado: 'no_pagada', detalle: 'Membresía (se revisa aparte).' };
   if (sesion.metadata?.compra_taller) return procesarCompraTaller(sesion);
+  if (sesion.metadata?.mentoria_propuesta) return procesarPagoMentoria(sesion);
   return procesarSesionPagada(sesion);
+}
+
+/** Pago del programa de una mentoría 1:1 hecho dentro de la academia: la mentoría queda contratada. */
+async function procesarPagoMentoria(sesion: Stripe.Checkout.Session): Promise<ResultadoPago> {
+  const admin = supabaseAdmin();
+  if (!admin || sesion.payment_status !== 'paid') return { pagada: false, resultado: 'no_pagada' };
+  const r = await activarPropuestaPagada(admin, sesion.metadata!.mentoria_propuesta!);
+  return { pagada: true, resultado: r.ok ? 'inscrita' : 'ya_estaba', detalle: 'Mentoría 1:1' + (r.ok ? `: ${r.programa}` : '') };
 }
 
 async function nombreDelProducto(s: Stripe, sesion: Stripe.Checkout.Session) {
