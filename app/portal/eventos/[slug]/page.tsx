@@ -86,7 +86,6 @@ export default async function EventoPage({ params, searchParams }: Props) {
     estado = estados.includes('pagada') ? 'pagada' : estados.includes('verificacion') ? 'verificacion' : estados.includes('preinscrita') ? 'preinscrita' : estados.includes('espera') ? 'espera' : 'ninguno';
   }
   const precio = evento.precio_centavos === 0 ? 'Gratis' : precioTexto(evento.precio_centavos);
-  // Con claves de Stripe: pago automático. Sin claves pero con enlace de pago: pago por enlace y verificación.
   // Solo se paga dentro de la plataforma: el enlace de pago de Stripe ya no se muestra (sin Stripe, preinscripción).
   const modo = evento.precio_centavos === 0 ? 'gratis' : stripeActivo ? 'stripe' : 'preinscripcion';
   const bloqueo = sesion && estado === 'ninguno' && sinPrio ? MENSAJE_PRIORIDAD : undefined;
@@ -119,7 +118,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
   const notasPrecio = cobro?.descuento ? [`Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).`] : [];
 
   const inscripcion = (boton?: string) => <Inscripcion eventoId={evento.id} precio={precio} hayCupo={Boolean(hayCupo)} abierta={evento.inscripcion_abierta}
-    modo={modo} enlacePago={evento.enlace_pago} correo={sesion?.correo} estado={estado} boton={boton ?? (mentoria ? 'Realizar pago' : privada ? 'Confirmar mi clase' : undefined)} bloqueo={bloqueo}
+    modo={modo} estado={estado} boton={boton ?? (mentoria ? 'Realizar pago' : privada ? 'Confirmar mi clase' : undefined)} bloqueo={bloqueo}
     aPagar={cobro && cobro.precio !== cobro.base ? { texto: precioTexto(cobro.precio), centavos: cobro.precio } : undefined}
     saldo={cobro ? opcionSaldo(cobro) : undefined} notasPrecio={notasPrecio}
     etiquetaPrecio={mentoria ? 'Valor de tu sesión' : privada ? 'Valor de tu clase privada' : undefined} />;

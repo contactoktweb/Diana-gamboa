@@ -17,7 +17,7 @@ export interface NuevaClase {
   alumno: { id: string | null; correo: string; nombre: string };
   titulo: string; subtitulo?: string; etiqueta?: string;
   tema: string; nota: string; fecha: string; hora: string; zona: string;
-  duracion: number; precio: number; crearZoom: boolean; enlacePago?: string;
+  duracion: number; precio: number; crearZoom: boolean;
   solicitudId?: string | null; tipo?: 'clase' | 'sesion_inicial'; numero?: number | null;
 }
 
@@ -43,8 +43,6 @@ export async function crearClasePrivada(admin: SupabaseClient, d: NuevaClase):
   if (!h.ok) return h;
   const precio = Math.round(Number(d.precio));
   if (!Number.isFinite(precio) || precio < 0 || (precio > 0 && precio < 50)) return { ok: false, error: 'Escribe el valor en dólares: 0 si es sin costo, o desde 0.50.' };
-  const enlacePago = linea(d.enlacePago, 300);
-  if (enlacePago && !/^https:\/\/\S+$/.test(enlacePago)) return { ok: false, error: 'El enlace de pago debe empezar por https://' };
   const { inicio, zona } = h;
   const titulo = linea(d.titulo, 160);
   const tema = String(d.tema ?? '').trim().slice(0, 2000);
@@ -56,7 +54,7 @@ export async function crearClasePrivada(admin: SupabaseClient, d: NuevaClase):
     slug, titulo, subtitulo: d.subtitulo ?? 'Clase privada 1 a 1 por Zoom con Diana Gamboa', detalles: '', resumen: '', contenido, acceso: '', aviso: AVISO_CLASE_PRIVADA,
     fecha_tipo: 'exacta', fecha: d.fecha, fecha_fin: null, hora_inicio: inicio, fecha_periodo: null, fecha_mes: null, fecha_anio: null,
     horario: `${duracion} minutos`, precio_centavos: precio, cupos: 1, inscripcion_abierta: true, visible: true, recordatorios: true,
-    enlace_pago: enlacePago, etiqueta: d.etiqueta ?? 'CLASE PRIVADA 1 A 1', en_lista: false, solo_lista_espera: false, lista_de: null, privada: true,
+    enlace_pago: '', etiqueta: d.etiqueta ?? 'CLASE PRIVADA 1 A 1', en_lista: false, solo_lista_espera: false, lista_de: null, privada: true,
   }).select('id').single();
   if (e1 || !ev) return { ok: false, error: errorBd(e1 ?? {}) };
   const eventoId = ev.id as string;

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock3, CreditCard, FileDown, Globe2, MessageCircleQuestion, PlayCircle, UserRound, Video } from 'lucide-react';
 import Hora from '@/components/soporte/Hora';
 import CuestionarioMentoria from '@/components/mentorias/CuestionarioMentoria';
-import { BotonSolicitar, ConfirmarHorario, ResponderInformacion, ResponderPropuesta, RetirarSolicitud } from '@/components/mentorias/AccionesMentoria';
+import { BotonSolicitar, ConfirmarHorario, PagarPropuesta, ResponderInformacion, ResponderPropuesta, RetirarSolicitud } from '@/components/mentorias/AccionesMentoria';
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { ajustesPrivadas } from '@/lib/ajustes';
@@ -12,14 +12,25 @@ import { nombreZona } from '@/lib/clases-privadas';
 import { ESTADO_ALUMNO, PASOS_ALUMNO, SESION_INICIAL, esActiva, pasoActual, type Cuestionario, type EstadoAlumno } from '@/lib/mentorias';
 import { clasesDeSolicitud, estadoAlumno, type ClaseMentoria, type Propuesta, type SolicitudMentoria } from '@/lib/mentorias-servidor';
 import { cuandoEnZona } from '@/lib/clases-privadas-servidor';
+import { stripe } from '@/lib/stripe';
+import { conciliarSesion } from '@/lib/pagos/conciliar';
 
 export const metadata: Metadata = { title: 'Mentorías 1:1 | Portal del Alumno' };
 export const dynamic = 'force-dynamic';
 
 interface Clase { evento_id: string; tema: string; duracion_min: number; solicitud_id: string | null }
 
-export default async function MentoriasPage() {
+export default async function MentoriasPage({ searchParams }: { searchParams: Promise<{ pago?: string; session_id?: string }> }) {
   const sesion = await getSesion();
+  // Regreso del pago del programa: si el aviso de Stripe aún no llegó, el pago se registra ahora.
+  const q = await searchParams;
+  const st = stripe();
+  if (sesion && st && q.pago === 'ok' && /^cs_[A-Za-z0-9_]+$/.test(q.session_id ?? '')) {
+    try {
+      const pago = await st.checkout.sessions.retrieve(q.session_id!);
+      if (pago.metadata?.mentoria_propuesta) await conciliarSesion(pago);
+    } catch (e) { console.error('No se pudo revisar el pago de la mentoría', e); }
+  }
   const admin = supabaseAdmin();
   const correo = (sesion?.perfil?.correo || sesion?.correo || '').toLowerCase();
   const ajustes = await ajustesPrivadas();
@@ -208,8 +219,8 @@ export default async function MentoriasPage() {
             {propuesta.estado === 'enviada'
               ? <ResponderPropuesta id={propuesta.id} />
               : <>
-                <p className="mentoria-aviso">Aceptaste esta propuesta. Cuando Diana confirme tu pago, tu mentoría quedará activa y te avisaremos por correo.</p>
-                {propuesta.enlace_pago && <div className="mentoria-botones"><a href={propuesta.enlace_pago} className="btn btn-green btn-lg" rel="noopener noreferrer"><CreditCard size={18} aria-hidden="true" /> Realizar pago</a></div>}
+                <p className="mentoria-aviso">Aceptaste esta propuesta. Al completar el pago, tu mentoría quedará activa y te avisaremos por correo.</p>
+                <PagarPropuesta id={propuesta.id} />
               </>}
             <p className="mentoria-nota">La contratación del programa es voluntaria e independiente del pago de la sesión inicial.</p>
           </div>}

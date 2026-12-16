@@ -13,6 +13,8 @@ import {
 } from '@/lib/mentorias';
 import { avisarAdministradora, conSaltos } from '@/lib/mentorias-servidor';
 import { precioTexto } from '@/lib/eventos/formato';
+import { stripe } from '@/lib/stripe';
+import { urlDelSitio } from '@/lib/sitio';
 
 type Simple = { ok: true; aviso?: string } | { ok: false; error: string };
 const SIN_SESION = { ok: false as const, error: 'Tu sesión expiró. Vuelve a iniciar sesión.' };
@@ -188,7 +190,7 @@ export async function responderPropuesta(id: string, acepta: boolean): Promise<S
   if (!c) return SIN_SESION;
   const { sesion, admin } = c;
   if (!esId(id)) return { ok: false, error: 'Propuesta no válida.' };
-  const { data: p } = await admin.from('mentoria_propuestas').select('id, solicitud_id, estado, programa, precio_centavos, enlace_pago').eq('id', id).maybeSingle();
+  const { data: p } = await admin.from('mentoria_propuestas').select('id, solicitud_id, estado, programa, precio_centavos').eq('id', id).maybeSingle();
   if (!p) return { ok: false, error: 'No se encontró la propuesta.' };
   const { data: s } = await admin.from('solicitudes_privadas').select('id, nombre, etapa').eq('id', p.solicitud_id).eq('usuario_id', sesion.id).maybeSingle();
   if (!s) return { ok: false, error: 'No se encontró la propuesta.' };
@@ -202,13 +204,52 @@ export async function responderPropuesta(id: string, acepta: boolean): Promise<S
     asunto: acepta ? `${s.nombre || 'Un alumno'} aceptó tu propuesta` : `${s.nombre || 'Un alumno'} no continuará por ahora`,
     titulo: acepta ? 'Propuesta aceptada' : 'El alumno no desea continuar por ahora',
     parrafos: acepta
-      ? [`Aceptó «${esc(String(p.programa))}» (${precioTexto(Number(p.precio_centavos))}) y pasó al pago.`, 'Cuando veas el pago en Stripe, pulsa «Confirmar pago del programa» en su ficha para activar la mentoría.']
+      ? [`Aceptó «${esc(String(p.programa))}» (${precioTexto(Number(p.precio_centavos))}) y pasó al pago dentro de la academia.`, 'Cuando pague, la mentoría quedará contratada sola. Si el pago no se registra, pulsa «Confirmar pago del programa» en su ficha.']
       : [`Respondió «No deseo continuar por ahora» a «${esc(String(p.programa))}». La solicitud quedó cerrada.`],
   });
   refrescar();
-  return acepta
-    ? { ok: true, aviso: p.enlace_pago ? 'Te llevamos al pago seguro de Stripe.' : 'Gracias. Diana te enviará el enlace de pago.', enlace: (p.enlace_pago as string) || undefined }
-    : { ok: true, aviso: 'Entendido. Gracias por tu tiempo; aquí estaremos cuando quieras retomar.' };
+  if (acepta) {
+    const pago = await pagarPropuesta(id);
+    return pago.ok ? { ok: true, aviso: 'Te llevamos al pago seguro con tarjeta.', enlace: pago.enlace } : pago;
+  }
+  return { ok: true, aviso: 'Entendido. Gracias por tu tiempo; aquí estaremos cuando quieras retomar.' };
+}
+
+/**
+ * Pago del programa dentro de la academia (Stripe Checkout). Al completarse, el aviso de Stripe
+ * deja la mentoría contratada (lib/pagos/conciliar.ts → activarPropuestaPagada).
+ */
+export async function pagarPropuesta(id: string): Promise<{ ok: true; enlace: string } | { ok: false; error: string }> {
+  const c = await contexto();
+  if (!c) return SIN_SESION;
+  const { sesion, admin } = c;
+  if (!esId(id)) return { ok: false, error: 'Propuesta no válida.' };
+  const { data: p } = await admin.from('mentoria_propuestas').select('id, solicitud_id, estado, programa, precio_centavos').eq('id', id).maybeSingle();
+  if (!p) return { ok: false, error: 'No se encontró la propuesta.' };
+  const { data: s } = await admin.from('solicitudes_privadas').select('id').eq('id', p.solicitud_id).eq('usuario_id', sesion.id).maybeSingle();
+  if (!s) return { ok: false, error: 'No se encontró la propuesta.' };
+  if (p.estado === 'pagada') return { ok: false, error: 'Este programa ya está pagado. Recarga la página.' };
+  if (p.estado !== 'aceptada') return { ok: false, error: 'Primero acepta la propuesta.' };
+  const st = stripe();
+  if (!st) return { ok: false, error: 'Los pagos con tarjeta aún no están disponibles. Escríbenos desde Soporte.' };
+  const volver = `${await urlDelSitio()}/portal/clases-privadas`;
+  try {
+    const pago = await st.checkout.sessions.create({
+      mode: 'payment',
+      locale: 'es',
+      customer_email: sesion.correo,
+      client_reference_id: p.id as string,
+      line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: Number(p.precio_centavos), product_data: { name: `Mentoría 1:1 · ${String(p.programa)}` } } }],
+      metadata: { mentoria_propuesta: p.id as string },
+      payment_intent_data: { metadata: { mentoria_propuesta: p.id as string }, description: `Mentoría 1:1 · ${String(p.programa)}` },
+      success_url: `${volver}?pago=ok&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${volver}?pago=cancelado`,
+    });
+    return { ok: true, enlace: pago.url! };
+  } catch (e) {
+    console.error('Stripe no creó la página de pago de la mentoría', e);
+    return { ok: false, error: 'No se pudo abrir la página de pago. Inténtalo de nuevo en unos minutos.' };
+  }
 }
 
 /** El alumno retira una solicitud que aún está en revisión. */
