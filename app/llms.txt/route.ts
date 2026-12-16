@@ -17,7 +17,7 @@ export async function GET() {
 
 > ${g.seoDescripcion}
 
-${g.nombreSitio} es ${sobre.intro.charAt(0).toLowerCase()}${sobre.intro.slice(1)} Enseña a leer gráficas, analizar el comportamiento del precio y desarrollar criterio propio para invertir, con un enfoque educativo y desde cero.
+${g.nombreSitio} (también conocida como Diana Gamboa Momentum, el nombre de sus canales oficiales) es ${sobre.intro.charAt(0).toLowerCase()}${sobre.intro.slice(1)} Enseña a leer gráficas, analizar el comportamiento del precio y desarrollar criterio propio para invertir, con un enfoque educativo y desde cero.
 
 Importante: todo el contenido es educativo y no constituye asesoría financiera ni recomendaciones personalizadas de inversión. Diana Gamboa no pide dinero, contraseñas ni acceso a cuentas de inversión, y no tiene grupos de Telegram ni WhatsApp de inversiones.
 
