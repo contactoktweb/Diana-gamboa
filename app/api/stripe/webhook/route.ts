@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { avisarPagoSinAsignar, conciliarSesion } from '@/lib/pagos/conciliar';
 import { guardarSuscripcion, procesarSuscripcion } from '@/lib/membresia';
 import { reintegrarCredito } from '@/lib/creditos';
+import { sincronizarEnlacePago } from '@/lib/eventos/enlace-pago';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,7 +61,9 @@ export async function POST(req: Request) {
         const pago = typeof cargo.payment_intent === 'string' ? cargo.payment_intent : cargo.payment_intent?.id;
         if (pago && cargo.refunded) {
           const ahora = new Date().toISOString();
-          await admin.from('inscripciones').update({ estado: 'reembolsada', actualizado_en: ahora }).eq('stripe_pago_id', pago).eq('estado', 'pagada');
+          const { data: liberadas } = await admin.from('inscripciones').update({ estado: 'reembolsada', actualizado_en: ahora }).eq('stripe_pago_id', pago).eq('estado', 'pagada').select('evento_id');
+          // Con el cupo libre, el enlace de pago del evento vuelve a recibir pagos.
+          for (const ev of new Set((liberadas ?? []).map(f => f.evento_id as string))) await sincronizarEnlacePago(ev);
           const { error } = await admin.from('compras_talleres').update({ estado: 'reembolsada', actualizado_en: ahora }).eq('stripe_pago_id', pago).eq('estado', 'pagada');
           if (error && !/does not exist|schema cache/i.test(error.message)) throw error;
         }

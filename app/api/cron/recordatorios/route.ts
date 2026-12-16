@@ -3,6 +3,7 @@ import { ejecutarRecordatorios, simularRecordatorios } from '@/lib/eventos/recor
 import { continuarAvisos } from '@/lib/eventos/avisos';
 import { urlDelSitio } from '@/lib/sitio';
 import { conciliarPagosRecientes, resumenPagos } from '@/lib/pagos/conciliar';
+import { sincronizarEnlacesPago } from '@/lib/eventos/enlace-pago';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -23,7 +24,9 @@ export async function GET(req: Request) {
   const sitio = await urlDelSitio();
   // Primero, la red de seguridad de los pagos: todo cobro de Stripe de los últimos 3 días queda inscrito.
   const pagos = await conciliarPagosRecientes(3).then(resumenPagos).catch(e => ({ error: (e as Error).message }));
-  const r = { pagos, ...(await ejecutarRecordatorios(sitio)), avisos: await continuarAvisos(sitio) };
+  // Enlaces de pago de Stripe: cerrados en los eventos llenos, abiertos donde hay cupo.
+  const enlaces = await sincronizarEnlacesPago().catch(() => 0);
+  const r = { pagos, enlaces, ...(await ejecutarRecordatorios(sitio)), avisos: await continuarAvisos(sitio) };
   console.log('Recordatorios de eventos', JSON.stringify(r));
   return NextResponse.json(r);
 }
