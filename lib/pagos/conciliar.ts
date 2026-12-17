@@ -93,15 +93,44 @@ export async function conciliarPagosRecientes(dias = 3, maximo = 400, completa =
   const s = stripe();
   if (!s) return { ok: false as const, error: 'Stripe no está configurado (faltan las claves en Vercel).' };
   const desde = Math.floor(Date.now() / 1000) - Math.max(1, Math.min(dias, 90)) * 86400;
-  const filas: FilaConciliacion[] = [];
-  let revisadas = 0;
+  const sesiones: Stripe.Checkout.Session[] = [];
   for await (const sesion of s.checkout.sessions.list({ created: { gte: desde }, status: 'complete', limit: 100 })) {
-    if (revisadas >= maximo) break;
+    if (sesiones.length >= maximo) break;
     if (sesion.mode !== 'payment' || sesion.payment_status !== 'paid') continue;
-    revisadas++;
-    filas.push(await fila(s, sesion, completa));
+    sesiones.push(sesion);
   }
-  return { ok: true as const, revisadas, filas };
+  // Rápido: los pagos que ya tienen su cupo o compra registrada no se vuelven a procesar uno por uno
+  // (con 30 días o más, procesarlos todos hacía que el servidor se pasara del tiempo).
+  const listos = completa ? new Set<string>() : await sesionesRegistradas(sesiones.map(x => x.id));
+  const filas: FilaConciliacion[] = [];
+  const pendientes: Stripe.Checkout.Session[] = [];
+  for (const sesion of sesiones) {
+    if (listos.has(sesion.id)) filas.push({
+      sesion: sesion.id, fecha: new Date(sesion.created * 1000).toISOString(), correo: correoDelPago(sesion), monto: precioTexto(sesion.amount_total ?? 0),
+      origen: sesion.payment_link ? 'enlace' : 'web', producto: '', destino: '', resultado: 'ya_estaba',
+    });
+    else pendientes.push(sesion);
+  }
+  // El resto, de a 6 a la vez.
+  for (let i = 0; i < pendientes.length; i += 6) filas.push(...await Promise.all(pendientes.slice(i, i + 6).map(x => fila(s, x, completa))));
+  filas.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return { ok: true as const, revisadas: sesiones.length, filas };
+}
+
+/** Sesiones de Stripe que ya tienen un cupo pagado (o reembolsado) o una compra de taller registrada. */
+async function sesionesRegistradas(ids: string[]) {
+  const admin = supabaseAdmin();
+  const listos = new Set<string>();
+  if (!admin || !ids.length) return listos;
+  for (let i = 0; i < ids.length; i += 100) {
+    const parte = ids.slice(i, i + 100);
+    const [ins, com] = await Promise.all([
+      admin.from('inscripciones').select('stripe_session_id').in('stripe_session_id', parte).in('estado', ['pagada', 'reembolsada']),
+      admin.from('compras_talleres').select('stripe_session_id').in('stripe_session_id', parte).in('estado', ['pagada', 'reembolsada']),
+    ]);
+    for (const f of [...(ins.data ?? []), ...(com.data ?? [])]) if (f.stripe_session_id) listos.add(f.stripe_session_id as string);
+  }
+  return listos;
 }
 
 /**
