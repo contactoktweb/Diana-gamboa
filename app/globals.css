@@ -1739,3 +1739,16 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .conciliar-form{display:grid;gap:12px;margin-top:12px}
 @media (min-width:760px){.conciliar-form{grid-template-columns:2fr 1fr auto auto;align-items:end}.conciliar-form .admin-botones{margin:0}}
 .conciliar-pagos .admin-tabla small{display:block;color:var(--muted);font-weight:400}
+/* Lista de inscritos plegable y por páginas (admin → evento) */
+.lista-inscritos{margin-top:6px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.lista-inscritos[open]{display:grid;gap:12px}
+.lista-inscritos[open] summary{margin-bottom:0}
+.lista-inscritos-buscar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--white);color:var(--muted)}
+.lista-inscritos-buscar input{flex:1;min-width:0;border:0;outline:0;padding:12px 0;font:inherit;font-size:1rem;background:transparent;color:inherit}
+.lista-inscritos-buscar:focus-within{border-color:var(--green-700);box-shadow:0 0 0 3px rgba(31,77,58,.15)}
+.lista-inscritos .admin-paginas{margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lista-inscritos .admin-paginas>span:not(:empty){grid-column:1/-1;grid-row:1;text-align:center}
+.lista-inscritos .admin-paginas .btn{justify-content:center}
+.lista-inscritos .admin-paginas .btn:last-child{grid-column:2}
+@media (max-width:760px){.lista-inscritos{padding:12px;border-radius:12px}}
+.lista-inscritos .admin-botones{margin:0}

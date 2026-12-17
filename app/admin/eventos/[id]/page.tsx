@@ -17,6 +17,7 @@ import { diaLargo, fechaEvento, horaEnZona, precioTexto, type EstadoInscripcion,
 import MaterialAdmin, { type MaterialFila } from '@/components/admin/MaterialAdmin';
 import GrabacionesAdmin, { type GrabacionFila } from '@/components/admin/GrabacionesAdmin';
 import { enlaceWhatsApp } from '@/lib/telefono';
+import ListaInscritos from '@/components/admin/ListaInscritos';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,22 +146,10 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
           <p className="admin-nota">Busca al alumno por nombre o correo (o escribe un correo nuevo). Queda con su cupo en este evento, ve el acceso en su portal y recibe los recordatorios. Úsalo si hubo un error con un pago o si alguien pagó por fuera de la web.</p>
           <InscribirAlumno eventoId={e.id} alumnos={alumnos} />
         </details>}
-        {lista.length === 0 ? <p className="admin-vacio">Todavía nadie.</p> : <>
-          <div className="admin-tabla-contenedor"><table className="admin-tabla">
-            <thead><tr><th>Nombre</th><th>Correo</th>{g.estado === 'pagada' && <th>Teléfono</th>}<th>Fecha (hora del Este)</th>{g.estado === 'pagada' && !gratis && <th>Pago</th>}</tr></thead>
-            <tbody>{lista.map(f => <tr key={f.id}>
-              <td data-titulo="Nombre"><strong>{f.nombre || '—'}</strong></td>
-              <td data-titulo="Correo"><a href={`mailto:${f.correo}`}>{f.correo}</a>
-                {f.correo_pago && <small className="correo-pago">Pagó en Stripe con: <strong>{f.correo_pago}</strong></small>}</td>
-              {g.estado === 'pagada' && <td data-titulo="Teléfono">{f.telefono
-                ? <a href={`https://wa.me/${f.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">{f.telefono}</a>
-                : <span className="admin-tenue">—</span>}</td>}
-              <td data-titulo="Fecha">{fecha(f.pagado_en ?? f.creado_en)}</td>
-              {g.estado === 'pagada' && !gratis && <td data-titulo="Pago">{precioTexto(f.monto_centavos ?? 0)}{comprobantes.has(f.id) && <small><a href={comprobantes.get(f.id)} target="_blank" rel="noopener noreferrer">Ver comprobante</a></small>}</td>}
-            </tr>)}</tbody>
-          </table></div>
-          <div className="admin-botones"><CopiarTexto texto={lista.map(f => f.correo).join(', ')} etiqueta="Copiar todos los correos" /></div>
-        </>}
+        {lista.length === 0 ? <p className="admin-vacio">Todavía nadie.</p>
+          : <ListaInscritos etiqueta={g.estado === 'pagada' ? 'Ver inscritos' : 'Ver la lista'} conTelefono={g.estado === 'pagada'} conPago={g.estado === 'pagada' && !gratis}
+            filas={lista.map(f => ({ id: f.id, nombre: f.nombre, correo: f.correo, correoPago: f.correo_pago, telefono: f.telefono, fecha: fecha(f.pagado_en ?? f.creado_en),
+              pago: precioTexto(f.monto_centavos ?? 0), comprobante: comprobantes.get(f.id) ?? null }))} />}
       </section>;
     })}
 
