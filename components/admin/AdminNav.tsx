@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, CalendarDays, Clapperboard, Crown, ExternalLink, FilePenLine, LayoutDashboard, LifeBuoy, LogOut, Mail, Menu, MessageSquareQuote, MonitorPlay, Trophy, UserRound, Users, Wallet, X } from 'lucide-react';
 import { supabaseNavegador } from '@/lib/supabase/cliente';
 
@@ -31,6 +31,16 @@ export default function AdminNav({ logo, nombre, pendientes }: { logo: string; n
   const [abierto, setAbierto] = useState(false);
   const activo = (href: string) => href === '/admin' ? path === '/admin' : path.startsWith(href);
   const total = pendientes ? pendientes.soporte + pendientes.resenas + pendientes.privadas : 0;
+  // Con el menú abierto en el celular, la página de fondo no se mueve y Escape lo cierra.
+  useEffect(() => {
+    if (!abierto) return;
+    const html = document.documentElement;
+    const antes = html.style.overflow;
+    html.style.overflow = 'hidden';
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    window.addEventListener('keydown', tecla);
+    return () => { html.style.overflow = antes; window.removeEventListener('keydown', tecla); };
+  }, [abierto]);
   async function salir() {
     await supabaseNavegador()?.auth.signOut();
     router.push('/');
