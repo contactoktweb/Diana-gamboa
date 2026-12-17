@@ -90,7 +90,9 @@ export async function procesarSesionPagada(sesionOId: string | Stripe.Checkout.S
   if (!eventoId) return { pagada: true, resultado: 'sin_asignar', detalle: sesion.payment_link ? 'Pago con enlace de Stripe: el enlace no está en ningún evento que existiera en esa fecha.' : 'El pago no dice a qué evento corresponde.' };
   if (!correo) return { pagada: true, resultado: 'sin_asignar', detalle: 'El pago no trae correo.' };
   if (pago && (await fueReembolsado(s, pago))) return { pagada: false, resultado: 'reembolsada' };
-  return asignarCupoPagado({ eventoId, correo, nombre: sesion.customer_details?.name ?? '', telefono, sesionId: sesion.id, pago, monto: sesion.amount_total });
+  return asignarCupoPagado({ eventoId, correo, nombre: sesion.customer_details?.name ?? '', telefono, sesionId: sesion.id, pago, monto: sesion.amount_total,
+    // La fecha real del pago en Stripe (no la hora en que se registró), para que la administración no confunda un pago viejo con uno nuevo.
+    pagadoEn: new Date(sesion.created * 1000).toISOString() });
 }
 
 /** Une la inscripción a la cuenta del alumno (si se pagó sin cuenta enlazada), guarda su teléfono y quita duplicados. */
@@ -144,12 +146,13 @@ async function fueReembolsado(s: Stripe, pago: string) {
  * Deja un cupo pagado para un correo en un evento (pago confirmado por Stripe sin inscripción guardada).
  * Si la persona había avisado su pago («en verificación»), se aprueba esa misma inscripción.
  */
-export async function asignarCupoPagado(d: { eventoId: string; correo: string; nombre?: string; telefono?: string | null; sesionId?: string | null; pago?: string | null; monto?: number | null }): Promise<ResultadoPago> {
+export async function asignarCupoPagado(d: { eventoId: string; correo: string; nombre?: string; telefono?: string | null; sesionId?: string | null; pago?: string | null; monto?: number | null; pagadoEn?: string }): Promise<ResultadoPago> {
   const admin = supabaseAdmin();
   if (!admin) return { pagada: false, resultado: 'no_pagada' };
   const correo = d.correo.trim().toLowerCase();
   const cuenta = await cuentaPorCorreo(correo);
   const ahora = new Date().toISOString();
+  const pagadoEn = d.pagadoEn ?? ahora;
   const [porCorreo, porCuenta] = await Promise.all([
     admin.from('inscripciones').select('id, estado').eq('evento_id', d.eventoId).ilike('correo', patronCorreo(correo)).in('estado', ['pagada', 'verificacion']),
     cuenta ? admin.from('inscripciones').select('id, estado').eq('evento_id', d.eventoId).eq('usuario_id', cuenta.id).in('estado', ['pagada', 'verificacion']) : Promise.resolve({ data: [] as { id: string; estado: string }[] }),
@@ -163,7 +166,7 @@ export async function asignarCupoPagado(d: { eventoId: string; correo: string; n
   if (enVerificacion) {
     id = enVerificacion.id as string;
     const { error } = await admin.from('inscripciones').update({
-      estado: 'pagada', pagado_en: ahora, actualizado_en: ahora, stripe_session_id: d.sesionId ?? undefined, stripe_pago_id: d.pago ?? undefined,
+      estado: 'pagada', pagado_en: pagadoEn, actualizado_en: ahora, stripe_session_id: d.sesionId ?? undefined, stripe_pago_id: d.pago ?? undefined,
       ...(cuenta ? { usuario_id: cuenta.id } : {}),
     }).eq('id', id);
     if (error) throw new Error('No se pudo aprobar el pago: ' + error.message);
@@ -173,7 +176,7 @@ export async function asignarCupoPagado(d: { eventoId: string; correo: string; n
     const { data: evento } = await admin.from('eventos_privados').select('precio_centavos').eq('id', d.eventoId).maybeSingle();
     const { data, error } = await admin.from('inscripciones').insert({
       evento_id: d.eventoId, usuario_id: cuenta?.id ?? null, nombre: (d.nombre || cuenta?.nombre || '').slice(0, 120), correo,
-      estado: 'pagada', pagado_en: ahora, monto_centavos: d.monto ?? evento?.precio_centavos ?? null,
+      estado: 'pagada', pagado_en: pagadoEn, monto_centavos: d.monto ?? evento?.precio_centavos ?? null,
       stripe_session_id: d.sesionId ?? null, stripe_pago_id: d.pago ?? null, telefono: d.telefono ?? null,
     }).select('id').single();
     // Otro proceso (aviso de Stripe y regreso del pago a la vez) ya la creó con esa misma sesión.
