@@ -47,7 +47,8 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
     <p className="evento-nota">Tu cupo queda apartado mientras confirmamos tu pago. Te escribiremos al correo en cuanto esté listo.</p>
   </div>;
   if (!abierta) return <p className="evento-estado es-cerrado"><Lock size={20} aria-hidden="true" /> Las inscripciones están cerradas.</p>;
-  if (bloqueo) return <div className="evento-inscripcion">
+  // Con los cupos llenos se muestra «Cupos agotados» (no «Muy pronto para todos»).
+  if (bloqueo && hayCupo) return <div className="evento-inscripcion">
     <p className="evento-estado es-cerrado"><Lock size={20} aria-hidden="true" /> Muy pronto para todos</p>
     <p className="evento-nota">{bloqueo}</p>
   </div>;

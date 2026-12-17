@@ -58,7 +58,7 @@ export default async function EventoPublicoPage({ params }: Props) {
       <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> {pagado ? 'Ya tienes tu cupo en este evento.' : 'Tienes acceso total a este evento.'}</p>
       <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>
     </div>;
-    if (e.solo_lista_espera && e.lista_de) return <div className="evento-inscripcion">
+    if (e.solo_lista_espera && e.lista_de && e.inscripcion_abierta && hayCupo) return <div className="evento-inscripcion">
       <p className="evento-estado es-disponible"><CheckCircle2 size={20} aria-hidden="true" /> Primero, la lista de espera</p>
       <Link href={sesion ? portal : `/ingresar?next=${encodeURIComponent(portal)}`} className={`btn btn-green ${principal ? 'btn-lg' : ''}`}>Reserva tu cupo <ArrowRight aria-hidden="true" /></Link>
       <p className="evento-nota evento-nota-texto">Por ahora este grupo está abierto solo para quienes quedaron en la lista de espera del grupo anterior. Entra con el mismo correo con el que te anotaste.</p>
