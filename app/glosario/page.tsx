@@ -11,11 +11,11 @@ import { GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Qué es una vela, una tendencia, un soporte, una media móvil, un call, un put o el strike: definiciones claras con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Qué es el trading, una acción, una vela, una tendencia, un soporte, un call o un put: definiciones claras con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();
-  return metaPagina('/glosario', `${TITULO}: términos de bolsa explicados | ${g.nombreSitio}`, DESCRIPCION, g.seoImagen);
+  return metaPagina('/glosario', `Glosario de trading y bolsa con ejemplos | ${g.nombreSitio}`, DESCRIPCION, g.seoImagen);
 }
 
 export default async function GlosarioPage() {
@@ -35,7 +35,7 @@ export default async function GlosarioPage() {
           <MigasDePan migas={[{ nombre: 'Glosario', ruta: '/glosario' }]} className="migas-arriba" />
           <p className="eyebrow">Academia · El idioma del mercado</p>
           <h1>{TITULO}</h1>
-          <p className="lead">Las palabras básicas para leer una gráfica y entender las opciones, explicadas en una o dos frases y con un ejemplo. Por <Link href="/sobre-diana">{g.nombreSitio}</Link>.</p>
+          <p className="lead">Las palabras básicas del trading para leer una gráfica y entender las opciones, explicadas en una o dos frases y con un ejemplo. Por <Link href="/sobre-diana">{g.nombreSitio}</Link>.</p>
           <nav className="glosario-indice" aria-label="Términos del glosario">
             <ul>{TERMINOS.map(t => <li key={t.id}><a href={`#${t.id}`}>{t.termino}</a></li>)}</ul>
           </nav>

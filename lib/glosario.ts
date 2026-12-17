@@ -4,6 +4,18 @@ export type GrupoGlosario = { id: string; titulo: string; intro: string; termino
 
 export const GLOSARIO: GrupoGlosario[] = [
   {
+    id: 'conceptos-basicos',
+    titulo: 'Conceptos básicos del mercado',
+    intro: 'Antes de mirar una gráfica conviene tener claras estas palabras: qué se negocia, dónde y con qué enfoque.',
+    terminos: [
+      { id: 'accion', termino: 'Acción', definicion: 'Una acción es una pequeña parte de la propiedad de una empresa. Quien compra acciones se convierte en socio en proporción a las que tiene, y su valor sube o baja según lo que el mercado esté dispuesto a pagar por ellas.', ejemplo: 'Si una empresa tiene un millón de acciones y compras mil, eres dueño del 0,1 % de esa empresa.' },
+      { id: 'bolsa-de-valores', termino: 'Bolsa de valores', definicion: 'La bolsa de valores es el mercado organizado donde se compran y venden acciones y otros activos financieros bajo reglas comunes. Allí se encuentran compradores y vendedores, y de ese encuentro sale el precio.', ejemplo: 'La Bolsa de Nueva York (NYSE) y el Nasdaq son dos de las bolsas más conocidas de Estados Unidos.' },
+      { id: 'trading', termino: 'Trading', definicion: 'El trading es la actividad de comprar y vender activos financieros, como acciones u opciones, buscando aprovechar los cambios de su precio. Implica riesgo de pérdida y exige saber leer el mercado antes de operar.', ejemplo: 'Comprar una acción por la mañana y venderla días después porque el precio llegó a una resistencia es una operación de trading.' },
+      { id: 'analisis-tecnico', termino: 'Análisis técnico', definicion: 'El análisis técnico es el estudio del comportamiento del precio y del volumen en la gráfica para entender qué está pasando en el mercado. Usa herramientas como velas, tendencias, soportes, resistencias y medias móviles.', ejemplo: 'Ver que el precio rebota por tercera vez en la misma zona y marcarla como soporte es un ejercicio de análisis técnico.' },
+      { id: 'temporalidad', termino: 'Temporalidad', definicion: 'La temporalidad es el periodo de tiempo que representa cada vela de la gráfica: un minuto, una hora, un día o una semana, entre otros. La misma acción puede verse distinta según la temporalidad que se mire.', ejemplo: 'En una gráfica diaria cada vela es un día; en una de una hora, ese mismo día se divide en varias velas.' },
+    ],
+  },
+  {
     id: 'grafica-y-precio',
     titulo: 'Términos para leer la gráfica',
     intro: 'Lo primero que se aprende en la academia es a mirar el precio: cómo se dibuja, hacia dónde va y dónde suele detenerse.',
