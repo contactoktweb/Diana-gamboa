@@ -6,6 +6,8 @@ import ConciliarPagos from '@/components/admin/ConciliarPagos';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 
 export const dynamic = 'force-dynamic';
+// «Revisar pagos de Stripe» con muchos días puede tardar más que el límite normal.
+export const maxDuration = 60;
 
 export default async function EventosAdminPage() {
   const supabase = await supabaseServidor();
