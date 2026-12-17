@@ -7,6 +7,8 @@ import CopiarTexto from '@/components/admin/CopiarTexto';
 export interface FilaInscrito {
   id: string; nombre: string; correo: string; correoPago: string | null; telefono: string | null;
   fecha: string; pago: string | null; comprobante: string | null;
+  /** Por dónde entró: web, enlace de Stripe, transferencia o a mano. */
+  origen?: string | null;
 }
 
 const POR_PAGINA = 10;
@@ -45,7 +47,7 @@ export default function ListaInscritos({ filas, conTelefono, conPago, etiqueta }
           ? <a href={`https://wa.me/${f.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">{f.telefono}</a>
           : <span className="admin-tenue">—</span>}</td>}
         <td data-titulo="Fecha">{f.fecha}</td>
-        {conPago && <td data-titulo="Pago">{f.pago}{f.comprobante && <small><a href={f.comprobante} target="_blank" rel="noopener noreferrer">Ver comprobante</a></small>}</td>}
+        {conPago && <td data-titulo="Pago">{f.pago}{f.origen && <small className="correo-pago">Por dónde: <strong>{f.origen}</strong></small>}{f.comprobante && <small><a href={f.comprobante} target="_blank" rel="noopener noreferrer">Ver comprobante</a></small>}</td>}
       </tr>)}</tbody>
     </table></div>}
     {paginas > 1 && <nav className="admin-paginas" aria-label="Páginas de la lista">
