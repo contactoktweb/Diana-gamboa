@@ -18,10 +18,38 @@ import MaterialAdmin, { type MaterialFila } from '@/components/admin/MaterialAdm
 import GrabacionesAdmin, { type GrabacionFila } from '@/components/admin/GrabacionesAdmin';
 import { enlaceWhatsApp } from '@/lib/telefono';
 import ListaInscritos from '@/components/admin/ListaInscritos';
+import { stripe } from '@/lib/stripe';
 
 export const dynamic = 'force-dynamic';
 
-interface Fila { id: string; nombre: string; correo: string; estado: EstadoInscripcion; monto_centavos: number | null; creado_en: string; pagado_en: string | null; comprobante: string | null; telefono: string | null; correo_pago: string | null }
+interface Fila { id: string; nombre: string; correo: string; estado: EstadoInscripcion; monto_centavos: number | null; creado_en: string; pagado_en: string | null; comprobante: string | null; telefono: string | null; correo_pago: string | null; stripe_session_id: string | null; expira_en: string | null }
+
+/**
+ * Por dónde entró cada inscrito (sin consultar Stripe en la mayoría de los casos):
+ * - Web: el cupo se apartó en la plataforma («Reserva tu cupo»), que es la única vía que respeta los cupos.
+ * - Enlace de Stripe / pago registrado después: el pago llegó sin cupo apartado; se pregunta a Stripe por el enlace y la fecha real.
+ * - Comprobante: transferencia aprobada. - A mano: «Agregar inscrito» o importación.
+ */
+async function origenes(filas: Fila[]) {
+  const mapa = new Map<string, string>();
+  const s = stripe();
+  const revisar: Fila[] = [];
+  for (const f of filas) {
+    if (f.estado !== 'pagada') continue;
+    if (f.expira_en) mapa.set(f.id, f.stripe_session_id ? 'Web (pagó en la plataforma)' : 'Web (saldo a favor)');
+    else if (f.stripe_session_id) { mapa.set(f.id, 'Stripe, sin cupo apartado'); revisar.push(f); }
+    else if (f.comprobante) mapa.set(f.id, 'Transferencia (comprobante)');
+    else mapa.set(f.id, 'Agregado a mano por la administración');
+  }
+  if (s) await Promise.all(revisar.slice(0, 40).map(async f => {
+    try {
+      const sesion = await s.checkout.sessions.retrieve(f.stripe_session_id!);
+      const real = fecha(new Date(sesion.created * 1000).toISOString());
+      mapa.set(f.id, `${sesion.payment_link ? 'Enlace de pago de Stripe (buy.stripe.com)' : 'Stripe, registrado después'} · pagó el ${real}`);
+    } catch { /* se queda con la etiqueta general */ }
+  }));
+  return mapa;
+}
 
 const fecha = (d: string) => new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York' }).format(new Date(d));
 const GRUPOS: { estado: EstadoInscripcion; titulo: string; nota: string }[] = [
@@ -39,7 +67,7 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
   // Todas las consultas del evento salen a la vez (antes iban una detrás de otra).
   const [{ data: e }, { data }, { data: todos }, { data: sala }, { data: enviados }, { data: perfiles }] = await Promise.all([
     supabase.from('eventos_privados').select('*').eq('id', id).maybeSingle<Evento>(),
-    supabase.from('inscripciones').select('id, nombre, correo, estado, monto_centavos, creado_en, pagado_en, comprobante, telefono, correo_pago').eq('evento_id', id).order('creado_en', { ascending: false }),
+    supabase.from('inscripciones').select('id, nombre, correo, estado, monto_centavos, creado_en, pagado_en, comprobante, telefono, correo_pago, stripe_session_id, expira_en').eq('evento_id', id).order('creado_en', { ascending: false }),
     supabase.from('eventos_privados').select('id, titulo, fecha_tipo, fecha, fecha_fin, fecha_periodo, fecha_mes, fecha_anio').neq('id', id).order('creado_en', { ascending: false }),
     // Sala de Zoom y correos programados (tablas de supabase/sala-y-recordatorios.sql).
     servidor ? servidor.from('eventos_zoom').select('reunion, clave').eq('evento_id', id).maybeSingle() : Promise.resolve({ data: null }),
@@ -74,6 +102,7 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
     urlDelSitio(),
   ]);
   (firmados ?? []).forEach((x, k) => { if (x.signedUrl) comprobantes.set(conComprobante[k].id, x.signedUrl); });
+  const origen = e.precio_centavos > 0 ? await origenes(filas) : new Map<string, string>();
   const otros = (todos ?? []).map(o => ({ id: o.id as string, titulo: o.titulo as string, fecha: fechaEvento(o as Evento) }));
   const total = pagadas.reduce((s, f) => s + (f.monto_centavos ?? 0), 0);
   // Evento gratis: sin ingresos ni pagos pendientes.
@@ -149,7 +178,7 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
         {lista.length === 0 ? <p className="admin-vacio">Todavía nadie.</p>
           : <ListaInscritos etiqueta={g.estado === 'pagada' ? 'Ver inscritos' : 'Ver la lista'} conTelefono={g.estado === 'pagada'} conPago={g.estado === 'pagada' && !gratis}
             filas={lista.map(f => ({ id: f.id, nombre: f.nombre, correo: f.correo, correoPago: f.correo_pago, telefono: f.telefono, fecha: fecha(f.pagado_en ?? f.creado_en),
-              pago: precioTexto(f.monto_centavos ?? 0), comprobante: comprobantes.get(f.id) ?? null }))} />}
+              pago: precioTexto(f.monto_centavos ?? 0), comprobante: comprobantes.get(f.id) ?? null, origen: origen.get(f.id) ?? null }))} />}
       </section>;
     })}
 
