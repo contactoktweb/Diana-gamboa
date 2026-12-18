@@ -28,6 +28,30 @@
   <div id="botones"></div>
 </div></div>
 <div id="aviso" role="status"></div>
+<script>
+// Avisos de internet lento: corre antes de descargar Zoom (que pesa varios MB) para que nadie se quede mirando
+// la rueda sin saber qué pasa. Si la sala ya cargó o ya mostró otro mensaje, no hace nada.
+(function () {
+  var inicio = Date.now();
+  function cargando() { var e = document.getElementById('estado'); return e && e.style.display !== 'none' && e.querySelector('.giro'); }
+  window.__salaLenta = setInterval(function () {
+    if (!cargando()) { clearInterval(window.__salaLenta); return; }
+    var s = (Date.now() - inicio) / 1000;
+    var texto = document.getElementById('texto');
+    if (s > 12 && !texto.dataset.lento) {
+      texto.dataset.lento = '1';
+      texto.textContent = 'Tu internet está lento y la sala tarda en cargar. Seguimos intentando, no cierres esta página.';
+    }
+    if (s > 40 && !document.getElementById('reintentarLento')) {
+      texto.textContent = 'La sala sigue cargando por la conexión lenta. Puedes esperar un poco más o volver a entrar. Si tienes wifi, conéctate a él.';
+      var b = document.createElement('button');
+      b.id = 'reintentarLento'; b.type = 'button'; b.textContent = 'Volver a entrar';
+      b.onclick = function () { location.reload(); };
+      document.getElementById('botones').appendChild(b);
+    }
+  }, 1000);
+})();
+</script>
 
 <script src="https://source.zoom.us/6.10.0/lib/vendor/react.min.js"></script>
 <script src="https://source.zoom.us/6.10.0/lib/vendor/react-dom.min.js"></script>
@@ -83,9 +107,13 @@
     mostrar('No pudimos entrarte a la clase', mensajes[codigo] || ('Vuelve a intentarlo en unos minutos.' + (texto ? ' (' + texto + ')' : '')), [reintentar, volverPortal]);
   }
 
-  fetch('/api/zoom/unirse?evento=' + encodeURIComponent(evento) + extra, { credentials: 'same-origin', cache: 'no-store' })
+  // Con internet lento una petición puede quedarse colgada para siempre: se corta a los 30 s y se avisa.
+  var corte = window.AbortController ? new AbortController() : null;
+  var corteT = corte ? setTimeout(function () { corte.abort(); }, 30000) : null;
+  fetch('/api/zoom/unirse?evento=' + encodeURIComponent(evento) + extra, { credentials: 'same-origin', cache: 'no-store', signal: corte ? corte.signal : undefined })
     .then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
     .then(function (x) {
+      clearTimeout(corteT);
       var d = x.d;
       if (!x.r.ok) {
         var botones = x.r.status === 401 ? [{ texto: 'Iniciar sesión', enlace: '/ingresar?next=' + encodeURIComponent(portal + '/sala') }] : [volverPortal];
@@ -104,7 +132,10 @@
       var salir = location.origin + location.pathname + '?evento=' + encodeURIComponent(evento) + extra + '&salio=1';
       var raiz = document.getElementById('zmmtg-root');
       if (raiz) raiz.style.display = 'block';
-      Z.i18n.load('es-ES').then(function () { Z.i18n.reload('es-ES'); }).catch(function () {}).finally(function () {
+      // El idioma español se descarga aparte; si tarda más de 8 s se entra igual (en inglés) en vez de quedarse esperando.
+      var listo = false;
+      function arrancar() {
+        if (listo) return; listo = true;
         Z.init({
           leaveUrl: salir,
           patchJsMedia: true,
@@ -129,9 +160,11 @@
           },
           error: errorZoom
         });
-      });
+      }
+      setTimeout(arrancar, 8000);
+      try { Z.i18n.load('es-ES').then(function () { Z.i18n.reload('es-ES'); }).catch(function () {}).then(arrancar); } catch (e) { arrancar(); }
     })
-    .catch(function () { mostrar('No se pudo conectar', 'Revisa tu conexión a internet e inténtalo de nuevo.', [reintentar, volverPortal]); });
+    .catch(function () { clearTimeout(corteT); mostrar('No se pudo conectar', 'Tu internet está muy lento o se cortó. Revisa la conexión (si tienes wifi, conéctate a él) y vuelve a entrar.', [reintentar, volverPortal]); });
 })();
 </script>
 </body>
