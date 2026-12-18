@@ -41,15 +41,17 @@ export default async function ClaseDirecta({ params }: { params: Promise<{ token
 
   return <>{cabecera}<section className="sala">
     <div className="wrap sala-cabecera">
+      <div className="sala-cabecera-fila">
+        <details className="sala-ayuda">
+          <summary><HelpCircle size={20} aria-hidden="true" /> Ayuda</summary>
+          <ul>
+            <li><strong>Cambiar cámara o micrófono:</strong> en la barra inferior, flechita <strong>^</strong> junto a «Video» o «Audio».</li>
+            <li><strong>¿Dice «Esperando al anfitrión»?</strong> La clase aún no empieza: entrarás solo cuando Diana la inicie.</li>
+            <li><strong>No te escuchan o no te ven:</strong> permite el micrófono y la cámara en el candado de la barra de direcciones y recarga.</li>
+          </ul>
+        </details>
+      </div>
       <h1><Video size={20} aria-hidden="true" /> {a.evento.titulo}</h1>
-      <details className="sala-ayuda">
-        <summary><HelpCircle size={16} aria-hidden="true" /> Ayuda</summary>
-        <ul>
-          <li><strong>Cambiar cámara o micrófono:</strong> en la barra inferior, flechita <strong>^</strong> junto a «Video» o «Audio».</li>
-          <li><strong>¿Dice «Esperando al anfitrión»?</strong> La clase aún no empieza: entrarás solo cuando Diana la inicie.</li>
-          <li><strong>No te escuchan o no te ven:</strong> permite el micrófono y la cámara en el candado de la barra de direcciones y recarga.</li>
-        </ul>
-      </details>
     </div>
     <SalaZoom slug={a.evento.slug} token={token} />
   </section></>;
