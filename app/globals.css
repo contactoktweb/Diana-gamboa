@@ -1136,19 +1136,23 @@ button{font:inherit;cursor:pointer}
 
 /* ── Sala de clase (Zoom dentro de la web) ─────────────────────────── */
 .sala{background:var(--green-900);padding:14px 0 24px;min-height:calc(100vh - 80px)}
-.sala-cabecera{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:12px}
+.sala-cabecera{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:12px}
+.sala-cabecera-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-basis:100%}
 .sala-cabecera .back-link{color:#DCE7E2}
-.sala-cabecera h1{display:flex;align-items:center;gap:8px;margin:0;font-size:1.15rem;color:var(--white)}
+.sala-cabecera h1{display:flex;align-items:center;gap:8px;margin:0;font-size:1.2rem;line-height:1.3;color:var(--white)}
 .sala-cabecera p{margin:0;color:#C9D6D0;font-size:.9rem;flex-basis:100%}
 .sala-zoom{position:relative;width:min(1400px,100% - 24px);margin:0 auto}
 .sala-zoom iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:520px;border:1px solid rgba(203,165,47,.5);border-radius:16px;background:#0E1F19}
-.sala-completa{margin-top:10px;background:transparent;color:var(--white);border-color:rgba(255,255,255,.4)}
+/* Botón principal de la sala: arriba del video, grande y visible (alumnos de 35 a 75 años). */
+.sala-completa{display:flex;margin:0 0 10px auto;min-height:54px;padding:10px 24px;background:var(--gold);color:var(--green-950);border-color:var(--gold);font-size:1.05rem}
+.sala-completa:hover{background:#D8B746;transform:none}
+.sala-completa.es-activa{background:var(--white);border-color:var(--white)}
 /* Pantalla completa: la del navegador (computador, Android) o la simulada (iPhone, donde Safari no la permite). */
 .sala-zoom-nativa,.sala-zoom-completa{display:flex;flex-direction:column;background:#0E1F19}
 .sala-zoom-nativa{width:100%;height:100%}
 .sala-zoom-completa{position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .sala-zoom-nativa iframe,.sala-zoom-completa iframe{flex:1;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important}
-.sala-zoom-nativa .sala-completa,.sala-zoom-completa .sala-completa{align-self:center;margin:8px auto}
+.sala-zoom-nativa .sala-completa,.sala-zoom-completa .sala-completa{align-self:stretch;margin:8px;min-height:52px}
 .sala-aviso{margin-top:18px}
 .evento-sala{display:grid;gap:12px;justify-items:start;padding:16px 18px;margin:4px 0 14px;background:var(--green-50);border-radius:16px}
 .evento-sala p{margin:0}
@@ -1165,8 +1169,14 @@ button{font:inherit;cursor:pointer}
 .correos-plegable-titulo{display:inline-flex;align-items:center;gap:8px;font-size:1.2rem;font-weight:700;color:var(--green-900)}
 .correos-plegable summary .admin-tenue{flex:1;font-size:.92rem}
 @media (max-width:760px){
+  .sala{padding-top:8px}
+  .sala-cabecera{margin-bottom:8px}
+  .sala-cabecera h1{font-size:1.1rem}
   .sala-zoom{width:100%}
-  .sala-zoom iframe{height:calc(100vh - 170px);min-height:460px;border-radius:0;border-left:0;border-right:0}
+  .sala-completa{width:calc(100% - 24px);margin:0 12px 10px}
+  .sala-zoom iframe{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:420px;border-radius:0;border-left:0;border-right:0}
+  /* En la sala el menú del portal no queda fijo arriba: así la clase usa más pantalla al bajar. */
+  .portal:has(.sala) .portal-header{position:static}
 }
 .evento-nota-texto{display:block}
 .evento-nota-texto a{color:var(--green-700);font-weight:600}
@@ -1228,10 +1238,10 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .enlace-compartir a{color:var(--green-900);overflow-wrap:anywhere}
 .sala-rol{padding:3px 10px;border-radius:999px;background:var(--gold);color:var(--green-950);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .sala-ayuda{position:relative;margin-left:auto}
-.sala-ayuda summary{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;color:#fff;font-weight:700;font-size:.88rem;cursor:pointer;list-style:none}
+.sala-ayuda summary{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 18px;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;color:#fff;font-weight:700;font-size:1rem;cursor:pointer;list-style:none}
 .sala-ayuda summary::-webkit-details-marker{display:none}
 .sala-ayuda[open] summary{background:rgba(255,255,255,.12)}
-.sala-ayuda ul{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(380px,90vw);margin:0;padding:14px 16px 14px 30px;display:grid;gap:8px;border-radius:14px;background:var(--white);color:var(--ink);font-size:.9rem;line-height:1.5;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.sala-ayuda ul{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(400px,calc(100vw - 24px));margin:0;padding:16px 18px 16px 32px;display:grid;gap:10px;border-radius:14px;background:var(--white);color:var(--ink);font-size:1rem;line-height:1.5;box-shadow:0 16px 40px rgba(0,0,0,.3)}
 .sala-ayuda strong{color:var(--green-900)}
 .sala-crear{align-items:end}
 .evento-sala-pronto{display:flex;gap:10px;align-items:flex-start;}

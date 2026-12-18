@@ -51,10 +51,10 @@ export default function SalaZoom({ slug, token }: { slug: string; token?: string
 
   const activa = completa || simulada;
   return <div ref={caja} className={`sala-zoom${simulada ? ' sala-zoom-completa' : ''}${completa ? ' sala-zoom-nativa' : ''}`}>
+    <button type="button" className={`btn sala-completa${activa ? ' es-activa' : ''}`} onClick={alternar}>
+      {activa ? <><Minimize2 size={20} aria-hidden="true" /> Salir de pantalla completa</> : <><Maximize2 size={20} aria-hidden="true" /> Ver la clase en pantalla completa</>}
+    </button>
     <iframe src={`/zoom/sala.html?evento=${encodeURIComponent(slug)}${token ? `&t=${encodeURIComponent(token)}` : ''}`} title="Sala de clase"
       allow="camera; microphone; display-capture; fullscreen; autoplay; clipboard-write" allowFullScreen />
-    <button type="button" className="btn btn-outline btn-sm sala-completa" onClick={alternar}>
-      {activa ? <><Minimize2 size={16} aria-hidden="true" /> Salir de pantalla completa</> : <><Maximize2 size={16} aria-hidden="true" /> Pantalla completa</>}
-    </button>
   </div>;
 }
