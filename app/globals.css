@@ -1143,6 +1143,12 @@ button{font:inherit;cursor:pointer}
 .sala-zoom{position:relative;width:min(1400px,100% - 24px);margin:0 auto}
 .sala-zoom iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:520px;border:1px solid rgba(203,165,47,.5);border-radius:16px;background:#0E1F19}
 .sala-completa{margin-top:10px;background:transparent;color:var(--white);border-color:rgba(255,255,255,.4)}
+/* Pantalla completa: la del navegador (computador, Android) o la simulada (iPhone, donde Safari no la permite). */
+.sala-zoom-nativa,.sala-zoom-completa{display:flex;flex-direction:column;background:#0E1F19}
+.sala-zoom-nativa{width:100%;height:100%}
+.sala-zoom-completa{position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.sala-zoom-nativa iframe,.sala-zoom-completa iframe{flex:1;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important}
+.sala-zoom-nativa .sala-completa,.sala-zoom-completa .sala-completa{align-self:center;margin:8px auto}
 .sala-aviso{margin-top:18px}
 .evento-sala{display:grid;gap:12px;justify-items:start;padding:16px 18px;margin:4px 0 14px;background:var(--green-50);border-radius:16px}
 .evento-sala p{margin:0}
