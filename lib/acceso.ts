@@ -44,6 +44,7 @@ export async function accesoTaller(taller: TallerAcceso, sesion: Sesion): Promis
     esMiembro(sesion.id),
   ]);
   if (sesion.perfil?.rol === 'admin') return { acceso: true, comprado: compra, miembro };
+  if (sesion.perfil?.rol === 'moderador' && taller.visible) return { acceso: true, comprado: compra, miembro };
   if (!taller.visible) return { acceso: false, comprado: compra, miembro };
   const acceso = compra || tieneAccesoTotal(sesion.correo) || taller.acceso === 'gratis' || (taller.acceso === 'miembros' && miembro);
   return { acceso, comprado: compra, miembro };

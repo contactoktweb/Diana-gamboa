@@ -27,6 +27,7 @@ export const getSesion = cache(async (): Promise<{ id: string; correo: string; d
   let p = (perfil as Perfil | null) ?? null;
   // Moderadores fijos (lib/moderadores.ts): siempre moderan todas las clases, aunque su rol en Supabase diga «alumno».
   if (p && p.rol !== 'admin' && esModeradorFijo(correo || p.correo)) p = { ...p, rol: 'moderador' };
+  else if (!p && esModeradorFijo(correo)) p = { id: c.sub, nombre: correo.split('@')[0], correo, rol: 'moderador', acepta_novedades: false, pais: null, experiencia: null, intereses: null };
   return { id: c.sub, correo, debeCambiarClave: Boolean(meta.debe_cambiar_clave), perfil: p };
 });
 
