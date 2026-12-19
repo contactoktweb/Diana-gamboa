@@ -43,6 +43,7 @@ export default async function EventoPublicoPage({ params }: Props) {
   const portal = `/portal/eventos/${e.slug}`;
   let pagado = false;
   let total = false;
+  let moderador = false;
   if (sesion) {
     // Cupos aprobados con el correo de esta cuenta quedan unidos a ella.
     await vincularPorCorreo(sesion.id, sesion.correo);
@@ -51,9 +52,15 @@ export default async function EventoPublicoPage({ params }: Props) {
     pagado = Boolean(data?.length);
     // Acceso total: entra a todo sin contar como cupo pagado.
     total = !pagado && tieneAccesoTotal(sesion.correo) && !e.privada;
+    // Moderadores (por ejemplo, Beto): moderan todas las clases sin inscribirse.
+    moderador = !pagado && sesion.perfil?.rol === 'moderador' && !e.privada;
   }
 
   const llamado = (principal = true) => {
+    if (moderador) return <div className="evento-inscripcion">
+      <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> Eres moderador de este evento: no necesitas inscribirte.</p>
+      <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>
+    </div>;
     if (pagado || total) return <div className="evento-inscripcion">
       <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> {pagado ? 'Ya tienes tu cupo en este evento.' : 'Tienes acceso total a este evento.'}</p>
       <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>

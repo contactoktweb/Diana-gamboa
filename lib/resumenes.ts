@@ -35,7 +35,7 @@ const fin = (e: { fecha: string | null; fecha_fin: string | null }) => (e.fecha_
  * Los resúmenes de las clases ya dadas en las que el alumno tiene su cupo pagado (o acceso total),
  * del más reciente al más antiguo. Si algo falla, responde vacío y el portal sigue igual.
  */
-export async function resumenesDelAlumno(usuarioId: string, correo: string): Promise<ResumenAlumno[]> {
+export async function resumenesDelAlumno(usuarioId: string, correo: string, moderador = false): Promise<ResumenAlumno[]> {
   const admin = supabaseAdmin();
   if (!admin) return [];
   try {
@@ -46,7 +46,8 @@ export async function resumenesDelAlumno(usuarioId: string, correo: string): Pro
     ]);
     const ids = [...new Set([...(porCuenta ?? []), ...(porCorreo ?? [])].map(i => i.evento_id as string))];
     // Acceso total: todas las clases publicadas (menos las privadas 1 a 1), sin necesidad de cupo.
-    const total = tieneAccesoTotal(correo);
+    // Acceso total y moderadores: todas las clases publicadas (menos las privadas 1 a 1).
+    const total = moderador || tieneAccesoTotal(correo);
     if (!ids.length && !total) return [];
 
     const hoy = new Date().toISOString().slice(0, 10);

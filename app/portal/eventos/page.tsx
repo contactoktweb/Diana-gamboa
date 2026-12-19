@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, FileDown, PlayCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, FileDown, PlayCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { getSesion } from '@/lib/sesion';
 import { tieneAccesoTotal } from '@/lib/acceso-total';
@@ -20,6 +20,8 @@ export default async function EventosPage() {
   const inscrito = new Set<string>();
   const total = new Set<string>();
   const resumenes = new Map<string, ResumenAlumno>();
+  // Moderadores (por ejemplo, Beto): moderan todas las clases, sin cupo y sin pagar.
+  const moderador = sesion?.perfil?.rol === 'moderador';
   if (supabase) {
     // Red de seguridad: pagos de Stripe de este alumno que aún no quedaron como cupo (se registran ahora).
     if (sesion) await conciliarPagosDelAlumno(sesion.id, sesion.correo);
@@ -36,14 +38,14 @@ export default async function EventosPage() {
     // Grupos fuera de la lista (etapa de prioridad): solo los ve su lista de espera o quien ya tiene cupo.
     if (eventos.some(e => e.en_lista === false)) {
       const espera = new Set((mias ?? []).filter(m => m.estado === 'espera').map(m => m.evento_id as string));
-      eventos = eventos.filter(e => e.en_lista !== false || e.privada || propias.has(e.id) || (e.lista_de && espera.has(e.lista_de)) || sesion?.perfil?.rol === 'admin' || tieneAccesoTotal(sesion?.correo));
+      eventos = eventos.filter(e => e.en_lista !== false || e.privada || propias.has(e.id) || (e.lista_de && espera.has(e.lista_de)) || sesion?.perfil?.rol === 'admin' || moderador || tieneAccesoTotal(sesion?.correo));
     }
     await Promise.all(eventos.filter(e => !e.privada).map(async e => { const { data: hay } = await supabase.rpc('evento_hay_cupo', { p_evento: e.id }); cupo.set(e.id, Boolean(hay)); }));
     for (const id of propias) inscrito.add(id);
     // Acceso total: ve todas las clases (menos las privadas 1 a 1), sin contar como cupo pagado.
     if (tieneAccesoTotal(sesion?.correo)) for (const e of eventos) if (!e.privada) total.add(e.id);
     // Clases ya dadas con video o material publicado: el video y el PDF se ven y se descargan desde la tarjeta.
-    if (sesion) for (const r of await resumenesDelAlumno(sesion.id, sesion.correo)) resumenes.set(r.eventoId, r);
+    if (sesion) for (const r of await resumenesDelAlumno(sesion.id, sesion.correo, moderador)) resumenes.set(r.eventoId, r);
   }
 
   // Los talleres ya dados van aparte, con su video resumen y su PDF a un clic (el más reciente primero).
@@ -80,7 +82,7 @@ export default async function EventosPage() {
           <div className="evento-tarjeta-pie">
             {inscrito.has(e.id)
               ? <span className="evento-estado es-ok"><CheckCircle2 size={18} aria-hidden="true" /> {e.privada ? 'Clase confirmada' : 'Tu cupo está apartado'}</span>
-              : total.has(e.id) ? <span className="evento-estado es-ok"><CheckCircle2 size={18} aria-hidden="true" /> Tienes acceso total</span>
+              : moderador && !e.privada ? <span className="evento-estado es-ok"><ShieldCheck size={18} aria-hidden="true" /> Eres moderador de este evento</span>
               : total.has(e.id) ? <span className="evento-estado es-ok"><CheckCircle2 size={18} aria-hidden="true" /> Tienes acceso total</span>
               : e.privada ? <span className="evento-estado es-verificacion">Falta confirmar tu clase</span>
               : !e.inscripcion_abierta ? <span className="evento-estado es-cerrado">Inscripciones cerradas</span>
@@ -114,7 +116,7 @@ export default async function EventosPage() {
                 {!r.videos && <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm">Ver el resumen <ArrowRight size={16} aria-hidden="true" /></Link>}
               </div>
             </> : <div className="evento-tarjeta-pie">
-              <span className="evento-estado es-cerrado">{inscrito.has(e.id) || total.has(e.id) ? 'El resumen estará aquí muy pronto' : 'Este taller ya se realizó'}</span>
+              <span className="evento-estado es-cerrado">{inscrito.has(e.id) || total.has(e.id) || moderador ? 'El resumen estará aquí muy pronto' : 'Este taller ya se realizó'}</span>
               <Link href={`/portal/eventos/${e.slug}`} className="btn btn-outline btn-sm">Ver el evento <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>}
           </li>;
