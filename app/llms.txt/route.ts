@@ -1,6 +1,7 @@
 import { getContenido } from '@/lib/contenido';
 import { eventosPublicos } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
+import { PREGUNTAS as PREGUNTAS_EVENTOS } from '@/lib/eventos/preguntas';
 import { SITIO } from '@/lib/seo';
 import { GLOSARIO } from '@/lib/glosario';
 
@@ -43,6 +44,10 @@ ${GLOSARIO.flatMap(gr => gr.terminos).map(t => `- **${t.termino}** (${SITIO}/glo
 
 ## Eventos
 ${eventos.length ? eventos.map(e => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`).join('\n') : '- No hay eventos publicados en este momento.'}
+
+## Preguntas frecuentes sobre los eventos en vivo
+${PREGUNTAS_EVENTOS.map(p => `### ${p.pregunta}
+${p.respuesta}`).join('\n\n')}
 
 ## Canales oficiales
 - YouTube: ${g.youtube}

@@ -9,6 +9,7 @@ import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
+import { PREGUNTAS } from '@/lib/eventos/preguntas';
 
 export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo con Diana Gamboa: fechas y cupos',
   'Próximos talleres en vivo de Diana Gamboa para aprender a leer el mercado. Mira fechas y cupos, crea tu cuenta gratis y entra a la clase desde la web, sin instalar nada.');
@@ -36,6 +37,10 @@ export default async function EventosPublicosPage() {
     '@context': 'https://schema.org', '@type': 'ItemList', '@id': `${url}#lista`, name: 'Eventos y talleres en vivo con Diana Gamboa', url,
     itemListElement: eventos.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.titulo, url: `${url}/${e.slug}` })),
   });
+  datos.push({
+    '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#preguntas-frecuentes`, inLanguage: 'es',
+    mainEntity: PREGUNTAS.map(p => ({ '@type': 'Question', name: p.pregunta, acceptedAnswer: { '@type': 'Answer', text: p.respuesta } })),
+  });
   return <>
     <JsonLd datos={datos} />
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
@@ -44,7 +49,7 @@ export default async function EventosPublicosPage() {
       <section className="lesson-head">
         <div className="wrap">
           <MigasDePan migas={[{ nombre: 'Eventos', ruta: '/eventos' }]} className="migas-arriba" />
-          <div className="lesson-title"><div><p className="eyebrow">En vivo con Diana</p><h1>Eventos y talleres</h1></div></div>
+          <div className="lesson-title"><div><p className="eyebrow">En vivo con Diana</p><h1>Eventos y talleres en vivo con Diana Gamboa</h1></div></div>
           <p className="lead-sm">Clases en vivo para aprender a leer el mercado. La clase se abre dentro de la web, sin instalar nada.</p>
         </div>
       </section>
@@ -73,6 +78,15 @@ export default async function EventosPublicosPage() {
             {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{p.texto}</p></li>)}
           </ol>
           <p className="reto-como-aviso">¿Tienes dudas sobre devoluciones? Consulta la <Link href="/reembolsos">política de reembolsos</Link>. Los eventos son educativos y no constituyen asesoría financiera ni recomendaciones de inversión.</p>
+        </div>
+      </section>
+      <section className="reto-faq" id="preguntas-frecuentes" aria-labelledby="eventos-faq-titulo">
+        <div className="wrap">
+          <h2 id="eventos-faq-titulo">Preguntas frecuentes sobre los eventos en vivo</h2>
+          <div className="faq-lista">
+            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{p.respuesta}</p></div>)}
+          </div>
+          <p className="reto-como-aviso">Respuestas de <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. Consulta la <Link href="/reembolsos">política de reembolsos</Link> o, si aún no tienes cuenta, <Link href="/registro">créala gratis</Link>. Contenido educativo, no asesoría financiera.</p>
         </div>
       </section>
     </main>
