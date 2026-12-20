@@ -12,7 +12,7 @@ export default async function ContenidoPage() {
   return <>
     <header className="admin-cabecera">
       <h1>Contenido de la web</h1>
-      <p>Elige qué parte de la web quieres cambiar. Los cambios se publican al instante al pulsar «Guardar y publicar».</p>
+      <p>Elige qué parte de la web quieres cambiar. Los cambios se publican al instante al pulsar <strong>Guardar y publicar</strong>.</p>
     </header>
     <ul className="admin-secciones">
       {SECCIONES.map(s => <li key={s.id}>

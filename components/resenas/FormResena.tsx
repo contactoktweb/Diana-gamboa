@@ -5,6 +5,7 @@ import { Paperclip, Send, Star, X } from 'lucide-react';
 import { supabaseNavegador } from '@/lib/supabase/cliente';
 import { AVISO_MIGRACION } from '@/lib/bd';
 import { enviarResena } from '@/app/portal/resenas/acciones';
+import { negrilla } from '@/lib/contenido/texto';
 
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const MAX = 3;
@@ -77,7 +78,7 @@ export default function FormResena({ usuarioId, eventoId, tallerId, previa }: {
   }
 
   if (!abierto) return <div className="resena-form-estado">
-    {mensaje?.ok ? <p className="auth-ok" role="status">{mensaje.texto}</p>
+    {mensaje?.ok ? <p className="auth-ok" role="status">{negrilla(mensaje.texto)}</p>
       : previa?.estado === 'aprobada' ? <p className="auth-ok">Tu reseña está publicada. ¡Gracias por compartir tu experiencia!</p>
         : previa?.estado === 'rechazada' ? <p className="evento-nota">Tu reseña anterior no se publicó. Puedes escribir una nueva.</p>
           : <p className="evento-nota">Tu reseña está en revisión. Te avisaremos en la web cuando se publique.</p>}
@@ -114,6 +115,6 @@ export default function FormResena({ usuarioId, eventoId, tallerId, previa }: {
       <button type="submit" className="btn btn-green" disabled={pendiente}>{pendiente ? 'Enviando…' : 'Enviar reseña'} <Send size={18} aria-hidden="true" /></button>
       {previa && <button type="button" className="btn btn-outline btn-sm" onClick={() => setAbierto(false)} disabled={pendiente}>Cancelar</button>}
     </div>
-    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>}
+    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>}
   </form>;
 }

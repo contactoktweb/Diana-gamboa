@@ -37,8 +37,8 @@ export default function SalaZoomAdmin({ eventoId, slug, sala, sdkActivo, apiActi
   return <section className="admin-panel sala-admin">
     <h2><Video size={20} aria-hidden="true" /> Sala de clase (Zoom)</h2>
     {sdkActivo
-      ? <p className="admin-nota">Los inscritos entran desde su portal con el botón «Entrar a la clase», sin salir de la web y sin ver el enlace de Zoom. Entran directo en cuanto inicias la clase; antes de eso esperan a que la anfitriona la inicie.</p>
-      : <p className="admin-nota">Los inscritos con pago verán en su portal el botón «Entrar a la clase», que abre esta reunión de Zoom (los demás no lo ven).</p>}
+      ? <p className="admin-nota">Los inscritos entran desde su portal con el botón <strong>Entrar a la clase</strong>, sin salir de la web y sin ver el enlace de Zoom. Entran directo en cuanto inicias la clase; antes de eso esperan a que la anfitriona la inicie.</p>
+      : <p className="admin-nota">Los inscritos con pago verán en su portal el botón <strong>Entrar a la clase</strong>, que abre esta reunión de Zoom (los demás no lo ven).</p>}
 
     {sala ? <>
       {/* Sala creada: lo principal es entrar. */}
@@ -70,9 +70,9 @@ export default function SalaZoomAdmin({ eventoId, slug, sala, sdkActivo, apiActi
       {!apiActiva && <div className="sala-express">
         <h3><Video size={18} aria-hidden="true" /> Reunión express (para probar o para empezar ya)</h3>
         <ol>
-          <li>Pulsa <strong>«Crear reunión express»</strong>: se abre Zoom e inicia una reunión al instante con tu cuenta (sirve también una cuenta gratis, con límite de 40 minutos).</li>
+          <li>Pulsa <strong>Crear reunión express</strong>: se abre Zoom e inicia una reunión al instante con tu cuenta (sirve también una cuenta gratis, con límite de 40 minutos).</li>
           <li>En Zoom pulsa <strong>Participantes → Invitar → Copiar enlace de invitación</strong> (o el ícono de información <strong>ⓘ</strong> → Copiar enlace).</li>
-          <li>Pégalo abajo en «Enlace de invitación de Zoom» y pulsa <strong>Guardar sala</strong>. Los inscritos ya pueden entrar.</li>
+          <li>Pégalo abajo en <strong>Enlace de invitación de Zoom</strong> y pulsa <strong>Guardar sala</strong>. Los inscritos ya pueden entrar.</li>
         </ol>
         <div className="admin-botones">
           <a className="btn btn-gold btn-sm" href="https://zoom.us/start/videomeeting" target="_blank" rel="noopener noreferrer"><Video size={16} aria-hidden="true" /> Crear reunión express</a>

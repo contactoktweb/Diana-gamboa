@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <AdminNav logo={g.logo} nombre={sesion?.perfil?.nombre ?? ''} pendientes={pendientes} />
     <main className="admin-main" id="contenido">
       {!supabaseActivo && <div className="admin-aviso" role="status">
-        <strong>Modo de demostración.</strong> Supabase aún no está conectado: puedes recorrer la administración, pero los cambios no se guardan y no hay alumnos reales. Consulta el apartado «Puesta en marcha» del manual.
+        <strong>Modo de demostración.</strong> Supabase aún no está conectado: puedes recorrer la administración, pero los cambios no se guardan y no hay alumnos reales. Consulta el apartado <strong>Puesta en marcha</strong> del manual.
       </div>}
       {children}
     </main>

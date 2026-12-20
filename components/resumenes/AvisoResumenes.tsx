@@ -53,7 +53,7 @@ export default function AvisoResumenes({ nuevos }: { nuevos: ResumenNuevo[] }) {
     <button type="button" className="aviso-resumen-cerrar" onClick={cerrar} aria-label="Cerrar el aviso (te lo recordamos la próxima vez)"><X size={20} aria-hidden="true" /></button>
     <p className="aviso-resumen-etiqueta"><Sparkles size={16} aria-hidden="true" /> Nuevo en tu portal</p>
     {uno ? <>
-      <h2 id="aviso-resumen-titulo">Ya está el resumen de «{uno.titulo}»</h2>
+      <h2 id="aviso-resumen-titulo">Ya está el resumen de <strong>{uno.titulo}</strong></h2>
       <p>Te dejamos {queHay(uno)}. Repásalo cuando quieras.</p>
       <div className="aviso-resumen-acciones">
         <Link href={`/portal/eventos/${uno.slug}#resumen`} className="btn btn-green btn-sm">

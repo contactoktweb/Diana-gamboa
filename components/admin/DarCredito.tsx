@@ -16,7 +16,7 @@ export default function DarCredito({ ticketId, abierto = false }: { ticketId?: s
 
   return <details className="agregar-inscrito dar-credito" open={abierto}>
     <summary><Gift size={16} aria-hidden="true" /> Dar saldo a favor</summary>
-    <p className="admin-nota">En lugar de devolver el dinero: el alumno lo puede usar al pagar clases privadas, talleres y eventos (al pagar elige si lo usa). Lo ve en «Mi cuenta» y le avisamos por correo.</p>
+    <p className="admin-nota">En lugar de devolver el dinero: el alumno lo puede usar al pagar clases privadas, talleres y eventos (al pagar elige si lo usa). Lo ve en <strong>Mi cuenta</strong> y le avisamos por correo.</p>
     <div className="form-evento-fila">
       {!ticketId && <label className="editor-campo"><span className="editor-etiqueta">Correo del alumno</span>
         <input type="email" value={d.correo} onChange={e => cambiar({ correo: e.target.value })} /></label>}
@@ -25,7 +25,7 @@ export default function DarCredito({ ticketId, abierto = false }: { ticketId?: s
     </div>
     <label className="editor-campo"><span className="editor-etiqueta">Motivo (lo ve el alumno)</span>
       <input value={d.motivo} maxLength={300} placeholder="Ej.: clase del 12 de diciembre a la que no pudiste conectarte" onChange={e => cambiar({ motivo: e.target.value })} /></label>
-    <small className="editor-ayuda">Para corregir un saldo dado por error, escribe el valor con «-» delante (por ejemplo -10).</small>
+    <small className="editor-ayuda">Para corregir un saldo dado por error, escribe el valor con <strong>-</strong> delante (por ejemplo -10).</small>
     <div className="admin-botones">
       <button type="button" className="btn btn-green btn-sm" disabled={ocupado || !d.monto.trim() || !d.motivo.trim() || (!ticketId && !d.correo.trim())}
         onClick={() => {

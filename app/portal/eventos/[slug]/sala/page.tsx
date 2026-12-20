@@ -47,7 +47,7 @@ export default async function SalaPage({ params }: { params: Promise<{ slug: str
     </div>
     {a.clave && <p className="sala-codigo">Código de acceso: <strong>{a.clave}</strong> <CopiarTexto texto={a.clave} etiqueta="Copiar código" pequeno /></p>}
     <ul className="sala-pasos">
-      <li>Si no tienes Zoom instalado, la página te deja entrar desde el navegador («Únete desde tu navegador»).</li>
+      <li>Si no tienes Zoom instalado, la página te deja entrar desde el navegador (<strong>Únete desde tu navegador</strong>).</li>
       <li>Escribe tu <strong>nombre completo</strong> si Zoom te lo pide.</li>
       <li>Entra unos 10 minutos antes de la hora de inicio.</li>
     </ul>
@@ -60,10 +60,10 @@ export default async function SalaPage({ params }: { params: Promise<{ slug: str
         <details className="sala-ayuda">
           <summary><HelpCircle size={20} aria-hidden="true" /> Ayuda</summary>
           <ul>
-            <li><strong>Cambiar cámara o micrófono:</strong> en la barra inferior, flechita <strong>^</strong> junto a «Video» o «Audio».</li>
+            <li><strong>Cambiar cámara o micrófono:</strong> en la barra inferior, flechita <strong>^</strong> junto a <strong>Video</strong> o <strong>Audio</strong>.</li>
             {a.anfitriona
-              ? <li><strong>Esta es la vista de los alumnos.</strong> Para dar la clase usa «Iniciar la clase en Zoom» en la administración.</li>
-              : <li><strong>¿Dice «Esperando al anfitrión»?</strong> La clase aún no empieza: entrarás solo cuando Diana la inicie.</li>}
+              ? <li><strong>Esta es la vista de los alumnos.</strong> Para dar la clase usa <strong>Iniciar la clase en Zoom</strong> en la administración.</li>
+              : <li><strong>¿Dice Esperando al anfitrión?</strong> La clase aún no empieza: entrarás solo cuando Diana la inicie.</li>}
             <li><strong>No te escuchan o no te ven:</strong> permite el micrófono y la cámara en el candado de la barra de direcciones y recarga.</li>
           </ul>
         </details>

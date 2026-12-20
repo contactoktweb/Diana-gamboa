@@ -138,7 +138,7 @@ export const SECCIONES: DefSeccion[] = [
     ],
   },
   {
-    id: 'sobre', titulo: 'Página «Sobre Diana»', ver: '/sobre-diana',
+    id: 'sobre', titulo: 'Página Sobre Diana', ver: '/sobre-diana',
     descripcion: 'La historia completa de Diana, organizada en bloques.',
     campos: [
       { clave: 'etiqueta', etiqueta: 'Etiqueta', tipo: 'texto' },

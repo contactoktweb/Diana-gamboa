@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { negrilla } from '@/lib/contenido/texto';
 
 export type ResultadoAccion = { ok: true; aviso?: string } | { ok: false; error: string };
 
@@ -41,7 +42,7 @@ export function useAccion() {
 
   const enCurso = (clave: string) => pendiente && activa === clave;
   const aviso = (clave: string) => mensaje?.clave === clave
-    ? <p className={`${mensaje.ok ? 'auth-ok' : 'auth-error'} accion-aviso`} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>
+    ? <p className={`${mensaje.ok ? 'auth-ok' : 'auth-error'} accion-aviso`} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>
     : null;
   return { ejecutar, enCurso, aviso, ocupado: pendiente };
 }

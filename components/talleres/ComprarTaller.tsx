@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { comprarTaller } from '@/app/portal/talleres/acciones';
 import type { SaldoDisponible } from '@/lib/creditos';
 import UsarSaldo from '@/components/eventos/UsarSaldo';
+import { negrilla } from '@/lib/contenido/texto';
 
 /**
  * Compra de un taller grabado: con tarjeta en Stripe, o directa si el saldo a favor lo cubre.
@@ -48,6 +49,6 @@ export default function ComprarTaller({ tallerId, precio, aPagar, notas = [], sa
     {total.centavos === 0
       ? <p className="evento-nota"><CheckCircle2 size={16} aria-hidden="true" /> No necesitas tarjeta: el video y el PDF quedan en tu portal al instante.</p>
       : <p className="evento-nota"><Lock size={16} aria-hidden="true" /> Pago seguro con Stripe. Al pagar, el video y el PDF quedan en tu portal.</p>}
-    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>}
+    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>}
   </div>;
 }

@@ -9,6 +9,7 @@ import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import ListaResenas from '@/components/resenas/ListaResenas';
 import { MAX_ADJUNTOS, MAX_MB_ADJUNTO, resenasAprobadas } from '@/lib/resenas';
+import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/opiniones', 'Opiniones sobre Diana Gamboa: reseñas reales de sus alumnos',
   'Lee las opiniones de quienes tomaron las clases en vivo, las clases privadas y los talleres de Diana Gamboa. Solo opinan alumnos que participaron, con estrellas y comentario.');
@@ -51,7 +52,7 @@ export default async function OpinionesPage() {
         <div className="wrap">
           <h2 id="opiniones-faq-titulo">Preguntas frecuentes sobre las opiniones</h2>
           <div className="faq-lista">
-            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{p.respuesta}</p></div>)}
+            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{negrilla(p.respuesta)}</p></div>)}
           </div>
           <p className="reto-como-aviso">Respuestas de la academia de <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. ¿Aún no has tomado una clase? Empieza con el <Link href="/registro">registro gratuito</Link> o mide tu nivel en <Link href="/reto">El Reto de la Gráfica</Link>. Contenido educativo, no asesoría financiera.</p>
         </div>

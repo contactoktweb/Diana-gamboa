@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { negrilla } from '@/lib/contenido/texto';
 
 const PAGINAS = [
   { ruta: '/', titulo: 'Inicio', texto: 'Qué es la academia y cómo empezar gratis.' },
@@ -16,7 +17,7 @@ export default function SigueAprendiendo({ actual }: { actual: string }) {
       <h2 id="sigue-titulo">Sigue aprendiendo en la academia</h2>
       <ul className="sigue-lista">
         {PAGINAS.filter(p => p.ruta !== actual).map(p => <li key={p.ruta}>
-          <Link href={p.ruta}><strong>{p.titulo} <ArrowRight size={16} aria-hidden="true" /></strong><span>{p.texto}</span></Link>
+          <Link href={p.ruta}><strong>{p.titulo} <ArrowRight size={16} aria-hidden="true" /></strong><span>{negrilla(p.texto)}</span></Link>
         </li>)}
       </ul>
     </div>

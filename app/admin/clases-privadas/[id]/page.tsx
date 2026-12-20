@@ -76,12 +76,12 @@ export default async function GestionarMentoriaPage({ params }: { params: Promis
     {/* 1. Qué hacer ahora, según la etapa. */}
     {enEvaluacion && <section className="admin-panel" aria-labelledby="evaluar-titulo">
       <h2 id="evaluar-titulo">Evaluar la solicitud</h2>
-      {s.etapa === 'informacion' && <p className="admin-aviso">Le preguntaste: «{s.info_pedida}». Esperando su respuesta.</p>}
+      {s.etapa === 'informacion' && <p className="admin-aviso">Le preguntaste: <strong>{s.info_pedida}</strong>. Esperando su respuesta.</p>}
       {s.info_respuesta && s.etapa !== 'informacion' && <div className="admin-aviso"><strong>Tu pregunta:</strong> {s.info_pedida}<br /><strong>Su respuesta:</strong> {s.info_respuesta}</div>}
       {!s.cuestionario_completo && <p className="admin-aviso">Esta solicitud llegó con el formulario anterior. El alumno ve un aviso para completar las preguntas nuevas; puedes esperar o evaluarla así.</p>}
       <details className="agregar-inscrito" open>
         <summary>Aprobar y programar la sesión inicial</summary>
-        <p className="admin-nota">Al alumno le llega un correo con la invitación: confirma el horario y paga desde su portal. Valores predeterminados en «Ajustes» de Mentorías.</p>
+        <p className="admin-nota">Al alumno le llega un correo con la invitación: confirma el horario y paga desde su portal. Valores predeterminados en <strong>Ajustes</strong> de Mentorías.</p>
         <AprobarSesion id={id} zonaAlumno={s.zona} duracion={ajustes.sesion_duracion_min} precio={ajustes.sesion_precio_centavos} zoom={zoomApiActiva} />
       </details>
       <details className="agregar-inscrito">
@@ -103,7 +103,7 @@ export default async function GestionarMentoriaPage({ params }: { params: Promis
         <li>Pago: <strong>{sesion.pagada ? 'confirmado' : sesion.verificacion ? 'el alumno avisó que pagó: verifícalo en Stripe' : 'pendiente'}</strong></li>
         <li><Video size={16} aria-hidden="true" /> {sesion.sala ? 'Sala de Zoom lista' : 'Sin sala de Zoom todavía'}</li>
       </ul>
-      {s.otro_horario && <p className="admin-aviso">El alumno pide otro horario: «{s.otro_horario}»</p>}
+      {s.otro_horario && <p className="admin-aviso">El alumno pide otro horario: <strong>{s.otro_horario}</strong></p>}
       <div className="admin-botones">
         {!sesion.pagada && <ConfirmarPago eventoId={sesion.evento_id} id={id} />}
         <Link href={`/admin/eventos/${sesion.evento_id}`} className="btn btn-outline btn-sm">Enlace de Zoom, grabación y material</Link>
@@ -143,7 +143,7 @@ export default async function GestionarMentoriaPage({ params }: { params: Promis
           <summary>Programar la clase {siguienteNumero}</summary>
           <ProgramarClaseMentoria id={id} numero={siguienteNumero} duracion={vigente?.duracion_min ?? ajustes.duracion_min} zonaAlumno={s.zona} zoom={zoomApiActiva} />
         </details>
-        <p className="admin-nota">La grabación de cada clase solo la ve el alumno cuando tú la publicas en «Zoom, grabación y material».</p>
+        <p className="admin-nota">La grabación de cada clase solo la ve el alumno cuando tú la publicas en <strong>Zoom, grabación y material</strong>.</p>
         <div className="admin-botones"><Finalizar id={id} /></div>
       </>}
     </section>}

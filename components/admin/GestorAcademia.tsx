@@ -7,6 +7,7 @@ import { guardarSeccion } from '@/app/admin/acciones';
 import { ICONOS } from '@/lib/contenido/esquema';
 import type { Recurso, Seccion, Video } from '@/lib/contenido/predeterminado';
 import { parseYouTube, urlOEmbed } from '@/lib/youtube';
+import { negrilla } from '@/lib/contenido/texto';
 
 /** Mueve un elemento de una lista hacia arriba (-1) o hacia abajo (+1). */
 function mover<T>(lista: T[], i: number, paso: -1 | 1) {
@@ -55,7 +56,7 @@ function useAvisoSinGuardar(sucio: boolean) {
 
 function BarraGuardar({ sucio, pendiente, mensaje, onGuardar }: { sucio: boolean; pendiente: boolean; mensaje: { ok: boolean; texto: string } | null; onGuardar: () => void }) {
   return <div className={`gestor-guardar ${sucio ? 'es-sucio' : ''}`}>
-    {mensaje ? <p role="status" className={mensaje.ok ? 'es-ok' : 'es-error'}>{mensaje.texto}</p>
+    {mensaje ? <p role="status" className={mensaje.ok ? 'es-ok' : 'es-error'}>{negrilla(mensaje.texto)}</p>
       : <p>{sucio ? 'Tienes cambios sin guardar.' : 'Todo está guardado.'}</p>}
     <button type="button" className="btn btn-green" onClick={onGuardar} disabled={!sucio || pendiente}><Save size={18} aria-hidden="true" /> {pendiente ? 'Guardando…' : 'Guardar y publicar'}</button>
   </div>;
@@ -136,7 +137,7 @@ export function GestorSeries({ inicial }: { inicial: Seccion[] }) {
           </div>
 
           {!s.recursos && <Videos videos={s.videos} onChange={v => editar(i, { videos: v })} />}
-          {s.recursos && <p className="admin-nota">Los PDF de esta tarjeta se suben más abajo, en «PDF y recursos».</p>}
+          {s.recursos && <p className="admin-nota">Los PDF de esta tarjeta se suben más abajo, en <strong>PDF y recursos</strong>.</p>}
 
           <div className="gestor-pie">
             <a className="btn btn-outline btn-sm" href={`/portal/${s.slug}`} target="_blank" rel="noopener noreferrer">Ver en el Portal</a>
@@ -196,7 +197,7 @@ function Videos({ videos, onChange }: { videos: Video[]; onChange: (v: Video[]) 
         <Miniatura url={url} />
         <p className="admin-nota">{parseYouTube(url)?.listId ? 'Es una playlist: tus alumnos verán la lista completa.' : 'Es un video individual.'}{previa?.titulo && <><br />En YouTube se llama: <strong>{previa.titulo}</strong></>}</p>
       </div>}
-      {error && <p className="auth-error" role="alert">{error}</p>}
+      {error && <p className="auth-error" role="alert">{negrilla(error)}</p>}
       <button className="btn btn-green btn-sm"><Plus size={16} aria-hidden="true" /> Añadir</button>
     </form>
   </div>;
@@ -226,7 +227,7 @@ export function GestorRecursos({ inicial }: { inicial: Recurso[] }) {
 
   return <section className="admin-panel gestor">
     <div className="gestor-cabeza">
-      <div><h2>PDF y recursos</h2><p className="admin-nota">Los materiales de la Biblioteca del Portal, en este orden. El primero es también el regalo de bienvenida. Sin archivo, la tarjeta dice «Próximamente».</p></div>
+      <div><h2>PDF y recursos</h2><p className="admin-nota">Los materiales de la Biblioteca del Portal, en este orden. El primero es también el regalo de bienvenida. Sin archivo, la tarjeta dice <strong>Próximamente</strong>.</p></div>
       <button type="button" className="btn btn-outline btn-sm" onClick={() => cambiar([...recursos, { titulo: 'Nuevo recurso', descripcion: '', formato: 'PDF', archivo: '' }])}><Plus size={16} aria-hidden="true" /> Nuevo recurso</button>
     </div>
 

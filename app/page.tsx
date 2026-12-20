@@ -8,7 +8,7 @@ import SigueAprendiendo from '@/components/SigueAprendiendo';
 import ScamNotice from '@/components/ScamNotice';
 import RetoTeaser from '@/components/reto/RetoTeaser';
 import { getContenido } from '@/lib/contenido';
-import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
+import { Enriquecido, Parrafos , negrilla } from '@/lib/contenido/texto';
 import JsonLd from '@/components/JsonLd';
 import { SITIO } from '@/lib/seo';
 import { Icono } from '@/lib/iconos';
@@ -103,7 +103,7 @@ export default async function HomePage() {
               <div className="stair-text">
                 <span className="stair-num">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{e.titulo}</h3>
-                <p>{e.texto}</p>
+                <p>{negrilla(e.texto)}</p>
               </div>
               <div className="stair-candle" aria-hidden="true"><span className="stair-body"><Icono nombre={e.icono} size={22} /></span></div>
             </li>)}

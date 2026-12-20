@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { ArrowRight, CreditCard, RotateCcw, XCircle } from 'lucide-react';
 import { cambiarRenovacion, portalDePagos, suscribirme } from '@/app/portal/membresia/acciones';
+import { negrilla } from '@/lib/contenido/texto';
 
 type R = Awaited<ReturnType<typeof suscribirme>>;
 
@@ -24,7 +25,7 @@ function useLlamada() {
       } catch { setMensaje({ ok: false, texto: 'Se perdió la conexión. Recarga la página e inténtalo de nuevo.' }); }
     });
   }
-  const nota = mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>;
+  const nota = mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>;
   return { llamar, pendiente, activa, nota };
 }
 

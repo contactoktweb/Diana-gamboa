@@ -10,6 +10,7 @@ import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 import { PREGUNTAS } from '@/lib/eventos/preguntas';
+import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo con Diana Gamboa: fechas y cupos',
   'Próximos talleres en vivo de Diana Gamboa para aprender a leer el mercado. Mira fechas y cupos, crea tu cuenta gratis y entra a la clase desde la web, sin instalar nada.');
@@ -75,7 +76,7 @@ export default async function EventosPublicosPage() {
           <h2 id="como-funciona">¿Cómo funcionan los eventos en vivo de Diana Gamboa?</h2>
           <p className="reto-como-respuesta">{RESPUESTA}</p>
           <ol className="reto-pasos">
-            {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{p.texto}</p></li>)}
+            {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{negrilla(p.texto)}</p></li>)}
           </ol>
           <p className="reto-como-aviso">¿Tienes dudas sobre devoluciones? Consulta la <Link href="/reembolsos">política de reembolsos</Link>. Los eventos son educativos y no constituyen asesoría financiera ni recomendaciones de inversión.</p>
         </div>
@@ -84,7 +85,7 @@ export default async function EventosPublicosPage() {
         <div className="wrap">
           <h2 id="eventos-faq-titulo">Preguntas frecuentes sobre los eventos en vivo</h2>
           <div className="faq-lista">
-            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{p.respuesta}</p></div>)}
+            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{negrilla(p.respuesta)}</p></div>)}
           </div>
           <p className="reto-como-aviso">Respuestas de <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. Consulta la <Link href="/reembolsos">política de reembolsos</Link> o, si aún no tienes cuenta, <Link href="/registro">créala gratis</Link>. Contenido educativo, no asesoría financiera.</p>
         </div>

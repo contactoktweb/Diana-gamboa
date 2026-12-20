@@ -14,7 +14,7 @@ export default function ModerarResena({ id, estado }: { id: string; estado: 'pen
       {estado !== 'rechazada' && <button type="button" className="btn btn-outline btn-sm" disabled={ocupado} onClick={() => ejecutar('rechazar', () => moderarResena(id, 'rechazada'))}>
         <X size={16} aria-hidden="true" /> {estado === 'aprobada' ? 'Quitar de la web' : 'Rechazar'}</button>}
       {estado !== 'pendiente' && <button type="button" className="btn btn-outline btn-sm" disabled={ocupado} onClick={() => ejecutar('pendiente', () => moderarResena(id, 'pendiente'))}>
-        <RotateCcw size={16} aria-hidden="true" /> Volver a «por revisar»</button>}
+        <RotateCcw size={16} aria-hidden="true" /> Volver a <strong>por revisar</strong></button>}
       <button type="button" className="btn btn-outline btn-sm es-peligro" disabled={ocupado}
         onClick={() => { if (confirm('¿Eliminar esta reseña y sus archivos? No se puede deshacer.')) ejecutar('eliminar', () => eliminarResena(id)); }}>
         <Trash2 size={16} aria-hidden="true" /> Eliminar</button>

@@ -1,5 +1,5 @@
 import { Instagram, ShieldAlert, X, Youtube } from 'lucide-react';
-import { Parrafos } from '@/lib/contenido/texto';
+import { Parrafos , negrilla } from '@/lib/contenido/texto';
 import { getContenido } from '@/lib/contenido';
 
 export default async function ScamNotice() {
@@ -11,7 +11,7 @@ export default async function ScamNotice() {
         <p className="eyebrow eyebrow-alert">{c.estafasEtiqueta}</p>
         <h2 id="scam-title">{c.estafasTitulo}</h2>
         <ul className="scam-list">
-          {c.estafasLista.map((t, i) => <li key={i}><X size={18} aria-hidden="true" /> {t.texto}</li>)}
+          {c.estafasLista.map((t, i) => <li key={i}><X size={18} aria-hidden="true" /> {negrilla(t.texto)}</li>)}
         </ul>
         <Parrafos texto={c.estafasTexto} />
       </div>

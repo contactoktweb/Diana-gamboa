@@ -191,12 +191,12 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
             {sesionInicial.pagada
               ? (sesionInicial.sala
                 ? <div className="mentoria-botones"><Link href={`/portal/eventos/${sesionInicial.slug}/sala`} className="btn btn-green btn-lg"><Video size={18} aria-hidden="true" /> Unirme a mi sesión por Zoom</Link></div>
-                : <p className="mentoria-aviso">El botón <strong>«Unirme a mi sesión por Zoom»</strong> aparecerá aquí antes de la sesión. También te avisaremos por correo.</p>)
+                : <p className="mentoria-aviso">El botón <strong>Unirme a mi sesión por Zoom</strong> aparecerá aquí antes de la sesión. También te avisaremos por correo.</p>)
               : sesionInicial.verificacion
                 ? <p className="mentoria-aviso">Recibimos tu aviso de pago. Diana lo está verificando y te escribiremos al confirmarlo.</p>
                 : !activa.horario_confirmado_en
                   ? <>
-                    {activa.otro_horario && <p className="mentoria-aviso">Le enviaste a Diana estos horarios: «{activa.otro_horario}». Te avisaremos por correo cuando cambie la fecha.</p>}
+                    {activa.otro_horario && <p className="mentoria-aviso">Le enviaste a Diana estos horarios: <strong>{activa.otro_horario}</strong>. Te avisaremos por correo cuando cambie la fecha.</p>}
                     <p className="mentoria-siguiente"><strong>Paso 1 de 2:</strong> confirma que puedes a esa hora.</p>
                     <ConfirmarHorario id={activa.id} />
                   </>

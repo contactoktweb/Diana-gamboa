@@ -8,6 +8,7 @@ import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import RetoJuego from '@/components/reto/RetoJuego';
 import { CATEGORIAS, NIVELES, RETOS, TOTAL_PUNTOS } from '@/data/reto';
+import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/reto', 'El Reto de la Gráfica: prueba gratis de lectura del mercado',
   'Mide gratis y sin registro qué tanto sabes leer una gráfica: cinco retos visuales de Diana Gamboa sobre velas, tendencias, niveles y medias móviles, con puntaje y nivel.');
@@ -52,7 +53,7 @@ export default function RetoDemoPage() {
           <h2 id="como-funciona">¿Cómo funciona El Reto de la Gráfica?</h2>
           <p className="reto-como-respuesta">{RESPUESTA}</p>
           <ol className="reto-pasos">
-            {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{p.texto}</p></li>)}
+            {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{negrilla(p.texto)}</p></li>)}
           </ol>
           <p className="reto-como-aviso">¿No conoces algún término? Repásalo en el <Link href="/glosario">glosario del idioma del mercado</Link>. El resultado es una orientación educativa de <Link href="/sobre-diana">Diana Gamboa</Link>, no una certificación ni asesoría financiera.</p>
         </div>
@@ -65,7 +66,7 @@ export default function RetoDemoPage() {
         <div className="wrap">
           <h2 id="reto-faq-titulo">Preguntas frecuentes sobre El Reto de la Gráfica</h2>
           <div className="faq-lista">
-            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{p.respuesta}</p></div>)}
+            {PREGUNTAS.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{negrilla(p.respuesta)}</p></div>)}
           </div>
           <p className="reto-como-aviso">Respuestas de <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. Si quieres seguir en vivo, mira los <Link href="/eventos">eventos y talleres</Link>. Contenido educativo, no asesoría financiera.</p>
         </div>
