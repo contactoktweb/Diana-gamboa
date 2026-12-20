@@ -7,6 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import { getContenido } from '@/lib/contenido';
 import { envioPropio } from '@/lib/correo/enviar';
 import { metaPagina, SITIO } from '@/lib/seo';
+import { negrilla } from '@/lib/contenido/texto';
 
 const TITULO = 'Crea tu cuenta gratis y aprende a leer el mercado | Diana Gamboa';
 const DESCRIPCION = 'Regístrate gratis en la academia de Diana Gamboa, sin tarjeta: clases en video desde cero, ruta de aprendizaje, biblioteca de recursos y lives para leer el mercado.';
@@ -48,12 +49,12 @@ export default async function Page() {
       <h2 id="registro-info-titulo">¿Cómo creo mi cuenta gratuita?</h2>
       <p>Crear tu cuenta en la academia de {g.nombreSitio} es gratis y toma un par de minutos: completas el formulario de esta página, aceptas los términos y entras a tu Portal del Alumno. No necesitas tarjeta ni conocimientos previos.</p>
       <ol className="registro-pasos">
-        {PASOS.map((p, i) => <li key={i} id={`paso-${i + 1}`}><strong>{p.nombre}.</strong> {p.texto}</li>)}
+        {PASOS.map((p, i) => <li key={i} id={`paso-${i + 1}`}><strong>{p.nombre}.</strong> {negrilla(p.texto)}</li>)}
       </ol>
       <div className="registro-preguntas" id="preguntas-frecuentes">
         {PREGUNTAS.map((p, i) => <div key={i}>
           <h3>{p.pregunta}</h3>
-          <p>{p.respuesta}</p>
+          <p>{negrilla(p.respuesta)}</p>
         </div>)}
       </div>
       <p className="registro-info-nota">¿Quieres saber más antes de registrarte? Conoce a <Link href="/sobre-diana">{g.nombreSitio}</Link>, prueba <Link href="/reto">El Reto de la Gráfica</Link> o consulta el <Link href="/glosario">glosario</Link>. {g.avisoEducativo}</p>

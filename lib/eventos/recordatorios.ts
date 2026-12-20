@@ -122,7 +122,7 @@ export async function ejecutarRecordatorios(sitio: string, ahora = new Date()) {
         await enviarCorreo({
           para: CORREO_ADMINISTRADORA,
           asunto: `No salió completo: ${r.titulo} · ${e.titulo}`,
-          html: `<p>El correo automático <strong>${r.titulo}</strong> de <strong>${e.titulo}</strong> no salió completo.</p><p>Enviados: ${res.enviados} de ${res.total}. Sin enviar: ${res.fallidos.length}.</p><p>Motivo: ${(res.detalle || res.error || 'sin detalle').replace(/</g, '&lt;')}</p><p>Puedes reenviarlo en Administración → Eventos → ${e.titulo} → Correos a los inscritos → «Enviar ahora». La tarea lo reintentará en su próxima ejecución del día si no salió ninguno.</p>`,
+          html: `<p>El correo automático <strong>${r.titulo}</strong> de <strong>${e.titulo}</strong> no salió completo.</p><p>Enviados: ${res.enviados} de ${res.total}. Sin enviar: ${res.fallidos.length}.</p><p>Motivo: ${(res.detalle || res.error || 'sin detalle').replace(/</g, '&lt;')}</p><p>Puedes reenviarlo en Administración → Eventos → ${e.titulo} → Correos a los inscritos → <strong>Enviar ahora</strong>. La tarea lo reintentará en su próxima ejecución del día si no salió ninguno.</p>`,
           texto: `El correo automático «${r.titulo}» de «${e.titulo}» no salió completo. Enviados: ${res.enviados} de ${res.total}. Motivo: ${res.detalle || res.error || 'sin detalle'}.`,
         }).catch(err => console.error('No se pudo avisar a la administración', err));
       }

@@ -97,7 +97,7 @@ export default function GrabacionesAdmin({ eventoId, grabaciones, zoomApi, conSa
 
     <details className="agregar-inscrito">
       <summary><Link2 size={16} aria-hidden="true" /> Agregar una grabación con un enlace</summary>
-      <p className="admin-nota">Por ejemplo, un video de YouTube «oculto», un video de Vimeo o el enlace para compartir de Zoom. Los inscritos verán el video aquí mismo (YouTube y Vimeo) o un botón para abrirlo.</p>
+      <p className="admin-nota">Por ejemplo, un video de YouTube <strong>oculto</strong>, un video de Vimeo o el enlace para compartir de Zoom. Los inscritos verán el video aquí mismo (YouTube y Vimeo) o un botón para abrirlo.</p>
       <div className="form-evento-fila">
         <label className="editor-campo"><span className="editor-etiqueta">Título</span><input value={nuevo.titulo} onChange={e => setNuevo(n => ({ ...n, titulo: e.target.value }))} placeholder="Grabación de la clase" /></label>
         <label className="editor-campo"><span className="editor-etiqueta">Enlace</span><input value={nuevo.enlace} onChange={e => setNuevo(n => ({ ...n, enlace: e.target.value }))} placeholder="https://…" /></label>

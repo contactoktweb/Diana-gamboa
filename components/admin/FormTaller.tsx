@@ -9,6 +9,7 @@ import SubirArchivo from '@/components/admin/SubirArchivo';
 import { supabaseNavegador } from '@/lib/supabase/cliente';
 import { AVISO_MIGRACION } from '@/lib/bd';
 import { useAccion } from './useAccion';
+import { negrilla } from '@/lib/contenido/texto';
 
 const slugDe = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 /** Límite por archivo del plan gratuito de Supabase. */
@@ -74,7 +75,7 @@ export default function FormTaller({ inicial }: { inicial: DatosTaller }) {
     {d.acceso === 'venta' && <label className="editor-campo"><span className="editor-etiqueta">Valor (USD)</span>
       <input inputMode="decimal" value={d.precio} onChange={e => cambiar({ precio: e.target.value })} placeholder="Ej.: 19" />
       <small className="editor-ayuda">Se paga con tarjeta en Stripe. Si el alumno tiene saldo a favor, puede usarlo al pagar.</small></label>}
-    <label className="check"><input type="checkbox" checked={d.visible} onChange={e => cambiar({ visible: e.target.checked })} /> <span><strong>Publicado:</strong> aparece en «Talleres» del portal (desmarcado, solo tú lo ves)</span></label>
+    <label className="check"><input type="checkbox" checked={d.visible} onChange={e => cambiar({ visible: e.target.checked })} /> <span><strong>Publicado:</strong> aparece en <strong>Talleres</strong> del portal (desmarcado, solo tú lo ves)</span></label>
 
     <h2>Página del taller</h2>
     <div className="editor-campo"><span className="editor-etiqueta">Qué aprenderán</span>
@@ -82,9 +83,9 @@ export default function FormTaller({ inicial }: { inicial: DatosTaller }) {
         placeholder="Cuenta de qué trata el taller, para quién es y qué se llevan. Usa «Título» y «Lista» para ordenarlo." /></div>
     <label className="editor-campo"><span className="editor-etiqueta">Enlace del video (si no lo subes aquí)</span>
       <input value={d.video_url} placeholder="https://youtu.be/… (oculto) o https://vimeo.com/…" onChange={e => cambiar({ video_url: e.target.value })} />
-      <small className="editor-ayuda">Para videos de más de {MAX_MB_VIDEO} MB: súbelo a YouTube como «oculto» o a Vimeo y pega aquí el enlace. Se ve dentro de la web solo para quienes tienen acceso. Si subes el video aquí abajo, se usa ese.</small></label>
+      <small className="editor-ayuda">Para videos de más de {MAX_MB_VIDEO} MB: súbelo a YouTube como <strong>oculto</strong> o a Vimeo y pega aquí el enlace. Se ve dentro de la web solo para quienes tienen acceso. Si subes el video aquí abajo, se usa ese.</small></label>
 
-    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>}
+    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>}
     <div className="form-evento-botones">
       <button className="btn btn-green" disabled={pendiente}><Save size={18} aria-hidden="true" /> {pendiente ? 'Guardando…' : nuevo ? 'Crear taller' : 'Guardar cambios'}</button>
       {!nuevo && <a className="btn btn-outline btn-sm" href={`/portal/talleres/${inicial.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver como alumno</a>}
@@ -128,14 +129,14 @@ export function VideoTaller({ tallerId, ruta }: { tallerId: string; ruta: string
           <button type="button" className="btn btn-outline btn-sm btn-mini es-peligro" disabled={ocupado} onClick={() => { if (confirm('¿Quitar el video subido?')) ejecutar('quitar', () => quitarVideoTaller(tallerId)); }}><X size={14} aria-hidden="true" /> Quitar</button>
         </div>
       </li></ul>
-      : <p className="admin-nota">Sube el video editado en MP4 (hasta {MAX_MB_VIDEO} MB). Si pesa más, usa el «Enlace del video» del formulario.</p>}
+      : <p className="admin-nota">Sube el video editado en MP4 (hasta {MAX_MB_VIDEO} MB). Si pesa más, usa el <strong>Enlace del video</strong> del formulario.</p>}
     <div className="admin-botones">
       <button type="button" className="btn btn-green btn-sm" disabled={subiendo || ocupado} onClick={() => input.current?.click()}>
         {subiendo ? <><Loader2 size={16} className="girando" aria-hidden="true" /> Subiendo…</> : <><Upload size={16} aria-hidden="true" /> {ruta ? 'Reemplazar video' : 'Subir video'}</>}</button>
     </div>
     <input ref={input} type="file" hidden accept="video/mp4,video/quicktime,video/webm,video/*" onChange={e => { const f = e.target.files?.[0]; if (f) void subir(f); e.target.value = ''; }} />
     {progreso && <p className="admin-nota" role="status">{progreso}</p>}
-    {error && <p className="auth-error" role="alert">{error}</p>}
+    {error && <p className="auth-error" role="alert">{negrilla(error)}</p>}
     {aviso('video')}{aviso('quitar')}
   </div>;
 }

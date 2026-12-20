@@ -56,7 +56,7 @@ export default async function ResenasAdminPage({ searchParams }: { searchParams:
   return <>
     <header className="admin-cabecera">
       <h1>Reseñas</h1>
-      <p>Lo que opinan los alumnos de las clases y los talleres. Solo se publican las que apruebas: se ven en la web (página de cada evento y «Opiniones») y en el portal.</p>
+      <p>Lo que opinan los alumnos de las clases y los talleres. Solo se publican las que apruebas: se ven en la web (página de cada evento y <strong>Opiniones</strong>) y en el portal.</p>
     </header>
 
     {sinTabla && <p className="auth-error" role="alert">{AVISO_MIGRACION}</p>}

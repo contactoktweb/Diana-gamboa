@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, Copy, ExternalLink, History, Plus, RotateCcw, S
 import type { Campo } from '@/lib/contenido/esquema';
 import { guardarSeccion, restablecerOriginal, restaurarVersion } from '@/app/admin/acciones';
 import SubirArchivo from './SubirArchivo';
+import { negrilla } from '@/lib/contenido/texto';
 
 type Datos = Record<string, unknown>;
 const fecha = (d: string) => new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
@@ -67,7 +68,7 @@ export default function EditorSeccion({ seccion, campos, inicial, ver, historial
 
     <div className="editor-barra" role="region" aria-label="Guardar cambios">
       <div className="editor-estado" aria-live="polite">
-        {mensaje ? <span className={mensaje.tipo === 'ok' ? 'es-ok' : 'es-error'}>{mensaje.texto}</span>
+        {mensaje ? <span className={mensaje.tipo === 'ok' ? 'es-ok' : 'es-error'}>{negrilla(mensaje.texto)}</span>
           : sucio ? <span className="es-pendiente">Tienes cambios sin guardar.</span> : <span>Sin cambios pendientes.</span>}
       </div>
       <a href={ver} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm"><ExternalLink size={16} aria-hidden="true" /> Ver en la web</a>
@@ -92,7 +93,7 @@ function Campos({ campos, datos, onChange }: { campos: Campo[]; datos: Datos; on
 
 function CampoEditor({ campo: c, valor, onChange }: { campo: Campo; valor: unknown; onChange: (v: unknown) => void }) {
   const id = useId();
-  const ayuda = c.ayuda && <small className="editor-ayuda">{c.ayuda}</small>;
+  const ayuda = c.ayuda && <small className="editor-ayuda">{negrilla(c.ayuda)}</small>;
   const texto = typeof valor === 'string' ? valor : '';
 
   switch (c.tipo) {
@@ -134,7 +135,7 @@ function EditorLista({ campo: c, valor, onChange }: { campo: Campo; valor: Datos
   };
   return <fieldset className="editor-lista">
     <legend>{c.etiqueta} <small>({valor.length})</small></legend>
-    {c.ayuda && <small className="editor-ayuda">{c.ayuda}</small>}
+    {c.ayuda && <small className="editor-ayuda">{negrilla(c.ayuda)}</small>}
     <ol>
       {valor.map((item, i) => <li key={i} className={abierto === i ? 'is-abierto' : ''}>
         <div className="editor-item-cabecera">

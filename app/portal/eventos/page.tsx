@@ -111,7 +111,7 @@ export default async function EventosPage() {
               <div className="resumen-acciones">
                 {r.videos > 0 && <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm"><PlayCircle size={16} aria-hidden="true" /> Ver el video resumen</Link>}
                 {r.materiales.map(m => <a key={m.id} href={`/api/material/${m.id}`} className="btn btn-outline btn-sm" download>
-                  <FileDown size={18} aria-hidden="true" /> {r.materiales.length > 1 ? `Descargar «${m.titulo}»` : 'Descargar el PDF'}
+                  <FileDown size={18} aria-hidden="true" /> {r.materiales.length > 1 ? <>Descargar <strong>{m.titulo}</strong></> : 'Descargar el PDF'}
                 </a>)}
                 {!r.videos && <Link href={`/portal/eventos/${e.slug}#resumen`} className="btn btn-green btn-sm">Ver el resumen <ArrowRight size={16} aria-hidden="true" /></Link>}
               </div>

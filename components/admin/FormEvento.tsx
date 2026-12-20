@@ -6,6 +6,7 @@ import { ExternalLink, Save, Trash2 } from 'lucide-react';
 import { eliminarEvento, guardarEvento, type DatosEvento } from '@/app/admin/eventos/acciones';
 import { fechaEvento, MESES, ZONAS } from '@/lib/eventos/formato';
 import EditorTexto from '@/components/admin/EditorTexto';
+import { negrilla } from '@/lib/contenido/texto';
 
 const slugDe = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
@@ -44,7 +45,7 @@ export default function FormEvento({ inicial, otros = [] }: { inicial: DatosEven
       {extra.filas
         ? <textarea rows={extra.filas} value={String(d[clave] ?? '')} placeholder={extra.placeholder} onChange={e => cambiar({ [clave]: e.target.value } as Partial<DatosEvento>)} />
         : <input value={String(d[clave] ?? '')} placeholder={extra.placeholder} onChange={e => cambiar({ [clave]: e.target.value } as Partial<DatosEvento>)} />}
-      {extra.ayuda && <small className="editor-ayuda">{extra.ayuda}</small>}
+      {extra.ayuda && <small className="editor-ayuda">{negrilla(extra.ayuda)}</small>}
     </label>;
 
   return <form className="admin-panel form-evento" onSubmit={guardar}>
@@ -52,7 +53,7 @@ export default function FormEvento({ inicial, otros = [] }: { inicial: DatosEven
     <label className="editor-campo"><span className="editor-etiqueta">Nombre del evento</span>
       <input required value={d.titulo} placeholder="Ej.: Antes de Comprar Ese Call o Ese Put" onChange={e => cambiar({ titulo: e.target.value, ...(slugTocado ? {} : { slug: slugDe(e.target.value) }) })} /></label>
     {campo('subtitulo', 'Frase corta debajo del nombre', { placeholder: 'Ej.: Taller práctico en vivo para escoger mejor tu contrato de opciones.' })}
-    {campo('resumen', 'Descripción para la tarjeta de «Eventos»', { filas: 2, placeholder: 'Ej.: Dos clases en vivo con Diana. Incluye las grabaciones.', ayuda: 'Dos o tres líneas: es lo que se lee en la lista de eventos antes de entrar.' })}
+    {campo('resumen', 'Descripción para la tarjeta de Eventos', { filas: 2, placeholder: 'Ej.: Dos clases en vivo con Diana. Incluye las grabaciones.', ayuda: 'Dos o tres líneas: es lo que se lee en la lista de eventos antes de entrar.' })}
     <details className="form-evento-avanzado">
       <summary>Opciones avanzadas (opcional)</summary>
       {campo('etiqueta', 'Texto pequeño sobre el nombre', { placeholder: 'Ej.: NUEVO GRUPO · DICIEMBRE', ayuda: 'Aparece en letras pequeñas encima del nombre.' })}
@@ -112,7 +113,7 @@ export default function FormEvento({ inicial, otros = [] }: { inicial: DatosEven
         <select value={d.lista_de ?? ''} onChange={e => cambiar({ lista_de: e.target.value || null })}>
           <option value="">Elige…</option>{otros.map(o => <option key={o.id} value={o.id}>{o.titulo} · {o.fecha}</option>)}
         </select>
-        <small className="editor-ayuda">Para abrirlo a todos usa «Abrir a todos y avisar» en el panel de lanzamiento: quita la prioridad, lo muestra en Eventos y envía el aviso.</small></label>}
+        <small className="editor-ayuda">Para abrirlo a todos usa <strong>Abrir a todos y avisar</strong> en el panel de lanzamiento: quita la prioridad, lo muestra en Eventos y envía el aviso.</small></label>}
     </details>
     <label className="check"><input type="checkbox" checked={d.recordatorios !== false} onChange={e => cambiar({ recordatorios: e.target.checked })} /> <span>Enviar recordatorios automáticos a los inscritos (un día antes y el día de cada clase)</span></label>
 
@@ -120,14 +121,14 @@ export default function FormEvento({ inicial, otros = [] }: { inicial: DatosEven
     <div className="editor-campo"><span className="editor-etiqueta">Texto de la página</span>
       <EditorTexto valor={d.contenido} onChange={t => cambiar({ contenido: t })} alto={360}
         placeholder="Cuenta de qué trata el evento, para quién es y qué van a aprender. Usa los botones de arriba para poner títulos, listas o negritas." />
-      <small className="editor-ayuda">Escribe como en Word. Selecciona el texto y usa los botones: «Título» para cada sección, «Lista» para puntos (Tab = subpunto) y «Destacar» para una frase importante.</small></div>
+      <small className="editor-ayuda">Escribe como en Word. Selecciona el texto y usa los botones: <strong>Título</strong> para cada sección, <strong>Lista</strong> para puntos (Tab = subpunto) y <strong>Destacar</strong> para una frase importante.</small></div>
     <div className="editor-campo"><span className="editor-etiqueta">Información solo para quienes pagaron (opcional)</span>
       <EditorTexto valor={d.acceso} onChange={t => cambiar({ acceso: t })} alto={140}
         placeholder="Ej.: Aquí encontrarás la grabación de cada clase y la hoja de trabajo." />
-      <small className="editor-ayuda">Solo la ven los inscritos con pago. Por ejemplo, el enlace a las grabaciones o a los materiales. Puedes dejarla vacía y completarla después de la clase. El botón «Entrar a la clase» aparece solo cuando configuras la sala de Zoom.</small></div>
+      <small className="editor-ayuda">Solo la ven los inscritos con pago. Por ejemplo, el enlace a las grabaciones o a los materiales. Puedes dejarla vacía y completarla después de la clase. El botón <strong>Entrar a la clase</strong> aparece solo cuando configuras la sala de Zoom.</small></div>
     {campo('aviso', 'Aviso de riesgo (ya viene escrito; normalmente no hay que cambiarlo)', { filas: 4 })}
 
-    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>}
+    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>}
     <div className="form-evento-botones">
       <button className="btn btn-green" disabled={pendiente}><Save size={18} aria-hidden="true" /> {pendiente ? 'Guardando…' : nuevo ? 'Crear evento' : 'Guardar cambios'}</button>
       {!nuevo && <a className="btn btn-outline btn-sm" href={`/portal/eventos/${inicial.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver como alumno</a>}

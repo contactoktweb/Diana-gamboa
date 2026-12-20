@@ -37,7 +37,7 @@ export default function AjustesMembresiaForm({ inicial, stripe }: { inicial: Aju
     <label className="check"><input type="checkbox" checked={d.youtube_activo} onChange={e => cambiar({ youtube_activo: e.target.checked })} /> <span>Mostrar en el portal cómo pedir los beneficios si eres miembro del canal de YouTube</span></label>
     {d.youtube_activo && <label className="editor-campo"><span className="editor-etiqueta">Texto para los miembros de YouTube</span>
       <textarea rows={3} value={d.youtube_texto} placeholder="Ej.: ¿Eres miembro del canal de YouTube? Escríbenos desde Soporte con tu usuario de YouTube y activamos tus beneficios." onChange={e => cambiar({ youtube_texto: e.target.value })} /></label>}
-    <small className="editor-ayuda">Mientras definimos la conexión con YouTube, a los miembros del canal se les activa la membresía a mano (abajo, origen «Miembro de YouTube»).</small>
+    <small className="editor-ayuda">Mientras definimos la conexión con YouTube, a los miembros del canal se les activa la membresía a mano (abajo, origen <strong>Miembro de YouTube</strong>).</small>
 
     <div className="form-evento-botones">
       <button className="btn btn-green" disabled={ocupado}><Save size={18} aria-hidden="true" /> {enCurso('guardar') ? 'Guardando…' : 'Guardar ajustes'}</button>

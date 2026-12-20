@@ -32,7 +32,7 @@ export default async function EventosAdminPage() {
   return <>
     <header className="admin-cabecera">
       <h1>Eventos</h1>
-      <p>Talleres y clases en vivo para tus alumnos. Aparecen en «Eventos» del Portal y se pagan con Stripe. Las clases 1 a 1 están en <Link href="/admin/clases-privadas">Clases 1 a 1</Link>.</p>
+      <p>Talleres y clases en vivo para tus alumnos. Aparecen en <strong>Eventos</strong> del Portal y se pagan con Stripe. Las clases 1 a 1 están en <Link href="/admin/clases-privadas">Clases 1 a 1</Link>.</p>
     </header>
     {!stripeActivo && <p className="correos-estado es-pendiente">Stripe aún no está conectado: los eventos reciben preinscripciones. Los pagos se hacen solo dentro de la plataforma (no hay pago por enlace).</p>}
     {stripeActivo && <ConciliarPagos />}

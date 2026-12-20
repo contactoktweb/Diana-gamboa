@@ -133,7 +133,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
   return <>
     <section className="lesson-head evento-head">
       <div className="wrap">
-        {!evento.visible && <p className="admin-aviso" role="status"><strong>Vista previa:</strong> este evento está oculto y solo tú puedes verlo. Para publicarlo, en Administración → Eventos elige «Publicado» en «¿Quién puede ver el evento?». La compra se puede probar cuando esté publicado.</p>}
+        {!evento.visible && <p className="admin-aviso" role="status"><strong>Vista previa:</strong> este evento está oculto y solo tú puedes verlo. Para publicarlo, en Administración → Eventos elige <strong>Publicado</strong> en <strong>¿Quién puede ver el evento?</strong>. La compra se puede probar cuando esté publicado.</p>}
         <nav className="breadcrumb" aria-label="Estás aquí">
           {privada
             ? <Link href="/portal/clases-privadas" className="back-link"><ArrowLeft size={18} aria-hidden="true" /> Mentorías 1:1</Link>
@@ -178,7 +178,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
 
       {(estado === 'pagada' || total) && !esModerador && <section className="evento-acceso" aria-label="Tu acceso">
         <h2><CheckCircle2 size={22} aria-hidden="true" /> {estado === 'pagada' ? 'Tu acceso al evento' : 'Tienes acceso total'}</h2>
-        {!conSala && <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón <strong>«Entrar a la clase»</strong> aparecerá aquí cuando la sala esté disponible, antes de la hora de inicio. También te avisaremos por correo.</span></p>}
+        {!conSala && <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón <strong>Entrar a la clase</strong> aparecerá aquí cuando la sala esté disponible, antes de la hora de inicio. También te avisaremos por correo.</span></p>}
         {conSala && <div className="evento-sala">
           <p>{zoomSdkActivo ? 'La clase se abre aquí mismo, dentro de la web. No necesitas instalar Zoom.' : 'La clase es por Zoom.'} Entra unos 10 minutos antes.</p>
           <Link href={`/portal/eventos/${evento.slug}/sala`} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> {mentoria ? 'Unirme a mi sesión por Zoom' : 'Entrar a la clase'}</Link>

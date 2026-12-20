@@ -5,6 +5,7 @@ import { getContenido } from '@/lib/contenido';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { nombreItem } from '@/lib/reto/nombres';
 import { pendientesAdmin } from '@/lib/pendientes';
+import { negrilla } from '@/lib/contenido/texto';
 
 interface Resumen {
   alumnos: number; alumnos_7d: number; alumnos_30d: number; novedades: number;
@@ -22,7 +23,7 @@ const VACIO: Resumen = { alumnos: 0, alumnos_7d: 0, alumnos_30d: 0, novedades: 0
 
 /** Barras horizontales de una sola serie: el valor siempre escrito junto a la barra. */
 function Barras({ filas, sufijo = '', vacio }: { filas: { etiqueta: string; valor: number; detalle?: string }[]; sufijo?: string; vacio: string }) {
-  if (!filas.length) return <p className="admin-vacio">{vacio}</p>;
+  if (!filas.length) return <p className="admin-vacio">{negrilla(vacio)}</p>;
   const max = Math.max(...filas.map(f => f.valor), 1);
   return <ul className="barras">{filas.map(f => <li key={f.etiqueta} title={`${f.etiqueta}: ${f.valor}${sufijo}${f.detalle ? ` · ${f.detalle}` : ''}`}>
     <span className="barras-etiqueta">{f.etiqueta}</span>
@@ -152,7 +153,7 @@ export default async function ResumenPage() {
         <a className="btn btn-outline btn-sm" href="/admin/exportar/reto?formato=xlsx"><Download size={16} aria-hidden="true" /> Detalle del Reto (Excel)</a>
         <Link className="btn btn-outline btn-sm" href="/admin/alumnos">Ver y filtrar alumnos</Link>
       </div>
-      <p className="admin-nota">Para el comportamiento de los visitantes en la web (clics, recorridos, grabaciones), usa Microsoft Clarity: configúralo en «Contenido de la web › Información general».</p>
+      <p className="admin-nota">Para el comportamiento de los visitantes en la web (clics, recorridos, grabaciones), usa Microsoft Clarity: configúralo en <strong>Contenido de la web › Información general</strong>.</p>
     </section>
   </>;
 }

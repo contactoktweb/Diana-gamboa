@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2, Clock3, Lock, X } from 'lucide-react';
 import { iniciarInscripcion, inscribirGratis, unirseListaEspera } from '@/app/portal/eventos/acciones';
 import type { SaldoDisponible } from '@/lib/creditos';
 import UsarSaldo from './UsarSaldo';
+import { negrilla } from '@/lib/contenido/texto';
 
 export type EstadoUsuario = 'ninguno' | 'pagada' | 'verificacion' | 'preinscrita' | 'espera';
 type Modo = 'stripe' | 'preinscripcion' | 'gratis';
@@ -75,7 +76,7 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
     {actual === 'espera'
       ? <p className="evento-nota">Estás en la lista de espera. Si se libera un cupo, te escribiremos.</p>
       : <button type="button" className="btn btn-outline" disabled={pendiente} onClick={() => ejecutar(() => unirseListaEspera(eventoId), 'espera')}>{pendiente ? 'Un momento…' : 'Avisarme si se libera un cupo'}</button>}
-    {mensaje && !mensaje.ok && <p className="auth-error" role="alert">{mensaje.texto}</p>}
+    {mensaje && !mensaje.ok && <p className="auth-error" role="alert">{negrilla(mensaje.texto)}</p>}
   </div>;
 
   const politica = <label className="check"><input type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} /> <span>Acepto la <Link href="/reembolsos" target="_blank">política de reembolsos</Link> y entiendo que es un evento educativo, no asesoría financiera.</span></label>;
@@ -121,6 +122,6 @@ export default function Inscripcion({ eventoId, precio, hayCupo, abierta, modo, 
             </div>
           </>}
         </div>}
-    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{mensaje.texto}</p>}
+    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role={mensaje.ok ? 'status' : 'alert'}>{negrilla(mensaje.texto)}</p>}
   </div>;
 }

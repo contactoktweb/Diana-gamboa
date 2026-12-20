@@ -10,6 +10,7 @@ import {
   enviarPropuesta, finalizarMentoria, pedirInformacion, programarClaseMentoria, reabrirSolicitud, reprogramarClase,
 } from '@/app/admin/clases-privadas/mentoria-acciones';
 import { useAccion } from './useAccion';
+import { negrilla } from '@/lib/contenido/texto';
 
 const manana = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 /** Zonas para elegir: la del alumno primero si no está en la lista. */
@@ -185,7 +186,7 @@ export function FormPropuesta({ id, duracion }: { id: string; duracion: number }
         ? <p className="admin-nota"><CheckCircle2 size={14} aria-hidden="true" /> {d.pdf_nombre} <button type="button" className="btn btn-outline btn-sm btn-mini" onClick={() => cambiar({ pdf_ruta: '', pdf_nombre: '' })}>Quitar</button></p>
         : <label className="btn btn-outline btn-sm subir-archivo"><FileUp size={16} aria-hidden="true" /> {subiendo ? 'Subiendo…' : 'Elegir PDF'}
           <input type="file" accept="application/pdf" hidden disabled={subiendo} onChange={e => { const f = e.target.files?.[0]; if (f) subir(f); e.target.value = ''; }} /></label>}
-      {error && <p className="auth-error accion-aviso" role="alert">{error}</p>}
+      {error && <p className="auth-error accion-aviso" role="alert">{negrilla(error)}</p>}
     </div>
     <div className="admin-botones"><button className="btn btn-green btn-sm" disabled={ocupado || subiendo}><Send size={16} aria-hidden="true" /> {enCurso('propuesta') ? 'Enviando…' : 'Enviar propuesta al alumno'}</button></div>
     {aviso('propuesta')}

@@ -25,9 +25,9 @@ export default function RecordatoriosAdmin({ eventoId, filas, activos, cron, ins
   const automatico = activos && cron;
   const proximo = filas.find(f => f.automatico && !f.enviado && !f.vencido);
   const contenido = <>
-    <p className="admin-nota">Los recordatorios salen solos a las 8:00 a. m. (hora de Nueva York) del día indicado, con la hora de la clase en cada país y el botón «Entrar a la clase». Cada uno se envía una sola vez. Con «Probar» te llega a ti primero.</p>
-    {!activos && <p className="auth-error">Los recordatorios automáticos de este evento están apagados (actívalos en «Cupos y pago», abajo).</p>}
-    {activos && !cron && <p className="auth-error">Falta la variable <code>CRON_SECRET</code> en Vercel: sin ella la tarea diaria no se ejecuta y los recordatorios no salen solos. Mientras tanto puedes enviarlos con «Enviar ahora».</p>}
+    <p className="admin-nota">Los recordatorios salen solos a las 8:00 a. m. (hora de Nueva York) del día indicado, con la hora de la clase en cada país y el botón <strong>Entrar a la clase</strong>. Cada uno se envía una sola vez. Con <strong>Probar</strong> te llega a ti primero.</p>
+    {!activos && <p className="auth-error">Los recordatorios automáticos de este evento están apagados (actívalos en <strong>Cupos y pago</strong>, abajo).</p>}
+    {activos && !cron && <p className="auth-error">Falta la variable <code>CRON_SECRET</code> en Vercel: sin ella la tarea diaria no se ejecuta y los recordatorios no salen solos. Mientras tanto puedes enviarlos con <strong>Enviar ahora</strong>.</p>}
     {!filas.length
       ? <p className="admin-vacio">Pon una fecha exacta al evento para programar los recordatorios.</p>
       : <div className="admin-tabla-contenedor"><table className="admin-tabla">

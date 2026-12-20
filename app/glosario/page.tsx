@@ -9,6 +9,7 @@ import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
 import { GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
+import { negrilla } from '@/lib/contenido/texto';
 
 const TITULO = 'Glosario del idioma del mercado';
 const DESCRIPCION = 'Qué es el trading, una acción, una vela, una tendencia, un soporte, un call o un put: definiciones claras con ejemplos, por Diana Gamboa.';
@@ -49,7 +50,7 @@ export default async function GlosarioPage() {
           <div className="glosario-lista">
             {grupo.terminos.map(t => <div key={t.id} className="glosario-termino">
               <h3 id={t.id}><dfn>{t.termino}</dfn></h3>
-                <p>{t.definicion}</p>
+                <p>{negrilla(t.definicion)}</p>
                 <p className="glosario-ejemplo"><strong>Ejemplo:</strong> {t.ejemplo}</p>
             </div>)}
           </div>

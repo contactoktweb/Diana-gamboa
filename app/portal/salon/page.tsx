@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Clock3 } from 'lucide-react';
 import { getContenido } from '@/lib/contenido';
-import { Parrafos } from '@/lib/contenido/texto';
+import { Parrafos , negrilla } from '@/lib/contenido/texto';
 import { Visita } from '@/components/Rastreo';
 
 export const metadata: Metadata = { title: 'Salón Diana Gamboa | Portal del Alumno' };
@@ -34,7 +34,7 @@ export default async function SalonPage() {
         <div className="premium-content">
           <Parrafos texto={f.salonTexto} />
           <ul className="salon-points">
-            {f.salonPuntos.map((p, i) => <li key={i}><Check size={18} aria-hidden="true" /> {p.texto}</li>)}
+            {f.salonPuntos.map((p, i) => <li key={i}><Check size={18} aria-hidden="true" /> {negrilla(p.texto)}</li>)}
           </ul>
           {f.salonUrl
             ? <a className="btn btn-gold" href={f.salonUrl} target="_blank" rel="noopener noreferrer">{f.salonBotonUnirse} <ArrowRight size={18} aria-hidden="true" /></a>

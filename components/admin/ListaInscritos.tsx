@@ -37,7 +37,7 @@ export default function ListaInscritos({ filas, conTelefono, conPago, etiqueta }
       <Search size={18} aria-hidden="true" />
       <input type="search" value={busqueda} placeholder="Buscar por nombre, correo o teléfono" onChange={ev => { setBusqueda(ev.target.value); setPagina(1); }} />
     </label>}
-    {visibles.length === 0 ? <p className="admin-vacio">Nadie coincide con «{busqueda}».</p> : <div className="admin-tabla-contenedor"><table className="admin-tabla">
+    {visibles.length === 0 ? <p className="admin-vacio">Nadie coincide con <strong>{busqueda}</strong>.</p> : <div className="admin-tabla-contenedor"><table className="admin-tabla">
       <thead><tr><th>Nombre</th><th>Correo</th>{conTelefono && <th>Teléfono</th>}<th>Fecha (hora del Este)</th>{conPago && <th>Pago</th>}</tr></thead>
       <tbody>{visibles.map(f => <tr key={f.id}>
         <td data-titulo="Nombre"><strong>{f.nombre || '—'}</strong></td>

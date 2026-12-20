@@ -3,6 +3,8 @@
  * dorado, fondo marfil y la tipografía de la marca (con alternativas para el correo).
  */
 
+import { negrillaHtml } from '@/lib/negrilla';
+
 export const esc = (s: string) => s.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]!));
 
 interface Marco {
@@ -34,7 +36,7 @@ export function marco({ sitio, previa, etiqueta, titulo, parrafos, boton, destac
     <tr><td style="padding:38px 34px 10px">
       <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#176244;margin-bottom:12px">${esc(etiqueta)}</div>
       <h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;font-weight:bold;color:#0F4131">${esc(titulo)}</h1>
-      ${parrafos.map(p => `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4A5952">${p}</p>`).join('\n      ')}
+      ${parrafos.map(p => `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4A5952">${negrillaHtml(p)}</p>`).join('\n      ')}
       ${destacado ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;background:#EEF4F1;border-radius:16px;border-left:4px solid #CBA52F">
         <tr><td style="padding:18px 20px">
           <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#176244">${esc(destacado.titulo)}</div>
@@ -45,7 +47,7 @@ export function marco({ sitio, previa, etiqueta, titulo, parrafos, boton, destac
         <a href="${boton.enlace}" style="display:inline-block;padding:16px 34px;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:999px">${esc(boton.texto)} &rarr;</a>
       </td></tr></table>
       <p style="margin:0 0 18px;font-size:12px;line-height:1.6;color:#6B746F">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${boton.enlace}" style="color:#176244;word-break:break-all">${esc(boton.enlace)}</a></p>` : ''}
-      <p style="margin:0 0 26px;font-size:13px;line-height:1.6;color:#6B746F">${nota}</p>
+      <p style="margin:0 0 26px;font-size:13px;line-height:1.6;color:#6B746F">${negrillaHtml(nota)}</p>
     </td></tr>
     <tr><td style="padding:22px 34px 28px;background:#FAFBFA;border-top:1px solid #EEF1EF;font-size:12px;line-height:1.7;color:#6B746F">
       <strong style="color:#0F4131">Academia Diana Gamboa</strong> · El idioma del mercado<br>
@@ -54,7 +56,7 @@ export function marco({ sitio, previa, etiqueta, titulo, parrafos, boton, destac
       Recibes este correo por tu cuenta en <a href="${sitio}" style="color:#176244">dianagamboa.com</a>. ¿Dudas? Responde a este correo.
     </td></tr>
   </table>
-  <p style="margin:18px 0 0;font-size:11px;color:#8A938E">«Aprende a leer. Aprende a analizar. Aprende a decidir.»</p>
+  <p style="margin:18px 0 0;font-size:11px;color:#8A938E">“Aprende a leer. Aprende a analizar. Aprende a decidir.”</p>
   <p style="margin:10px 0 0;font-size:10px;letter-spacing:.5px;color:#A9B0AC">Desarrollado con <span style="color:#CBA52F">&#9829;</span> por K&amp;T</p>
 </td></tr></table>
 </body></html>`;
@@ -146,7 +148,7 @@ const lista = (items: string[]) => `<ul style="margin:8px 0 0;padding-left:20px;
 const horasTexto = (filas: FilaHora[]) => 'Hora en tu país: ' + filas.map(f => `${f.lugar} ${f.hora}`).join(' · ');
 
 const COMO_ENTRAR = [
-  'El día de la clase entra a <strong>tu portal</strong> con el mismo correo con el que compraste tu cupo y pulsa <strong>«Entrar a la clase»</strong>.',
+  'El día de la clase entra a <strong>tu portal</strong> con el mismo correo con el que compraste tu cupo y pulsa <strong>Entrar a la clase</strong>.',
   'El botón te lleva directo a la clase por Zoom. Si no tienes Zoom instalado, puedes entrar desde el navegador.',
   'Usa un computador con Google Chrome o Microsoft Edge y permite el micrófono y la cámara cuando el navegador lo pida.',
 ];
@@ -188,7 +190,7 @@ export function correoRecordatorio({ sitio, nombre, evento, tipo, dia, numeroDia
     `<strong>Hora:</strong> ${esc(hora)}`,
     ...(horas?.length ? [`<strong>La hora en tu país</strong>${tablaHoras(horas)}`] : []),
     `<strong>Cómo entrar</strong>${lista([
-      'Pulsa <strong>«Entrar a la clase»</strong> en este correo (o en tu portal) unos <strong>10 minutos antes</strong>.',
+      'Pulsa <strong>Entrar a la clase</strong> en este correo (o en tu portal) unos <strong>10 minutos antes</strong>.',
       'El botón es personal: entra directo a la clase, sin iniciar sesión. No lo compartas.',
       'El botón te lleva directo a la clase por Zoom (también puedes entrar desde el navegador).',
       'Usa Chrome o Edge en un computador y permite el micrófono y la cámara. Entrarás en cuanto Diana inicie la clase.',

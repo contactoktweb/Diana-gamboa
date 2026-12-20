@@ -8,6 +8,7 @@ import { ZONAS_ALUMNO, nombreZona } from '@/lib/clases-privadas';
 import {
   OPCIONES_AREAS, OPCIONES_EXPERIENCIA, OPCIONES_INSTRUMENTOS, OPCIONES_NIVEL, OPCIONES_OPERATIVA, PREGUNTAS_ABIERTAS, type Cuestionario,
 } from '@/lib/mentorias';
+import { negrilla } from '@/lib/contenido/texto';
 
 const PASOS = ['Tus datos', 'Tu experiencia', 'Tus objetivos'];
 const VACIO: Cuestionario = {
@@ -29,7 +30,7 @@ function Unica({ titulo, nombre, opciones, valor, cambiar }: { titulo: string; n
 function Varias({ titulo, ayuda, opciones, valor, cambiar }: { titulo: string; ayuda?: string; opciones: string[]; valor: string[]; cambiar: (v: string[]) => void }) {
   const alternar = (o: string) => cambiar(valor.includes(o) ? valor.filter(x => x !== o) : [...valor, o]);
   return <fieldset className="mentoria-pregunta">
-    <legend>{titulo}{ayuda && <small>{ayuda}</small>}</legend>
+    <legend>{titulo}{ayuda && <small>{negrilla(ayuda)}</small>}</legend>
     <div className="mentoria-opciones">{opciones.map(o => <label key={o} className={`mentoria-opcion es-casilla${valor.includes(o) ? ' es-elegida' : ''}`}>
       <input type="checkbox" checked={valor.includes(o)} onChange={() => alternar(o)} /> <span>{o}</span>
     </label>)}</div>

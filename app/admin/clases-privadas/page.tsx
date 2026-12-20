@@ -10,6 +10,7 @@ import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 import { ETAPA_ADMIN, esActiva, type Etapa } from '@/lib/mentorias';
 import Hora from '@/components/soporte/Hora';
 import { AjustesPrivadasForm, ProgramarClase } from '@/components/admin/ClasesPrivadasAdmin';
+import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = { title: 'Mentorías 1:1 | Administración' };
 export const dynamic = 'force-dynamic';
@@ -75,7 +76,7 @@ export default async function ClasesPrivadasAdminPage() {
   const proximas = filas.filter(f => esProxima(f.evento)).sort((a, b) => cuando(a.evento).localeCompare(cuando(b.evento)));
   const pasadas = filas.filter(f => !esProxima(f.evento)).sort((a, b) => cuando(b.evento).localeCompare(cuando(a.evento))).slice(0, 30);
 
-  const tabla = (lista: typeof filas, vacio: string) => lista.length === 0 ? <p className="admin-vacio">{vacio}</p>
+  const tabla = (lista: typeof filas, vacio: string) => lista.length === 0 ? <p className="admin-vacio">{negrilla(vacio)}</p>
     : <div className="admin-tabla-contenedor"><table className="admin-tabla">
       <thead><tr><th>Fecha</th><th>Alumno</th><th>Tema</th><th>Valor</th><th>Estado</th><th></th></tr></thead>
       <tbody>{lista.map(f => <tr key={f.evento_id}>
@@ -93,7 +94,7 @@ export default async function ClasesPrivadasAdminPage() {
   return <>
     <header className="admin-cabecera">
       <h1>Mentorías 1:1</h1>
-      <p>Los alumnos envían el cuestionario desde su portal y te llega un correo. En «Gestionar mentoría» ves sus respuestas y decides: aprobar y programar la sesión inicial, pedir más información o cerrar la solicitud. Después envías la propuesta y programas las clases. Cada clase usa la misma sala de Zoom, recordatorios, grabación y material que los demás eventos, y solo la ven tú y ese alumno{membresia.descuento_privadas ? ` (los miembros pagan la sesión inicial con su ${membresia.descuento_privadas} % de descuento)` : ''}.</p>
+      <p>Los alumnos envían el cuestionario desde su portal y te llega un correo. En <strong>Gestionar mentoría</strong> ves sus respuestas y decides: aprobar y programar la sesión inicial, pedir más información o cerrar la solicitud. Después envías la propuesta y programas las clases. Cada clase usa la misma sala de Zoom, recordatorios, grabación y material que los demás eventos, y solo la ven tú y ese alumno{membresia.descuento_privadas ? ` (los miembros pagan la sesión inicial con su ${membresia.descuento_privadas} % de descuento)` : ''}.</p>
     </header>
 
     {sinTabla && <p className="auth-error" role="alert">{AVISO_MIGRACION}</p>}
@@ -105,7 +106,7 @@ export default async function ClasesPrivadasAdminPage() {
         if (!lista.length && !g.vacio) return null;
         return <section key={g.titulo} className="admin-seccion" aria-label={g.titulo}>
           <h2>{g.titulo} {lista.length > 0 && <small>· {lista.length}</small>}</h2>
-          {lista.length ? <ul className="privada-admin-lista">{lista.map(fila)}</ul> : <p className="admin-vacio">{g.vacio}</p>}
+          {lista.length ? <ul className="privada-admin-lista">{lista.map(fila)}</ul> : <p className="admin-vacio">{negrilla(g.vacio)}</p>}
         </section>;
       })}
 
@@ -124,7 +125,7 @@ export default async function ClasesPrivadasAdminPage() {
 
       {pasadas.length > 0 && <section className="admin-seccion" aria-labelledby="pasadas-titulo">
         <h2 id="pasadas-titulo">Clases anteriores</h2>
-        <p className="admin-nota">En «Gestionar» publicas la grabación de Zoom y subes el PDF para el alumno.</p>
+        <p className="admin-nota">En <strong>Gestionar</strong> publicas la grabación de Zoom y subes el PDF para el alumno.</p>
         {tabla(pasadas, '')}
       </section>}
 

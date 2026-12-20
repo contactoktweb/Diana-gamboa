@@ -10,6 +10,7 @@ import { traducirError } from '@/lib/supabase/errores';
 import { idsLocales } from '@/lib/reto/registro';
 import { AVISO_TELEFONO, limpiarTelefono, telefonoValido } from '@/lib/telefono';
 import { confirmarPendiente, recuperar, registrar } from '@/app/acceso/acciones';
+import { negrilla } from '@/lib/contenido/texto';
 
 type Mode = 'registro' | 'ingresar' | 'recuperar' | 'nueva-clave';
 
@@ -150,7 +151,7 @@ export default function AuthForm({ mode, confirmacion, envioPropio = false }: { 
       <label className="check"><input type="checkbox" required /> <span>Acepto los <Link href="/terminos" target="_blank">términos y condiciones</Link> y la <Link href="/privacidad" target="_blank">política de privacidad</Link>.</span></label>
       <label className="check"><input type="checkbox" checked={novedades} onChange={e => setNovedades(e.target.checked)} /> <span>Quiero recibir novedades por correo (opcional).</span></label>
     </>}
-    {error && <p className="auth-error" role="alert">{error}</p>}
+    {error && <p className="auth-error" role="alert">{negrilla(error)}</p>}
     <button type="submit" className="btn btn-green btn-lg btn-block" disabled={cargando}>
       {cargando ? 'Un momento…' : mode === 'registro' ? 'Crear mi cuenta gratis' : mode === 'ingresar' ? 'Iniciar sesión' : mode === 'recuperar' ? 'Enviar enlace' : 'Guardar contraseña'} <ArrowRight aria-hidden="true" />
     </button>

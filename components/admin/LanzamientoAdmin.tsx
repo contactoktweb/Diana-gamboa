@@ -21,9 +21,9 @@ export default function LanzamientoAdmin({ eventoId, enlace, prioridad, listaNom
 
     <h3 className="lanzamiento-paso">1. Lista de espera {prioridad ? '(con prioridad)' : ''}</h3>
     {prioridad
-      ? <p className="admin-nota">Ahora mismo <strong>solo pueden comprar</strong> las personas de la lista de espera de «{listaNombre}». El grupo no aparece en la lista de Eventos: se entra con el enlace directo.</p>
+      ? <p className="admin-nota">Ahora mismo <strong>solo pueden comprar</strong> las personas de la lista de espera de <strong>{listaNombre}</strong>. El grupo no aparece en la lista de Eventos: se entra con el enlace directo.</p>
       : <p className="admin-nota">{abierto ? 'La etapa de prioridad terminó.' : 'Este evento no tiene prioridad para una lista de espera.'}</p>}
-    <p>Correo «Abrí un nuevo grupo…»: <strong>{espera.enviados}</strong> enviados · <strong>{espera.pendientes}</strong> pendientes.</p>
+    <p>Correo <strong>Abrí un nuevo grupo…</strong>: <strong>{espera.enviados}</strong> enviados · <strong>{espera.pendientes}</strong> pendientes.</p>
     <div className="admin-botones">
       <button type="button" className="btn btn-outline btn-sm" disabled={pendiente} onClick={() => ejecutar('espera-prueba', () => enviarAvisoAhora(eventoId, 'lista_espera', true))}>{icono('espera-prueba', <Eye size={14} aria-hidden="true" />)} Probar (te llega a ti)</button>
       <button type="button" className="btn btn-green btn-sm" disabled={pendiente || !espera.pendientes} onClick={() => {
@@ -34,8 +34,8 @@ export default function LanzamientoAdmin({ eventoId, enlace, prioridad, listaNom
 
     <h3 className="lanzamiento-paso">2. Abrir a todos</h3>
     {abierto
-      ? <p className="admin-nota">El grupo está abierto para todos y aparece en Eventos. Aviso «Nuevo grupo disponible»: <strong>{general.enviados}</strong> enviados · <strong>{general.pendientes}</strong> pendientes{general.pendientes ? ' (pulsa «Enviar ya a los pendientes»)' : ''}.</p>
-      : <p className="admin-nota">Cuando Diana confirme el anuncio público: quita la prioridad, muestra el grupo en Eventos y envía a los demás alumnos «Nuevo grupo disponible, por si no alcanzaste el anterior». No lo reciben la lista de espera ni quienes ya tienen cupo. Personas por avisar: <strong>{general.pendientes}</strong>.</p>}
+      ? <p className="admin-nota">El grupo está abierto para todos y aparece en Eventos. Aviso <strong>Nuevo grupo disponible</strong>: <strong>{general.enviados}</strong> enviados · <strong>{general.pendientes}</strong> pendientes{general.pendientes ? ' (pulsa «Enviar ya a los pendientes»)' : ''}.</p>
+      : <p className="admin-nota">Cuando Diana confirme el anuncio público: quita la prioridad, muestra el grupo en Eventos y envía a los demás alumnos <strong>Nuevo grupo disponible, por si no alcanzaste el anterior</strong>. No lo reciben la lista de espera ni quienes ya tienen cupo. Personas por avisar: <strong>{general.pendientes}</strong>.</p>}
     {!abierto && <label className="check"><input type="checkbox" checked={novedades} onChange={e => setNovedades(e.target.checked)} /> <span>Solo a quienes aceptaron recibir novedades al registrarse (recomendado)</span></label>}
     <div className="admin-botones">
       <button type="button" className="btn btn-outline btn-sm" disabled={pendiente} onClick={() => ejecutar('general-prueba', () => enviarAvisoAhora(eventoId, 'nuevo_grupo', true))}>{icono('general-prueba', <Eye size={14} aria-hidden="true" />)} Probar aviso</button>

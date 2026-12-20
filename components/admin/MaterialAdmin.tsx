@@ -6,6 +6,7 @@ import { supabaseNavegador } from '@/lib/supabase/cliente';
 import { AVISO_MIGRACION } from '@/lib/bd';
 import { eliminarMaterial, registrarMaterial, renombrarMaterial } from '@/app/admin/eventos/contenido-acciones';
 import { useAccion } from './useAccion';
+import { negrilla } from '@/lib/contenido/texto';
 
 export interface MaterialFila { id: string; titulo: string; nombre_archivo: string; tamano: number | null }
 
@@ -68,7 +69,7 @@ export default function MaterialAdmin({ eventoId, tallerId, materiales, texto }:
     </div>
     <input ref={input} type="file" hidden accept=".pdf,.xlsx,.xls,.docx,.doc,.pptx,.zip,.png,.jpg,.jpeg"
       onChange={e => { const f = e.target.files?.[0]; if (f) void subir(f); e.target.value = ''; }} />
-    {error && <p className="auth-error" role="alert">{error}</p>}
+    {error && <p className="auth-error" role="alert">{negrilla(error)}</p>}
     {aviso('subir')}
   </div>;
 }

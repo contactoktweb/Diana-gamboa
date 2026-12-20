@@ -147,7 +147,7 @@ export const PREDETERMINADO = {
       { tipo: 'parrafo', texto: 'No importa si nunca has abierto una gráfica. **Aquí nadie se queda atrás.**', foto: '' },
       { tipo: 'parrafo', texto: 'Conmigo no vas a encontrar promesas de dinero fácil, señales para copiar ni atajos.', foto: '' },
       { tipo: 'parrafo', texto: 'Vas a encontrar a alguien que te habla claro, que te muestra lo que funciona y también lo que no, y que celebra contigo ese día en que miras una gráfica y dices:', foto: '' },
-      { tipo: 'grande', texto: '«¡Ya la entiendo!»', foto: '' },
+      { tipo: 'grande', texto: '“¡Ya la entiendo!”', foto: '' },
       { tipo: 'separador', texto: '', foto: '' },
       { tipo: 'parrafo', texto: 'Porque mi sueño no es que dependas de mí.', foto: '' },
       { tipo: 'destacado', texto: 'Es que un día ya no me necesites.', foto: '' },

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, SearchCheck } from 'lucide-react';
 import { revisarPagosStripe } from '@/app/admin/eventos/acciones';
 import type { FilaConciliacion } from '@/lib/pagos/conciliar';
+import { negrilla } from '@/lib/contenido/texto';
 
 const TEXTO: Record<FilaConciliacion['resultado'], string> = {
   inscrita: 'Inscrita ahora',
@@ -64,11 +65,11 @@ export default function ConciliarPagos() {
         </button>
       </div>
     </form>
-    {error && <p className="auth-error" role="alert">{error}</p>}
+    {error && <p className="auth-error" role="alert">{negrilla(error)}</p>}
     {resultado && <div role="status">
       <p className={revisar_ ? 'correos-estado es-pendiente' : 'correos-estado es-ok'}>
         {resultado.revisadas === 0 ? (correo.trim() ? 'Stripe no tiene pagos aprobados con ese correo en el último año. Pídele a la persona el recibo de Stripe: ahí sale el correo con el que pagó.' : 'No hay pagos aprobados en esos días.')
-          : <>Se revisaron <strong>{resultado.revisadas}</strong> {resultado.revisadas === 1 ? 'pago' : 'pagos'}. {nuevas ? <><strong>{nuevas}</strong> {nuevas === 1 ? 'persona quedó inscrita ahora' : 'personas quedaron inscritas ahora'} (y recibieron su correo). </> : 'Todas las personas que pagaron ya estaban inscritas. '}{revisar_ ? <><strong>{revisar_}</strong> {revisar_ === 1 ? 'pago necesita' : 'pagos necesitan'} revisión a mano: usa «Inscribir alumno» dentro del evento.</> : ''}</>}
+          : <>Se revisaron <strong>{resultado.revisadas}</strong> {resultado.revisadas === 1 ? 'pago' : 'pagos'}. {nuevas ? <><strong>{nuevas}</strong> {nuevas === 1 ? 'persona quedó inscrita ahora' : 'personas quedaron inscritas ahora'} (y recibieron su correo). </> : 'Todas las personas que pagaron ya estaban inscritas. '}{revisar_ ? <><strong>{revisar_}</strong> {revisar_ === 1 ? 'pago necesita' : 'pagos necesitan'} revisión a mano: usa <strong>Inscribir alumno</strong> dentro del evento.</> : ''}</>}
       </p>
       {visibles.length > 0 && <div className="admin-tabla-contenedor"><table className="admin-tabla">
         <thead><tr><th>Fecha del pago</th><th>Correo</th><th>Compra en Stripe</th><th>Quedó inscrita en</th><th>Valor</th><th>Resultado</th></tr></thead>

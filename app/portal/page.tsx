@@ -6,7 +6,7 @@ import DescubreNivel from '@/components/reto/DescubreNivel';
 import { EnlaceDescarga } from '@/components/Rastreo';
 import ListaResenas from '@/components/resenas/ListaResenas';
 import { getContenido } from '@/lib/contenido';
-import { Enriquecido, Parrafos } from '@/lib/contenido/texto';
+import { Enriquecido, Parrafos , negrilla } from '@/lib/contenido/texto';
 import type { Seccion } from '@/lib/contenido/predeterminado';
 import { Icono } from '@/lib/iconos';
 import { getSesion } from '@/lib/sesion';
@@ -118,7 +118,7 @@ export default async function PortalPage() {
           <Link href={x.href} className="extra-card">
             <span className="extra-icon"><x.icono size={26} aria-hidden="true" /></span>
             <h3>{x.titulo}</h3>
-            <p>{x.texto}</p>
+            <p>{negrilla(x.texto)}</p>
             <span className="extra-go">{x.boton} <ArrowRight size={18} aria-hidden="true" /></span>
           </Link>
         </li>)}</ul>

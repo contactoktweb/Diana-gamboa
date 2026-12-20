@@ -75,7 +75,7 @@ export default async function RetoPage({ searchParams }: Props) {
   return <>
     <header className="admin-cabecera">
       <h1>Resultados del Reto</h1>
-      <p>Cada partida del «Reto de la Gráfica»: quién la hizo, su puntaje, su nivel y cómo le fue en cada tema.
+      <p>Cada partida del <strong>Reto de la Gráfica</strong>: quién la hizo, su puntaje, su nivel y cómo le fue en cada tema.
         Se guardan automáticamente, también las de los visitantes sin cuenta.</p>
     </header>
 

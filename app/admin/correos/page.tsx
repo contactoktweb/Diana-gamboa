@@ -6,6 +6,7 @@ import { envioPropio } from '@/lib/correo/enviar';
 import { getContenido } from '@/lib/contenido';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { urlDelSitio } from '@/lib/sitio';
+import { negrilla } from '@/lib/contenido/texto';
 
 export default async function CorreosPage() {
   const supabase = await supabaseServidor();
@@ -32,19 +33,19 @@ export default async function CorreosPage() {
 
     <section className="admin-panel">
       <h2>Alumnos que aceptan novedades</h2>
-      <p className="admin-nota">Solo puedes escribir con novedades a quienes marcaron esta opción al registrarse o en «Mi cuenta». Es independiente de la aceptación de los términos.</p>
+      <p className="admin-nota">Solo puedes escribir con novedades a quienes marcaron esta opción al registrarse o en <strong>Mi cuenta</strong>. Es independiente de la aceptación de los términos.</p>
       <p className="admin-gran-numero"><strong>{suscritos.length}</strong> {suscritos.length === 1 ? 'persona' : 'personas'}</p>
       <div className="admin-botones">
         <a className="btn btn-green btn-sm" href="/admin/exportar/novedades?formato=xlsx"><Download size={16} aria-hidden="true" /> Descargar lista (Excel)</a>
         <a className="btn btn-outline btn-sm" href="/admin/exportar/novedades?formato=csv"><Download size={16} aria-hidden="true" /> CSV (para Resend, Mailchimp, Brevo…)</a>
         {suscritos.length > 0 && <CopiarTexto texto={suscritos.map(s => s.correo).join(', ')} etiqueta="Copiar todos los correos" />}
       </div>
-      <p className="admin-nota">Consejo: al enviar a varias personas desde tu correo, pon las direcciones en «CCO» (copia oculta) para proteger su privacidad.</p>
+      <p className="admin-nota">Consejo: al enviar a varias personas desde tu correo, pon las direcciones en <strong>CCO</strong> (copia oculta) para proteger su privacidad.</p>
     </section>
 
     <section className="admin-panel">
       <h2>Correo de contacto de la web</h2>
-      <p>{g.correoContacto ? <>Los visitantes ven <strong>{g.correoContacto}</strong> en «Contacto».</> : 'Aún no hay un correo de contacto: «Contacto» lleva a Instagram.'}</p>
+      <p>{g.correoContacto ? <>Los visitantes ven <strong>{g.correoContacto}</strong> en <strong>Contacto</strong>.</> : <>Aún no hay un correo de contacto: <strong>Contacto</strong> lleva a Instagram.</>}</p>
       <Link href="/admin/contenido/global" className="btn btn-outline btn-sm">Cambiar el correo de contacto</Link>
     </section>
 
@@ -53,7 +54,7 @@ export default async function CorreosPage() {
       {!envioPropio && <p className="correos-estado es-pendiente"><CircleAlert size={20} aria-hidden="true" /> Resend aún no está configurado: por ahora los correos de registro y recuperación los envía Supabase con su diseño básico.</p>}
       <ul className="correos-lista">
         {correos.map(c => <li key={c.nombre}>
-          <div><h3>{c.nombre}</h3><p>{c.cuando}</p></div>
+          <div><h3>{c.nombre}</h3><p>{negrilla(c.cuando)}</p></div>
           <p className="correos-asunto"><span>Asunto:</span> {c.asunto}</p>
           <details>
             <summary>Ver el correo</summary>

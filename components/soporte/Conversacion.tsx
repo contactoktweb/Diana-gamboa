@@ -1,6 +1,7 @@
 import Hora from './Hora';
 import { Download } from 'lucide-react';
 import { SOLO_ADJUNTOS, type AdjuntoTicket, type AutorMensaje, type MensajeTicket } from '@/lib/soporte';
+import { negrilla } from '@/lib/contenido/texto';
 
 /**
  * Los mensajes de una consulta como un chat: los propios a la derecha.
@@ -14,7 +15,7 @@ export default function Conversacion({ mensajes, yo, nombreAlumno, adjuntos = {}
   return <ol className="soporte-chat" aria-label="Conversación">
     {mensajes.map(m => <li key={m.id} className={`soporte-mensaje ${m.autor === yo ? 'es-mio' : 'es-otro'} es-${m.autor}`}>
       <p className="soporte-mensaje-autor"><strong>{autor(m.autor)}</strong> · <Hora iso={m.creado_en} /></p>
-      {!(m.texto === SOLO_ADJUNTOS && adjuntos[m.id]?.length) && <p className="soporte-mensaje-texto">{m.texto}</p>}
+      {!(m.texto === SOLO_ADJUNTOS && adjuntos[m.id]?.length) && <p className="soporte-mensaje-texto">{negrilla(m.texto)}</p>}
       {!!adjuntos[m.id]?.length && <ul className="soporte-adjuntos" aria-label="Archivos adjuntos">
         {adjuntos[m.id].map(a => <li key={a.url}>
           {a.tipo === 'imagen'

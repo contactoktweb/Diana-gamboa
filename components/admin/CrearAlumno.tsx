@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { UserPlus } from 'lucide-react';
 import { crearAlumnoProvisional } from '@/app/admin/acciones';
+import { negrilla } from '@/lib/contenido/texto';
 
 /** Crea una cuenta con contraseña provisional y la envía por correo al alumno. */
 export default function CrearAlumno({ disponible }: { disponible: boolean }) {
@@ -28,7 +29,7 @@ export default function CrearAlumno({ disponible }: { disponible: boolean }) {
       <label className="editor-campo"><span className="editor-etiqueta">Correo</span><input name="correo" type="email" required disabled={!disponible} /></label>
       <label className="editor-campo"><span className="editor-etiqueta">Teléfono o WhatsApp (opcional)</span><input name="telefono" type="tel" placeholder="+57 300 123 4567" disabled={!disponible} /></label>
     </div>
-    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role="status">{mensaje.texto}</p>}
+    {mensaje && <p className={mensaje.ok ? 'auth-ok' : 'auth-error'} role="status">{negrilla(mensaje.texto)}</p>}
     <div className="admin-botones">
       <button className="btn btn-green btn-sm" disabled={!disponible || pendiente}>{pendiente ? 'Creando…' : 'Crear y enviar correo'}</button>
       <button type="button" className="btn btn-outline btn-sm" onClick={() => { setAbierto(false); setMensaje(null); }}>Cerrar</button>
