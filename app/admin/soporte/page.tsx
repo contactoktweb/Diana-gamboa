@@ -22,7 +22,7 @@ export default async function SoporteAdminPage({ searchParams }: { searchParams:
   if (!admin) return <p className="admin-vacio">Supabase no está conectado.</p>;
 
   const [lista, ...conteos] = await Promise.all([
-    admin.from('tickets').select('*').eq('estado', estado).order('actualizado_en', { ascending: estado === 'abierto' }).limit(200),
+    admin.from('tickets').select('*').eq('estado', estado).order('actualizado_en', { ascending: false }).limit(200),
     ...PESTANAS.map(p => admin.from('tickets').select('id', { count: 'exact', head: true }).eq('estado', p.estado)),
   ]);
   const sinTabla = faltaMigracion(lista.error);
