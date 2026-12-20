@@ -13,20 +13,23 @@ export const maxDuration = 60;
 
 /*
  * Entrada privada para revisar y responder el soporte sin abrir el panel (la usa la revisión automática de Claude).
- * Solo funciona si en Vercel existe la variable SOPORTE_AGENTE_CLAVE y la petición trae
- * la cabecera «Authorization: Bearer <esa clave>». Sin la variable, responde 401 siempre.
+ * Solo funciona con la cabecera «Authorization: Bearer <clave>», donde la clave es SOPORTE_AGENTE_CLAVE
+ * o la CRON_SECRET de Vercel. Sin ninguna de las dos variables, responde 401 siempre.
  *
  * GET  /api/soporte/agente?estado=abierto  → consultas con su conversación, compras y saldo del alumno.
  * POST /api/soporte/agente  { id, texto, cerrar? } → responde como soporte (el alumno recibe el correo de siempre).
  */
 
+function igual(a: string, b: string) {
+  return timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
+}
+
+/** Vale SOPORTE_AGENTE_CLAVE o la misma CRON_SECRET que ya usan los crons. */
 function autorizado(req: Request) {
-  const clave = process.env.SOPORTE_AGENTE_CLAVE ?? '';
-  if (clave.length < 24) return false;
   const llega = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  const a = createHash('sha256').update(llega).digest();
-  const b = createHash('sha256').update(clave).digest();
-  return timingSafeEqual(a, b);
+  if (!llega) return false;
+  const claves = [process.env.SOPORTE_AGENTE_CLAVE, process.env.CRON_SECRET].filter((c): c is string => Boolean(c && c.length >= 16));
+  return claves.some(c => igual(llega, c));
 }
 
 const NO = () => NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
