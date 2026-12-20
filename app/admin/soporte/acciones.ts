@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { errorBd, esId } from '@/lib/bd';
-import { MAX_MENSAJE, type AutorMensaje, type CategoriaTicket } from '@/lib/soporte';
+import { MAX_MENSAJE, SOLO_ADJUNTOS, type ArchivoPorSubir, type AutorMensaje, type CategoriaTicket } from '@/lib/soporte';
+import { guardarAdjuntos, prepararSubidas, rutasValidas, textoConAdjuntos } from '@/lib/soporte-adjuntos';
 import { avisarAlumno, tocaAvisar } from '@/lib/soporte-avisos';
 
 type Simple = { ok: true; aviso?: string } | { ok: false; error: string };
@@ -28,12 +29,20 @@ const datos = (t: Record<string, unknown>) => ({
   nombre: (t.nombre as string) ?? '', correo: t.correo as string,
 });
 
+/** Permisos para que el navegador suba fotos o videos antes de enviar la respuesta. */
+export async function prepararAdjuntosSoporte(archivos: ArchivoPorSubir[]) {
+  const s = await servidor();
+  if (!s?.admin) return SIN_PERMISO;
+  return prepararSubidas(s.admin, s.sesion.id, archivos);
+}
+
 /** Respuesta del soporte (y, si se pide, cierra la consulta). El alumno recibe un correo. */
-export async function responderSoporte(id: string, texto: string, cerrar = false): Promise<Simple> {
+export async function responderSoporte(id: string, texto: string, cerrar = false, adjuntos: string[] = []): Promise<Simple> {
   const s = await servidor();
   if (!s?.admin) return SIN_PERMISO;
   if (!esId(id)) return { ok: false, error: 'Consulta no válida.' };
-  const limpio = mensaje(texto);
+  const rutas = rutasValidas(s.sesion.id, adjuntos);
+  const limpio = mensaje(texto) || (rutas.length ? SOLO_ADJUNTOS : '');
   if (!limpio) return { ok: false, error: 'Escribe la respuesta.' };
   const { data: t, error: e1 } = await s.admin.from('tickets').select('*').eq('id', id).maybeSingle();
   if (e1) return { ok: false, error: errorBd(e1) };
@@ -41,16 +50,18 @@ export async function responderSoporte(id: string, texto: string, cerrar = false
   if (t.estado === 'cerrado') return { ok: false, error: 'La consulta está cerrada. Reábrela para escribir.' };
 
   const { data: anteriores } = await s.admin.from('tickets_mensajes').select('autor, creado_en').eq('ticket_id', id).order('creado_en', { ascending: false }).limit(1);
-  const { error: e2 } = await s.admin.from('tickets_mensajes').insert({ ticket_id: id, autor: 'soporte', autor_id: s.sesion.id, texto: limpio });
-  if (e2) return { ok: false, error: errorBd(e2) };
+  const { data: m, error: e2 } = await s.admin.from('tickets_mensajes').insert({ ticket_id: id, autor: 'soporte', autor_id: s.sesion.id, texto: limpio }).select('id').single();
+  if (e2 || !m) return { ok: false, error: errorBd(e2 ?? {}) };
+  const n = await guardarAdjuntos(s.admin, id, m.id as string, rutas);
   const ahora = new Date().toISOString();
   await s.admin.from('tickets').update(cerrar ? { estado: 'cerrado', cerrado_en: ahora, actualizado_en: ahora } : { estado: 'respondido', actualizado_en: ahora }).eq('id', id);
 
   let aviso = cerrar ? 'Respuesta enviada y consulta cerrada.' : 'Respuesta enviada.';
   if (cerrar || tocaAvisar((anteriores ?? []) as { autor: AutorMensaje; creado_en: string }[], 'soporte')) {
-    try { await avisarAlumno(datos(t), limpio, cerrar); aviso += ' Le avisamos por correo.'; }
+    try { await avisarAlumno(datos(t), (textoConAdjuntos(limpio === SOLO_ADJUNTOS ? '' : limpio, n).trim() || limpio), cerrar); aviso += ' Le avisamos por correo.'; }
     catch (e) { console.error('Aviso de soporte no enviado', e); aviso += ' Ojo: el correo de aviso no salió (lo verá al entrar a su portal).'; }
   } else aviso += ' (Ya tenía un correo de aviso de hace un momento: lo verá todo junto.)';
+  if (n < rutas.length) aviso += ` Ojo: ${rutas.length - n} archivo(s) no se pudieron guardar.`;
   refrescar(id);
   return { ok: true, aviso };
 }
