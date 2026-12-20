@@ -9,8 +9,8 @@ import { envioPropio } from '@/lib/correo/enviar';
 import { metaPagina, SITIO } from '@/lib/seo';
 import { negrilla } from '@/lib/contenido/texto';
 
-const TITULO = 'Crea tu cuenta gratis y aprende a leer el mercado | Diana Gamboa';
-const DESCRIPCION = 'Regístrate gratis en la academia de Diana Gamboa, sin tarjeta: clases en video desde cero, ruta de aprendizaje, biblioteca de recursos y lives para leer el mercado.';
+const TITULO = 'Cuenta gratis para aprender a leer el mercado | Diana Gamboa';
+const DESCRIPCION = 'Regístrate gratis y sin tarjeta en la academia de Diana Gamboa: clases en video desde cero, ruta de aprendizaje, recursos y lives para leer el mercado.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();

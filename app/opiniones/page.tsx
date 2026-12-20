@@ -12,7 +12,7 @@ import { MAX_ADJUNTOS, MAX_MB_ADJUNTO, resenasAprobadas } from '@/lib/resenas';
 import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/opiniones', 'Opiniones sobre Diana Gamboa: reseñas reales de sus alumnos',
-  'Lee las opiniones de quienes tomaron las clases en vivo, las clases privadas y los talleres de Diana Gamboa. Solo opinan alumnos que participaron, con estrellas y comentario.');
+  'Opiniones reales de quienes tomaron las clases en vivo, privadas y talleres de Diana Gamboa: solo opinan quienes participaron, con estrellas y comentario.');
 export const dynamic = 'force-dynamic';
 
 /** Preguntas frecuentes (AEO): describen cómo funcionan de verdad las reseñas y se muestran tal cual en la página. */

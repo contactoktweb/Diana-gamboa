@@ -11,7 +11,7 @@ import { CATEGORIAS, NIVELES, RETOS, TOTAL_PUNTOS } from '@/data/reto';
 import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/reto', 'El Reto de la Gráfica: prueba gratis de lectura del mercado',
-  'Mide gratis y sin registro qué tanto sabes leer una gráfica: cinco retos visuales de Diana Gamboa sobre velas, tendencias, niveles y medias móviles, con puntaje y nivel.');
+  'Prueba gratis y sin registro qué tanto sabes leer una gráfica: 5 retos de Diana Gamboa sobre velas, tendencias, niveles y medias móviles, con puntaje.');
 
 const RESPUESTA = `El Reto de la Gráfica es un ejercicio gratuito de Diana Gamboa para saber cuánto sabes leer una gráfica de precios. Respondes cinco retos visuales sin registrarte y al final ves tu puntaje sobre ${TOTAL_PUNTOS}, tu nivel, lo que ya reconoces, lo que conviene practicar y la clase con la que te recomienda empezar.`;
 

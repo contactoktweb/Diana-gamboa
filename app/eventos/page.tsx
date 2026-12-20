@@ -13,7 +13,7 @@ import { PREGUNTAS } from '@/lib/eventos/preguntas';
 import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo con Diana Gamboa: fechas y cupos',
-  'Próximos talleres en vivo de Diana Gamboa para aprender a leer el mercado. Mira fechas y cupos, crea tu cuenta gratis y entra a la clase desde la web, sin instalar nada.');
+  'Talleres en vivo de Diana Gamboa para aprender a leer el mercado: mira fechas y cupos, crea tu cuenta gratis y entra a la clase desde la web, sin instalar.');
 export const dynamic = 'force-dynamic';
 
 const RESPUESTA = 'Los eventos de Diana Gamboa son clases y talleres en vivo para aprender a leer el mercado. Eliges un evento con cupos disponibles, creas tu cuenta gratuita, pagas de forma segura con Stripe y el día de la clase entras desde la web, sin instalar nada. Los cupos son limitados.';
