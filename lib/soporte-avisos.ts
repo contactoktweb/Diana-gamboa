@@ -39,15 +39,18 @@ export function tocaAvisar(anteriores: { autor: AutorMensaje; creado_en: string 
 export async function avisarAdministracion(t: DatosTicket, texto: string, nueva: boolean) {
   const sitio = await urlDelSitio();
   const quien = t.nombre || t.correo;
+  // El mensaje va en el asunto y en la vista previa: así se lee completo desde la notificación del celular.
+  const plano = texto.replace(/\s+/g, ' ').trim();
+  const corto = (s: string, max: number) => s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
   const correo = correoGenerico({
     sitio,
-    asunto: `${nueva ? '' : 'Re: '}Soporte #${t.numero}: ${t.asunto}`,
-    previa: `${quien} ${nueva ? 'abrió una consulta' : 'escribió en su consulta'}.`,
+    asunto: `#${t.numero} ${quien}: ${corto(plano || t.asunto, 140)}`,
+    previa: corto(plano || t.asunto, 300),
     etiqueta: `Soporte · ${CATEGORIAS_TICKET[t.categoria]}`,
-    titulo: nueva ? 'Nueva consulta de soporte' : 'Nuevo mensaje en soporte',
+    titulo: `${quien} ${nueva ? 'escribió' : 'volvió a escribir'}:`,
     parrafos: [
-      `<strong>${esc(t.nombre || 'Un alumno')}</strong> (${esc(t.correo)}) ${nueva ? 'abrió la consulta' : 'escribió en la consulta'} <strong>#${t.numero} · ${esc(t.asunto)}</strong>:`,
       cita(texto),
+      `${nueva ? 'Consulta nueva' : 'Consulta'} <strong>#${t.numero} · ${esc(t.asunto)}</strong> · ${esc(t.nombre || 'Alumno')} (${esc(t.correo)}).`,
     ],
     boton: { texto: 'Responder', enlace: `${sitio}/admin/soporte/${t.id}` },
     nota: 'Responde desde la administración: el alumno recibe tu respuesta por correo y la ve en su portal.',
