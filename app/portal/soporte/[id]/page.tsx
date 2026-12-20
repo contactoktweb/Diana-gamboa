@@ -9,6 +9,7 @@ import Hora from '@/components/soporte/Hora';
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { esId } from '@/lib/bd';
+import { adjuntosDeTicket } from '@/lib/soporte-adjuntos';
 import { CATEGORIAS_TICKET, ESTADO_TICKET_ALUMNO, type MensajeTicket, type Ticket } from '@/lib/soporte';
 
 export const metadata: Metadata = { title: 'Consulta de soporte | Portal del Alumno' };
@@ -28,6 +29,7 @@ export default async function TicketPage({ params, searchParams }: Props) {
   const ticket = t as Ticket;
   const { data: m } = await admin.from('tickets_mensajes').select('id, autor, texto, creado_en').eq('ticket_id', id).order('creado_en');
   const mensajes = (m ?? []) as MensajeTicket[];
+  const adjuntos = await adjuntosDeTicket(admin, id);
   const cerrado = ticket.estado === 'cerrado';
 
   return <>
@@ -48,7 +50,7 @@ export default async function TicketPage({ params, searchParams }: Props) {
 
     <div className="wrap lesson-body soporte-portal">
       {q.nueva === '1' && !cerrado && <p className="auth-ok" role="status"><CheckCircle2 size={18} aria-hidden="true" /> Recibimos tu consulta. Te avisaremos por correo cuando respondamos (revisa también la carpeta de spam).</p>}
-      <Conversacion mensajes={mensajes} yo="alumno" nombreAlumno={ticket.nombre} />
+      <Conversacion mensajes={mensajes} yo="alumno" nombreAlumno={ticket.nombre} adjuntos={adjuntos} />
       {cerrado
         ? <div className="soporte-cerrado" role="status">
           <p><Lock size={18} aria-hidden="true" /> Esta consulta se cerró{ticket.cerrado_en ? <> el <Hora iso={ticket.cerrado_en} /></> : ''}: el chat queda solo para leer.</p>

@@ -1457,6 +1457,23 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .soporte-compras small{color:var(--muted)}
 .soporte-tabla td[data-titulo="Consulta"] a{text-decoration:none}
 .soporte-tabla td[data-titulo="Consulta"] a:hover{text-decoration:underline}
+.soporte-adjuntar{display:grid;gap:10px;justify-items:start}
+.soporte-adjuntar-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.soporte-adjuntar-boton{min-height:52px;font-size:1.05rem;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.soporte-adjuntar-input:focus-visible+.soporte-adjuntar-boton{outline:3px solid var(--gold);outline-offset:2px}
+.soporte-adjuntar-boton.es-deshabilitado{opacity:.5;cursor:not-allowed}
+.soporte-adjuntar-ayuda{color:var(--muted);font-size:.92rem;line-height:1.45}
+.soporte-adjuntar-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%}
+.soporte-adjuntar-lista li{display:flex;align-items:center;gap:12px;padding:8px 10px;background:var(--cream);border:1px solid var(--line);border-radius:14px}
+.soporte-adjuntar-lista img,.soporte-adjuntar-icono{flex:none;width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--white)}
+.soporte-adjuntar-icono{display:grid;place-items:center;color:var(--green-700);border:1px solid var(--line)}
+.soporte-adjuntar-nombre{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere;font-size:.95rem;color:var(--ink)}
+.soporte-adjuntar-nombre small{color:var(--muted);font-size:.85rem}
+.soporte-adjuntos{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.soporte-adjuntos li{display:grid;gap:6px;justify-items:start}
+.soporte-adjuntos img,.soporte-adjuntos video{display:block;max-width:100%;width:auto;max-height:360px;border-radius:12px;border:1px solid var(--line);background:#0b1f18}
+.soporte-adjuntos video{width:100%}
+.soporte-adjunto-abrir{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--green-900)}
 .dar-credito{margin:0}
 .admin-seccion{margin-top:28px}
 .admin-seccion h2{font-size:1.3rem;margin-bottom:12px}

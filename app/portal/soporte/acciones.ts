@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { errorBd, esId, faltaMigracion } from '@/lib/bd';
-import { esCategoria, MAX_MENSAJE, MAX_TICKETS_ABIERTOS, type AutorMensaje } from '@/lib/soporte';
+import { esCategoria, MAX_MENSAJE, MAX_TICKETS_ABIERTOS, SOLO_ADJUNTOS, type ArchivoPorSubir, type AutorMensaje } from '@/lib/soporte';
+import { guardarAdjuntos, prepararSubidas, rutasValidas, textoConAdjuntos } from '@/lib/soporte-adjuntos';
 import { avisarAdministracion, tocaAvisar } from '@/lib/soporte-avisos';
 
 type Simple = { ok: true; aviso?: string } | { ok: false; error: string };
@@ -20,8 +21,16 @@ function refrescar(id?: string) {
   revalidatePath('/admin/soporte', 'layout');
 }
 
+/** Permisos para que el navegador suba fotos o videos antes de enviar el mensaje. */
+export async function prepararAdjuntos(archivos: ArchivoPorSubir[]) {
+  const sesion = await getSesion();
+  const admin = supabaseAdmin();
+  if (!sesion || !admin) return SIN_SESION;
+  return prepararSubidas(admin, sesion.id, archivos);
+}
+
 /** Abre una consulta de soporte con su primer mensaje y avisa a la administración por correo. */
-export async function crearTicket(d: { asunto: string; categoria: string; texto: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+export async function crearTicket(d: { asunto: string; categoria: string; texto: string; adjuntos?: string[] }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const sesion = await getSesion();
   const admin = supabaseAdmin();
   if (!sesion || !admin) return SIN_SESION;
@@ -39,24 +48,26 @@ export async function crearTicket(d: { asunto: string; categoria: string; texto:
   const correo = (sesion.perfil?.correo || sesion.correo).toLowerCase();
   const { data: t, error: e2 } = await admin.from('tickets').insert({ usuario_id: sesion.id, correo, nombre, asunto, categoria }).select('id, numero').single();
   if (e2 || !t) return { ok: false, error: error(e2 ?? {}) };
-  const { error: e3 } = await admin.from('tickets_mensajes').insert({ ticket_id: t.id, autor: 'alumno', autor_id: sesion.id, texto });
-  if (e3) {
+  const { data: m, error: e3 } = await admin.from('tickets_mensajes').insert({ ticket_id: t.id, autor: 'alumno', autor_id: sesion.id, texto }).select('id').single();
+  if (e3 || !m) {
     await admin.from('tickets').delete().eq('id', t.id);
-    return { ok: false, error: error(e3) };
+    return { ok: false, error: error(e3 ?? {}) };
   }
-  try { await avisarAdministracion({ id: t.id as string, numero: Number(t.numero), asunto, categoria, nombre, correo }, texto, true); }
+  const adjuntos = await guardarAdjuntos(admin, t.id as string, m.id as string, rutasValidas(sesion.id, d.adjuntos));
+  try { await avisarAdministracion({ id: t.id as string, numero: Number(t.numero), asunto, categoria, nombre, correo }, textoConAdjuntos(texto, adjuntos), true); }
   catch (e) { console.error('Aviso de soporte no enviado', e); }
   refrescar();
   return { ok: true, id: t.id as string };
 }
 
 /** Mensaje del alumno en su consulta. Avisa a la administración (una vez por turno). */
-export async function responderTicket(id: string, texto: string): Promise<Simple> {
+export async function responderTicket(id: string, texto: string, adjuntos: string[] = []): Promise<Simple> {
   const sesion = await getSesion();
   const admin = supabaseAdmin();
   if (!sesion || !admin) return SIN_SESION;
   if (!esId(id)) return { ok: false, error: 'Consulta no válida.' };
-  const limpio = mensaje(texto);
+  const rutas = rutasValidas(sesion.id, adjuntos);
+  const limpio = mensaje(texto) || (rutas.length ? SOLO_ADJUNTOS : '');
   if (!limpio) return { ok: false, error: 'Escribe tu mensaje.' };
 
   const { data: t, error: e1 } = await admin.from('tickets').select('*').eq('id', id).eq('usuario_id', sesion.id).maybeSingle();
@@ -70,14 +81,16 @@ export async function responderTicket(id: string, texto: string): Promise<Simple
   const recientes = previos.filter(m => m.autor === 'alumno' && Date.now() - new Date(m.creado_en).getTime() < 10 * 60000);
   if (recientes.length >= 5) return { ok: false, error: 'Enviaste varios mensajes seguidos. Espera unos minutos: ya los recibimos.' };
 
-  const { error: e2 } = await admin.from('tickets_mensajes').insert({ ticket_id: id, autor: 'alumno', autor_id: sesion.id, texto: limpio });
-  if (e2) return { ok: false, error: error(e2) };
+  const { data: m, error: e2 } = await admin.from('tickets_mensajes').insert({ ticket_id: id, autor: 'alumno', autor_id: sesion.id, texto: limpio }).select('id').single();
+  if (e2 || !m) return { ok: false, error: error(e2 ?? {}) };
+  const n = await guardarAdjuntos(admin, id, m.id as string, rutas);
   await admin.from('tickets').update({ estado: 'abierto', actualizado_en: new Date().toISOString() }).eq('id', id);
   if (tocaAvisar(previos, 'alumno')) {
-    try { await avisarAdministracion({ id, numero: Number(t.numero), asunto: t.asunto as string, categoria: t.categoria, nombre: (t.nombre as string) ?? '', correo: t.correo as string }, limpio, false); }
+    try { await avisarAdministracion({ id, numero: Number(t.numero), asunto: t.asunto as string, categoria: t.categoria, nombre: (t.nombre as string) ?? '', correo: t.correo as string }, (textoConAdjuntos(limpio === SOLO_ADJUNTOS ? '' : limpio, n).trim() || limpio), false); }
     catch (e) { console.error('Aviso de soporte no enviado', e); }
   }
   refrescar(id);
+  if (n < rutas.length) return { ok: true, aviso: `Enviado, pero ${rutas.length - n === 1 ? 'un archivo no se pudo guardar' : 'algunos archivos no se pudieron guardar'}. Vuelve a adjuntarlo en otro mensaje.` };
   return { ok: true, aviso: 'Enviado. Te avisaremos por correo cuando respondamos.' };
 }
 

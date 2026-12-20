@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Mail, MessageCircle } from 'lucide-react';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { esId } from '@/lib/bd';
+import { adjuntosDeTicket } from '@/lib/soporte-adjuntos';
 import { saldoDe } from '@/lib/creditos';
 import { precioTexto } from '@/lib/eventos/formato';
 import { enlaceWhatsApp } from '@/lib/telefono';
@@ -32,12 +33,13 @@ export default async function TicketAdminPage({ params }: { params: Promise<{ id
   const ticket = t as Ticket;
   const usuario = ticket.usuario_id;
 
-  const [{ data: m }, { data: perfil }, saldo, inscripciones, compras] = await Promise.all([
+  const [{ data: m }, { data: perfil }, saldo, inscripciones, compras, adjuntos] = await Promise.all([
     admin.from('tickets_mensajes').select('id, autor, texto, creado_en').eq('ticket_id', id).order('creado_en'),
     usuario ? admin.from('perfiles').select('*').eq('id', usuario).maybeSingle() : Promise.resolve({ data: null }),
     usuario ? saldoDe(usuario) : 0,
     usuario ? admin.from('inscripciones').select('id, evento_id, estado, monto_centavos, creado_en').eq('usuario_id', usuario).in('estado', ['pagada', 'verificacion', 'reembolsada']).order('creado_en', { ascending: false }).limit(8).then(r => r.data ?? []) : [],
     usuario ? admin.from('compras_talleres').select('id, taller_id, estado, monto_centavos, credito_centavos, creado_en').eq('usuario_id', usuario).in('estado', ['pagada', 'reembolsada']).order('creado_en', { ascending: false }).limit(8).then(r => r.data ?? []) : [],
+    adjuntosDeTicket(admin, id),
   ]);
   const mensajes = (m ?? []) as MensajeTicket[];
   const telefono = (perfil?.telefono as string | null | undefined) ?? null;
@@ -67,7 +69,7 @@ export default async function TicketAdminPage({ params }: { params: Promise<{ id
 
     <div className="soporte-admin">
       <div className="soporte-admin-chat">
-        <Conversacion mensajes={mensajes} yo="soporte" nombreAlumno={ticket.nombre} />
+        <Conversacion mensajes={mensajes} yo="soporte" nombreAlumno={ticket.nombre} adjuntos={adjuntos} />
         <ResponderSoporte ticketId={ticket.id} cerrado={ticket.estado === 'cerrado'} />
       </div>
 
