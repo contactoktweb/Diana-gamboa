@@ -47,6 +47,6 @@ export default function NuevoTicket({ categoria: inicial = 'otro', asunto: asunt
     <ElegirAdjuntos archivos={archivos} onChange={setArchivos} onError={setError} deshabilitado={pendiente} />
     {error && <p className="auth-error" role="alert">{error}</p>}
     <button className="btn btn-green" disabled={pendiente}><Send size={18} aria-hidden="true" /> {pendiente ? progreso || 'Enviando…' : 'Enviar consulta'}</button>
-    <p className="evento-nota">Te respondemos aquí mismo y te avisamos por correo cada vez que haya una respuesta.</p>
+    <p className="evento-nota"><strong>La respuesta puede tardar desde unos minutos hasta 2 días.</strong> Te respondemos aquí mismo y te avisamos por correo cada vez que haya una respuesta.</p>
   </form>;
 }

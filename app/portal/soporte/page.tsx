@@ -36,7 +36,7 @@ export default async function SoportePage({ searchParams }: { searchParams: Prom
           <span aria-current="page">Soporte</span>
         </nav>
         <div className="lesson-title"><div><p className="eyebrow"><LifeBuoy size={14} aria-hidden="true" /> Estamos para ayudarte</p><h1>Soporte técnico</h1></div></div>
-        <p className="lead-sm">¿Algo no funciona, tienes una duda con un pago o no pudiste entrar a una clase? Escríbenos: te respondemos aquí y te avisamos por correo.</p>
+        <p className="lead-sm">¿Algo no funciona, tienes una duda con un pago o no pudiste entrar a una clase? Escríbenos: te respondemos aquí y te avisamos por correo. La respuesta puede tardar desde unos minutos hasta 2 días. Este espacio es para problemas técnicos; las preguntas de trading se resuelven en las clases, los lives y los talleres.</p>
       </div>
     </section>
 
