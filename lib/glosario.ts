@@ -45,3 +45,13 @@ export const GLOSARIO: GrupoGlosario[] = [
 ];
 
 export const TERMINOS = GLOSARIO.flatMap(g => g.terminos);
+
+/** Preguntas frecuentes de /glosario (AEO), también en llms.txt: respuesta directa que se entiende sola, coherente con las definiciones de arriba. */
+export const PREGUNTAS_GLOSARIO = [
+  { pregunta: '¿Cuál es la diferencia entre un call y un put?', respuesta: 'Un call da el derecho a comprar un activo a un precio fijo y un put da el derecho a venderlo, en ambos casos hasta el vencimiento. En general, quien compra un call busca que el precio suba y quien compra un put, que baje. Ambos pueden vencer sin valor, y entonces se pierde toda la prima pagada.' },
+  { pregunta: '¿Cuál es la diferencia entre soporte y resistencia?', respuesta: 'Un soporte es una zona donde las caídas del precio se han detenido antes, como un piso; una resistencia es una zona donde las subidas se han frenado, como un techo. Ninguna es una garantía: ambas pueden romperse, y una resistencia superada con fuerza a veces pasa a funcionar como soporte.' },
+  { pregunta: '¿Cómo se lee una vela japonesa?', respuesta: 'Una vela japonesa se lee mirando su cuerpo, su color y sus mechas. El cuerpo va del precio de apertura al de cierre; el color suele ser verde si cerró más arriba de donde abrió y rojo si cerró más abajo; las mechas marcan el precio más alto y el más bajo de ese periodo.' },
+  { pregunta: '¿Cuál es la diferencia entre una acción y una opción?', respuesta: 'Una acción es una parte de la propiedad de una empresa y no tiene fecha de vencimiento. Una opción es un contrato sobre un activo, como esas acciones: da el derecho a comprarlo o venderlo a un precio fijo hasta una fecha. Quien compra una opción no es socio de la empresa y puede perder toda la prima.' },
+  { pregunta: '¿Cuál es la diferencia entre el strike y la prima de una opción?', respuesta: 'El strike es el precio fijo al que la opción permite comprar o vender el activo; la prima es lo que se paga por tener ese derecho. El strike no cambia hasta el vencimiento, mientras que la prima se mueve con el mercado: depende, entre otras cosas, del precio del activo y del tiempo que queda.' },
+  { pregunta: '¿Qué términos de trading conviene aprender primero?', respuesta: 'Conviene empezar por los términos que explican la gráfica: vela, temporalidad, tendencia, soporte, resistencia, media móvil y volumen. Con esa base se entiende qué está haciendo el precio. Después vienen las palabras de opciones, como call, put, strike, vencimiento y prima, que son contratos con reglas propias y con riesgo de pérdida.' },
+];

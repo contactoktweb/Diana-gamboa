@@ -7,12 +7,12 @@ import JsonLd from '@/components/JsonLd';
 import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
-import { GLOSARIO, TERMINOS } from '@/lib/glosario';
+import { GLOSARIO, PREGUNTAS_GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
 import { negrilla } from '@/lib/contenido/texto';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Qué es el trading, una acción, una vela, una tendencia, un soporte, un call o un put: definiciones claras con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Qué es una acción, una vela o un soporte y qué diferencia hay entre un call y un put: definiciones de trading claras y con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();
@@ -25,11 +25,14 @@ export default async function GlosarioPage() {
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
     <SiteHeader />
-    <JsonLd datos={{
+    <JsonLd datos={[{
       '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': `${url}#glosario`, name: TITULO, description: DESCRIPCION, url, inLanguage: 'es',
       author: { '@id': `${SITIO}/#diana` }, publisher: { '@id': `${SITIO}/#academia` },
       hasDefinedTerm: TERMINOS.map(t => ({ '@type': 'DefinedTerm', '@id': `${url}#${t.id}`, name: t.termino, description: t.definicion, url: `${url}#${t.id}`, inDefinedTermSet: `${url}#glosario` })),
-    }} />
+    }, {
+      '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#preguntas-frecuentes`, inLanguage: 'es', author: { '@id': `${SITIO}/#diana` },
+      mainEntity: PREGUNTAS_GLOSARIO.map(p => ({ '@type': 'Question', name: p.pregunta, acceptedAnswer: { '@type': 'Answer', text: p.respuesta } })),
+    }]} />
     <main id="contenido">
       <section className="story-hero glosario-hero">
         <div className="wrap glosario-hero-copy">
@@ -38,7 +41,7 @@ export default async function GlosarioPage() {
           <h1>{TITULO}</h1>
           <p className="lead">Las palabras básicas del trading para leer una gráfica y entender las opciones, explicadas en una o dos frases y con un ejemplo. Por <Link href="/sobre-diana">{g.nombreSitio}</Link>.</p>
           <nav className="glosario-indice" aria-label="Términos del glosario">
-            <ul>{TERMINOS.map(t => <li key={t.id}><a href={`#${t.id}`}>{t.termino}</a></li>)}</ul>
+            <ul>{TERMINOS.map(t => <li key={t.id}><a href={`#${t.id}`}>{t.termino}</a></li>)}<li><a href="#preguntas-frecuentes">Preguntas frecuentes</a></li></ul>
           </nav>
         </div>
       </section>
@@ -55,6 +58,13 @@ export default async function GlosarioPage() {
             </div>)}
           </div>
         </section>)}
+        <section id="preguntas-frecuentes" aria-labelledby="glosario-faq-titulo" className="glosario-grupo">
+          <h2 id="glosario-faq-titulo">Preguntas frecuentes sobre los términos del mercado</h2>
+          <p className="glosario-intro">Las palabras que más se confunden al empezar, comparadas en pocas líneas. Respuestas de <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora.</p>
+          <div className="faq-lista glosario-lista">
+            {PREGUNTAS_GLOSARIO.map(p => <div key={p.pregunta} className="faq-item"><h3>{p.pregunta}</h3><p>{p.respuesta}</p></div>)}
+          </div>
+        </section>
         <p className="glosario-aviso">{g.avisoEducativo} Los ejemplos son ilustrativos y no son recomendaciones de compra o venta.</p>
       </article>
 

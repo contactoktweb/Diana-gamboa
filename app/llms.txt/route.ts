@@ -3,7 +3,7 @@ import { eventosPublicos } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 import { PREGUNTAS as PREGUNTAS_EVENTOS } from '@/lib/eventos/preguntas';
 import { SITIO } from '@/lib/seo';
-import { GLOSARIO } from '@/lib/glosario';
+import { GLOSARIO, PREGUNTAS_GLOSARIO } from '@/lib/glosario';
 
 export const revalidate = 3600;
 
@@ -41,6 +41,10 @@ ${plano(p.respuesta)}`).join('\n\n')}
 
 ` : ''}## Glosario del idioma del mercado (educativo)
 ${GLOSARIO.flatMap(gr => gr.terminos).map(t => `- **${t.termino}** (${SITIO}/glosario#${t.id}): ${t.definicion}`).join('\n')}
+
+## Preguntas frecuentes sobre los términos del mercado
+${PREGUNTAS_GLOSARIO.map(p => `### ${p.pregunta}
+${p.respuesta}`).join('\n\n')}
 
 ## Eventos
 ${eventos.length ? eventos.map(e => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`).join('\n') : '- No hay eventos publicados en este momento.'}
