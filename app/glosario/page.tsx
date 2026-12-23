@@ -12,7 +12,7 @@ import { metaPagina, SITIO } from '@/lib/seo';
 import { negrilla } from '@/lib/contenido/texto';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Qué es una acción, una vela o un soporte y qué diferencia hay entre un call y un put: definiciones de trading claras y con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Qué es una vela, un soporte, un call o un put y qué son las griegas de las opciones: definiciones de trading claras y con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();

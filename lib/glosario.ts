@@ -1,5 +1,6 @@
 /** Glosario «El idioma del mercado»: términos básicos con definición directa y un ejemplo corto (contenido educativo). */
-export type Termino = { id: string; termino: string; definicion: string; ejemplo: string };
+/** «claves»: palabras que delatan el término dentro de un texto (si faltan, se usa el id). */
+export type Termino = { id: string; termino: string; definicion: string; ejemplo: string; claves?: string[] };
 export type GrupoGlosario = { id: string; titulo: string; intro: string; terminos: Termino[] };
 
 export const GLOSARIO: GrupoGlosario[] = [
@@ -42,9 +43,31 @@ export const GLOSARIO: GrupoGlosario[] = [
       { id: 'prima', termino: 'Prima', definicion: 'La prima es el precio que se paga por comprar una opción. Para quien compra la opción, es la pérdida máxima posible; para quien la vende, es lo que recibe a cambio de asumir la obligación.', ejemplo: 'Si un call cotiza a 2 dólares y el contrato representa 100 acciones, la prima total es de 200 dólares.' },
     ],
   },
+  {
+    id: 'comparar-contratos',
+    titulo: 'Términos para comparar contratos de opciones',
+    intro: 'Dos contratos sobre la misma acción pueden comportarse de forma muy distinta. Estas palabras explican por qué.',
+    terminos: [
+      { id: 'dinero', termino: 'Dentro, en o fuera del dinero (ITM, ATM, OTM)', definicion: 'Dentro, en o fuera del dinero indica dónde está el strike de una opción frente al precio actual del activo. Dentro (ITM), ejercerla ya tendría valor; en el dinero (ATM), el strike está muy cerca del precio; fuera (OTM), ejercerla todavía no tendría valor.', ejemplo: 'Con la acción a 100 dólares, un call con strike de 90 está dentro del dinero, uno de 100 está en el dinero y uno de 110 está fuera del dinero. En un put es al revés.', claves: ['dentro del dinero', 'en el dinero', 'fuera del dinero', 'ITM', 'ATM', 'OTM'] },
+      { id: 'spread', termino: 'Spread (bid y ask)', definicion: 'El spread es la diferencia entre el bid, el precio más alto que alguien ofrece por comprar, y el ask, el precio más bajo al que alguien acepta vender. Cuanto más amplio es, más cuesta entrar y salir de un contrato.', ejemplo: 'Si una opción tiene bid de 1,90 y ask de 2,10 dólares, el spread es de 0,20 dólares: unos 20 dólares por un contrato de 100 acciones.', claves: ['spread', 'bid'] },
+      { id: 'open-interest', termino: 'Open interest (interés abierto)', definicion: 'El open interest es la cantidad de contratos de una opción que siguen abiertos, es decir, que no se han cerrado, ejercido ni vencido. Junto con el volumen, ayuda a saber si un contrato tiene liquidez.', ejemplo: 'El volumen cuenta los contratos negociados hoy; el open interest, los que siguen abiertos. Un contrato con muy poco de ambos puede ser difícil de vender a un precio razonable.', claves: ['open interest', 'interés abierto'] },
+      { id: 'griegas', termino: 'Griegas', definicion: 'Las griegas son medidas que estiman cuánto puede cambiar el precio de una opción cuando cambia uno de los factores que la afectan. Las más usadas son delta (precio del activo), gamma (cambio del delta), theta (tiempo) y vega (volatilidad).', ejemplo: 'Dos calls sobre la misma acción pueden tener griegas muy distintas: uno reacciona más al movimiento y otro pierde valor más rápido con el tiempo.', claves: ['griegas', 'delta', 'theta'] },
+      { id: 'delta', termino: 'Delta', definicion: 'El delta estima cuánto podría cambiar el precio de una opción cuando el activo se mueve un dólar, si lo demás sigue igual. En un call va de 0 a 1 y en un put, de 0 a -1.', ejemplo: 'Si un call tiene delta de 0,50 y la acción sube un dólar, su precio podría subir unos 0,50 dólares por acción: cerca de 50 dólares por contrato.' },
+      { id: 'theta', termino: 'Theta', definicion: 'El theta estima cuánto valor podría perder una opción con cada día que pasa, si lo demás sigue igual. Suele acelerarse al acercarse el vencimiento, sobre todo en opciones en el dinero.', ejemplo: 'Un theta de -0,05 indica que la opción podría perder unos 0,05 dólares por acción al día: cerca de 5 dólares por contrato.' },
+      { id: 'volatilidad-implicita', termino: 'Volatilidad implícita', definicion: 'La volatilidad implícita es el tamaño del movimiento que el mercado espera del activo, deducido del precio de sus opciones. No dice hacia dónde irá el precio; cuando sube, las opciones suelen encarecerse, y cuando baja, abaratarse.', ejemplo: 'Antes de que una empresa publique resultados, la volatilidad implícita suele subir; después del anuncio suele caer, y la opción puede perder valor aunque la acción se mueva poco.', claves: ['volatilidad'] },
+    ],
+  },
 ];
 
 export const TERMINOS = GLOSARIO.flatMap(g => g.terminos);
+
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Términos del glosario que aparecen en un texto (por ejemplo, el de un taller), para enlazarlos desde esa página. */
+export function terminosEnTexto(texto: string): Termino[] {
+  const t = sinTildes(texto);
+  return TERMINOS.filter(x => (x.claves ?? [x.id.replace(/-/g, ' ')]).some(c => new RegExp(`\\b${sinTildes(c)}(s|es)?\\b`).test(t)));
+}
 
 /** Preguntas frecuentes de /glosario (AEO), también en llms.txt: respuesta directa que se entiende sola, coherente con las definiciones de arriba. */
 export const PREGUNTAS_GLOSARIO = [
@@ -53,5 +76,8 @@ export const PREGUNTAS_GLOSARIO = [
   { pregunta: '¿Cómo se lee una vela japonesa?', respuesta: 'Una vela japonesa se lee mirando su cuerpo, su color y sus mechas. El cuerpo va del precio de apertura al de cierre; el color suele ser verde si cerró más arriba de donde abrió y rojo si cerró más abajo; las mechas marcan el precio más alto y el más bajo de ese periodo.' },
   { pregunta: '¿Cuál es la diferencia entre una acción y una opción?', respuesta: 'Una acción es una parte de la propiedad de una empresa y no tiene fecha de vencimiento. Una opción es un contrato sobre un activo, como esas acciones: da el derecho a comprarlo o venderlo a un precio fijo hasta una fecha. Quien compra una opción no es socio de la empresa y puede perder toda la prima.' },
   { pregunta: '¿Cuál es la diferencia entre el strike y la prima de una opción?', respuesta: 'El strike es el precio fijo al que la opción permite comprar o vender el activo; la prima es lo que se paga por tener ese derecho. El strike no cambia hasta el vencimiento, mientras que la prima se mueve con el mercado: depende, entre otras cosas, del precio del activo y del tiempo que queda.' },
+  { pregunta: '¿Qué son las griegas de las opciones?', respuesta: 'Las griegas son medidas que estiman cómo puede cambiar el precio de una opción. Delta mide el efecto del movimiento del activo; gamma, cuánto cambia el delta; theta, el paso del tiempo; y vega, la volatilidad implícita. Son estimaciones que cambian con el mercado, no garantías: sirven para comparar contratos antes de escoger uno.' },
+  { pregunta: '¿Qué significan ITM, ATM y OTM en opciones?', respuesta: 'ITM, ATM y OTM indican dónde está el strike frente al precio del activo. ITM (dentro del dinero) significa que ejercer la opción ya tendría valor; ATM (en el dinero), que el strike está muy cerca del precio; y OTM (fuera del dinero), que ejercerla aún no tendría valor. Una opción OTM vence sin valor si no cambia esa situación.' },
+  { pregunta: '¿Por qué un call puede perder valor aunque la acción suba?', respuesta: 'Un call puede perder valor aunque la acción suba porque su precio también depende del tiempo y de la volatilidad implícita. Si la subida es pequeña o lenta, el paso de los días (theta) puede restar más de lo que suma el movimiento (delta). También puede ocurrir si la volatilidad implícita cae de golpe.' },
   { pregunta: '¿Qué términos de trading conviene aprender primero?', respuesta: 'Conviene empezar por los términos que explican la gráfica: vela, temporalidad, tendencia, soporte, resistencia, media móvil y volumen. Con esa base se entiende qué está haciendo el precio. Después vienen las palabras de opciones, como call, put, strike, vencimiento y prima, que son contratos con reglas propias y con riesgo de pérdida.' },
 ];

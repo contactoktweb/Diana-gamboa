@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock3, Lock, Video, X } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import MigasDePan from '@/components/MigasDePan';
+import SigueAprendiendo from '@/components/SigueAprendiendo';
 import SiteFooter from '@/components/SiteFooter';
 import TextoEvento from '@/components/eventos/TextoEvento';
 import HoraLocal from '@/components/eventos/HoraLocal';
@@ -17,6 +18,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
 import { fechaEvento } from '@/lib/eventos/formato';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
+import { terminosEnTexto } from '@/lib/glosario';
 import { resenasAprobadas } from '@/lib/resenas';
 import ListaResenas from '@/components/resenas/ListaResenas';
 
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [e] = await eventosPublicos(slug);
   if (!e) return { title: 'Evento | Diana Gamboa' };
   const descripcion = e.resumen || e.subtitulo;
-  const meta = metaPagina(`/eventos/${e.slug}`, `${e.titulo} | Taller en vivo con Diana Gamboa`, descripcion);
+  const meta = metaPagina(`/eventos/${e.slug}`, `${e.titulo} | Taller de Diana Gamboa`, descripcion);
   // Imagen para redes propia del evento (título, fecha y marca), generada por ./opengraph-image.tsx.
   const imagen = { url: `/eventos/${e.slug}/opengraph-image`, width: 1200, height: 630, alt: `${e.titulo} · Taller en vivo con Diana Gamboa` };
   return { ...meta, openGraph: { ...meta.openGraph, images: [imagen] }, twitter: { ...meta.twitter, images: [imagen] } };
@@ -98,6 +100,8 @@ export default async function EventoPublicoPage({ params }: Props) {
     const texto = partes.join(' ').trim();
     return texto ? [{ '@type': 'Question', name: limpiar(b.texto), acceptedAnswer: { '@type': 'Answer', text: texto } }] : [];
   });
+  // Palabras del taller que ya están explicadas en el glosario (enlaces internos).
+  const terminos = terminosEnTexto(e.contenido ?? '');
   const urlEvento = `${SITIO}/eventos/${e.slug}`;
   // Google exige fecha de inicio en un evento: si la fecha aún no es exacta, no se marca como evento.
   const inicio = e.fecha_tipo === 'exacta' && e.fecha ? e.hora_inicio ?? e.fecha : null;
@@ -140,6 +144,11 @@ export default async function EventoPublicoPage({ params }: Props) {
 
       <div className="wrap lesson-body evento-cuerpo">
         <article className="evento-texto"><TextoEvento texto={e.contenido} /></article>
+        {terminos.length > 0 && <section className="evento-glosario" aria-labelledby="evento-glosario-titulo">
+          <h2 id="evento-glosario-titulo">Palabras de este taller, explicadas</h2>
+          <p>Repasa su significado, con un ejemplo, en el <Link href="/glosario">glosario del idioma del mercado</Link>.</p>
+          <div className="glosario-indice"><ul>{terminos.map(t => <li key={t.id}><Link href={`/glosario#${t.id}`} prefetch={false}>{t.termino}</Link></li>)}</ul></div>
+        </section>}
         {!pagado && !total && <section className="evento-reserva" aria-labelledby="reserva-titulo">
           <h2 id="reserva-titulo">Reserva tu cupo</h2>
           {e.detalles && <p>{e.detalles}</p>}
@@ -155,6 +164,7 @@ export default async function EventoPublicoPage({ params }: Props) {
         </aside>}
       </div>
     </main>
+    <SigueAprendiendo actual={`/eventos/${e.slug}`} />
     <SiteFooter />
   </>;
 }

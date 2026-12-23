@@ -1609,6 +1609,10 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .glosario-indice ul{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .glosario-indice a{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:.95rem;text-decoration:none;color:var(--green-900)}
 .glosario-indice a:hover{border-color:var(--gold)}
+.evento-glosario h2{font-size:1.4rem;color:var(--green-900);margin:0 0 8px}
+.evento-glosario p{color:var(--muted)}
+.evento-glosario p a{color:var(--green-700);font-weight:600}
+.evento-glosario .glosario-indice ul{margin-top:14px}
 .glosario{max-width:760px;padding:48px 0 64px}
 .glosario-grupo+.glosario-grupo{margin-top:56px}
 .glosario-intro{margin-top:12px;color:var(--muted)}
