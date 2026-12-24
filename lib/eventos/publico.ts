@@ -33,3 +33,13 @@ export async function hayCupoPublico(e: EventoPublico) {
   ]);
   return (firmes ?? 0) + (pagando ?? 0) < e.cupos;
 }
+
+/** Última vez que la administración guardó cada evento, por id (para el sitemap). */
+export async function eventosActualizados(): Promise<Map<string, string>> {
+  try {
+    const { data } = await supabaseAdmin()?.from('eventos_privados').select('id, actualizado_en').eq('visible', true) ?? { data: null };
+    return new Map((data ?? []).map(e => [e.id as string, e.actualizado_en as string]));
+  } catch {
+    return new Map();
+  }
+}

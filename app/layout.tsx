@@ -42,7 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: urlSitio(),
     openGraph: { title: g.seoTitulo, description: g.seoDescripcion, type: 'website', locale: 'es_CO', images: [{ url: g.seoImagen, alt: g.nombreSitio }] },
     twitter: { card: 'summary_large_image', title: g.seoTitulo, description: g.seoDescripcion },
-    robots: { index: true, follow: true },
+    // Permite a Google mostrar las fotos en grande y fragmentos de texto completos (buscador, Imágenes, Discover y resúmenes con IA).
+    robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   };
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B3D2E' };

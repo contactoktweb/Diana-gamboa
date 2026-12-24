@@ -31,13 +31,19 @@ function partes(bloques: BloqueHistoria[]) {
   return out.filter(p => p.length);
 }
 
+/** Texto alternativo de las fotos de la historia: si solo dice el nombre, se completa con quién es (Google Imágenes y lectores de pantalla). */
+function altFoto(texto: string) {
+  const t = texto.trim();
+  return !t || t === 'Diana Gamboa' ? 'Diana Gamboa, analista del mercado de valores y creadora del Método Diana Gamboa' : t;
+}
+
 function Bloque({ b }: { b: BloqueHistoria }) {
   switch (b.tipo) {
     case 'destacado': return <p className="story-pull"><Enriquecido texto={b.texto} /></p>;
     case 'grande': return <p className="story-big"><Enriquecido texto={b.texto} /></p>;
     case 'firma': return <blockquote className="signature story-signature">{b.texto}</blockquote>;
     case 'lista': return <ul className="story-pieces">{b.texto.split('\n').filter(l => l.trim()).map((l, i) => <li key={i}><Enriquecido texto={l} /></li>)}</ul>;
-    case 'foto': return b.foto ? <figure className="story-photo"><Image src={b.foto} alt={b.texto} fill sizes="(max-width: 760px) 100vw, 720px" /></figure> : null;
+    case 'foto': return b.foto ? <figure className="story-photo"><Image src={b.foto} alt={altFoto(b.texto)} fill sizes="(max-width: 760px) 100vw, 720px" /></figure> : null;
     default: return <p><Enriquecido texto={b.texto} /></p>;
   }
 }
@@ -52,6 +58,7 @@ export default async function SobreDianaPage() {
       '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': `${SITIO}/sobre-diana#perfil`, url: `${SITIO}/sobre-diana`,
       name: `${c.etiqueta} | ${g.nombreSitio}`, description: c.intro, inLanguage: 'es',
       isPartOf: { '@id': `${SITIO}/#sitio` }, mainEntity: { '@id': `${SITIO}/#diana` },
+      primaryImageOfPage: { '@type': 'ImageObject', contentUrl: new URL(c.foto, SITIO).toString(), caption: `Retrato de ${g.nombreSitio}, analista del mercado de valores y educadora` },
     }} />
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
     <SiteHeader />
