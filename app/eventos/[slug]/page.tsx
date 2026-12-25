@@ -16,7 +16,8 @@ import { getSesion } from '@/lib/sesion';
 import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
-import { fechaEvento } from '@/lib/eventos/formato';
+import { fechaEvento, yaRealizado } from '@/lib/eventos/formato';
+import { preguntaRealizado } from '@/lib/eventos/preguntas';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
 import { terminosEnTexto } from '@/lib/glosario';
 import { resenasAprobadas } from '@/lib/resenas';
@@ -58,6 +59,7 @@ export default async function EventoPublicoPage({ params }: Props) {
     moderador = !pagado && sesion.perfil?.rol === 'moderador' && !e.privada;
   }
 
+  const realizado = yaRealizado(e);
   const llamado = (principal = true) => {
     if (moderador) return <div className="evento-inscripcion">
       <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> Eres moderador de este evento: no necesitas inscribirte.</p>
@@ -66,6 +68,12 @@ export default async function EventoPublicoPage({ params }: Props) {
     if (pagado || total) return <div className="evento-inscripcion">
       <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> {pagado ? 'Ya tienes tu cupo en este evento.' : 'Tienes acceso total a este evento.'}</p>
       <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>
+    </div>;
+    // Ya se dio: no se ofrece como cupo por reservar. La lista de espera sigue abierta para un nuevo grupo.
+    if (realizado) return <div className="evento-inscripcion">
+      <p className="evento-estado es-cerrado"><CalendarDays size={20} aria-hidden="true" /> Este taller ya se realizó</p>
+      <Link href="/eventos" className={`btn btn-green ${principal ? 'btn-lg' : ''}`}>Ver eventos y talleres <ArrowRight aria-hidden="true" /></Link>
+      {e.inscripcion_abierta && !hayCupo && <Link href={sesion ? portal : `/registro?next=${encodeURIComponent(portal)}`} className="btn btn-outline">Avisarme si se abre un nuevo grupo</Link>}
     </div>;
     if (e.solo_lista_espera && e.lista_de && e.inscripcion_abierta && hayCupo) return <div className="evento-inscripcion">
       <p className="evento-estado es-disponible"><CheckCircle2 size={20} aria-hidden="true" /> Primero, la lista de espera</p>
@@ -100,6 +108,8 @@ export default async function EventoPublicoPage({ params }: Props) {
     const texto = partes.join(' ').trim();
     return texto ? [{ '@type': 'Question', name: limpiar(b.texto), acceptedAnswer: { '@type': 'Answer', text: texto } }] : [];
   });
+  const tarde = realizado && !pagado && !total ? preguntaRealizado(e) : null;
+  if (tarde) preguntas.push({ '@type': 'Question', name: tarde.pregunta, acceptedAnswer: { '@type': 'Answer', text: tarde.respuesta } });
   // Palabras del taller que ya están explicadas en el glosario (enlaces internos).
   const terminos = terminosEnTexto(e.contenido ?? '');
   const urlEvento = `${SITIO}/eventos/${e.slug}`;
@@ -115,7 +125,8 @@ export default async function EventoPublicoPage({ params }: Props) {
     image: [`${SITIO}/diana-borgona.webp`],
     organizer: { '@type': 'EducationalOrganization', '@id': `${SITIO}/#academia`, name: 'Academia Diana Gamboa', url: `${SITIO}/` },
     performer: { '@type': 'Person', '@id': `${SITIO}/#diana`, name: 'Diana Gamboa', url: `${SITIO}/sobre-diana` },
-    offers: { '@type': 'Offer', url: urlEvento, availability: e.inscripcion_abierta && hayCupo ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut' },
+    // Un taller ya realizado no tiene oferta vigente.
+    ...(!realizado && { offers: { '@type': 'Offer', url: urlEvento, availability: e.inscripcion_abierta && hayCupo ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut' } }),
   });
   if (preguntas.length) datos.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas });
 
@@ -150,9 +161,11 @@ export default async function EventoPublicoPage({ params }: Props) {
           <div className="glosario-indice"><ul>{terminos.map(t => <li key={t.id}><Link href={`/glosario#${t.id}`} prefetch={false}>{t.termino}</Link></li>)}</ul></div>
         </section>}
         {!pagado && !total && <section className="evento-reserva" aria-labelledby="reserva-titulo">
-          <h2 id="reserva-titulo">Reserva tu cupo</h2>
-          {e.detalles && <p>{e.detalles}</p>}
-          <p className="evento-nota">La clase es en vivo y se abre dentro de la web: no necesitas instalar nada.</p>
+          <h2 id="reserva-titulo">{tarde ? tarde.pregunta : 'Reserva tu cupo'}</h2>
+          {tarde ? <p>{tarde.respuesta}</p> : <>
+            {e.detalles && <p>{e.detalles}</p>}
+            <p className="evento-nota">La clase es en vivo y se abre dentro de la web: no necesitas instalar nada.</p>
+          </>}
           {llamado(false)}
         </section>}
         <ListaResenas resenas={resenas} titulo="Opiniones de quienes tomaron esta clase" mostrarClase={false} id="resenas-evento">

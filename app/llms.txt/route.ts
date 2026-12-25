@@ -1,7 +1,7 @@
 import { getContenido } from '@/lib/contenido';
 import { eventosPublicos } from '@/lib/eventos/publico';
-import { fechaEvento } from '@/lib/eventos/formato';
-import { PREGUNTAS as PREGUNTAS_EVENTOS } from '@/lib/eventos/preguntas';
+import { fechaEvento, yaRealizado } from '@/lib/eventos/formato';
+import { PREGUNTAS as PREGUNTAS_EVENTOS, preguntaProximo } from '@/lib/eventos/preguntas';
 import { SITIO } from '@/lib/seo';
 import { GLOSARIO, PREGUNTAS_GLOSARIO } from '@/lib/glosario';
 
@@ -14,6 +14,9 @@ export async function GET() {
   const sobreDiana = sobre.preguntasMostrar ? sobre.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim() && !preguntas.some(q => q.pregunta.trim() === p.pregunta.trim())) : [];
   const plano = (t: string) => t.replace(/\*\*/g, '').replace(/\s*\n\s*/g, ' ').trim();
   const eventos = (await eventosPublicos().catch(() => [])).filter(e => e.en_lista !== false);
+  const proximos = eventos.filter(e => !yaRealizado(e));
+  const realizados = eventos.filter(yaRealizado);
+  const linea = (e: (typeof eventos)[number]) => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`;
   const texto = `# ${g.nombreSitio} · Academia «El idioma del mercado»
 
 > ${g.seoDescripcion}
@@ -46,11 +49,14 @@ ${GLOSARIO.flatMap(gr => gr.terminos).map(t => `- **${t.termino}** (${SITIO}/glo
 ${PREGUNTAS_GLOSARIO.map(p => `### ${p.pregunta}
 ${p.respuesta}`).join('\n\n')}
 
-## Eventos
-${eventos.length ? eventos.map(e => `- [${e.titulo}](${SITIO}/eventos/${e.slug}): ${fechaEvento(e)}. ${e.resumen || e.subtitulo}`).join('\n') : '- No hay eventos publicados en este momento.'}
-
+## Próximos eventos
+${proximos.length ? proximos.map(linea).join('\n') : '- No hay un próximo evento con fecha publicada en este momento.'}
+${realizados.length ? `
+## Talleres ya realizados
+${realizados.map(linea).join('\n')}
+` : ''}
 ## Preguntas frecuentes sobre los eventos en vivo
-${PREGUNTAS_EVENTOS.map(p => `### ${p.pregunta}
+${[preguntaProximo(eventos), ...PREGUNTAS_EVENTOS].map(p => `### ${p.pregunta}
 ${p.respuesta}`).join('\n\n')}
 
 ## Canales oficiales

@@ -1661,6 +1661,7 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .eventos-cuerpo{display:grid;gap:36px}
 .eventos-cuerpo section>.evento-nota{margin:-8px 0 16px}
 .eventos-grupo{font-size:1.6rem;margin:0 0 16px}
+.eventos-respuesta{max-width:68ch;margin:-4px 0 20px;color:var(--muted);line-height:1.7}
 .evento-realizado{border-color:var(--green-700)}
 .evento-realizado.es-nuevo{box-shadow:0 0 0 2px var(--gold),var(--shadow)}
 .evento-tarjeta .evento-nuevo{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:var(--gold);color:var(--green-950);font-weight:700;font-size:.85rem}

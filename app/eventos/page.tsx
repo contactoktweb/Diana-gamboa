@@ -7,9 +7,9 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
-import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
-import { fechaEvento } from '@/lib/eventos/formato';
-import { PREGUNTAS } from '@/lib/eventos/preguntas';
+import { eventosPublicos, hayCupoPublico, type EventoPublico } from '@/lib/eventos/publico';
+import { fechaEvento, yaRealizado } from '@/lib/eventos/formato';
+import { PREGUNTAS, preguntaProximo } from '@/lib/eventos/preguntas';
 import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = metaPagina('/eventos', 'Eventos y talleres en vivo con Diana Gamboa: fechas y cupos',
@@ -25,9 +25,28 @@ const PASOS = [
   { nombre: 'Entra a la clase en vivo', texto: 'El día del evento la clase se abre dentro de la web, desde tu portal: no necesitas instalar nada.' },
 ];
 
+/** Tarjeta de un evento, con su estado (cupos o «ya se realizó») y el enlace a su página. */
+function tarjeta(e: EventoPublico, estado: React.ReactNode) {
+  return <li key={e.id} className="evento-tarjeta">
+    {e.etiqueta && <p className="eyebrow evento-etiqueta">{e.etiqueta}</p>}
+    <h3>{e.titulo}</h3>
+    <p className="evento-fecha"><CalendarDays size={16} aria-hidden="true" /> {fechaEvento(e)}</p>
+    {e.subtitulo && <p className="evento-sub">{e.subtitulo}</p>}
+    {e.resumen && <p>{e.resumen}</p>}
+    <div className="evento-tarjeta-pie">
+      {estado}
+      <Link href={`/eventos/${e.slug}`} className="btn btn-green btn-sm">Ver el evento <ArrowRight size={16} aria-hidden="true" /></Link>
+    </div>
+  </li>;
+}
+
 export default async function EventosPublicosPage() {
   const eventos = (await eventosPublicos()).filter(e => e.en_lista !== false);
-  const cupos = await Promise.all(eventos.map(hayCupoPublico));
+  // Un taller que ya se dio no se anuncia como disponible: va aparte, debajo de los próximos.
+  const proximos = eventos.filter(e => !yaRealizado(e));
+  const realizados = eventos.filter(yaRealizado);
+  const proximo = preguntaProximo(eventos);
+  const cupos = await Promise.all(proximos.map(hayCupoPublico));
   const url = `${SITIO}/eventos`;
   const datos: object[] = [{
     '@context': 'https://schema.org', '@type': 'HowTo', '@id': `${url}#como-funciona`, name: '¿Cómo funcionan los eventos en vivo de Diana Gamboa?', description: RESPUESTA, url, inLanguage: 'es',
@@ -36,11 +55,11 @@ export default async function EventosPublicosPage() {
   }];
   if (eventos.length) datos.push({
     '@context': 'https://schema.org', '@type': 'ItemList', '@id': `${url}#lista`, name: 'Eventos y talleres en vivo con Diana Gamboa', url,
-    itemListElement: eventos.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.titulo, url: `${url}/${e.slug}` })),
+    itemListElement: [...proximos, ...realizados].map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.titulo, url: `${url}/${e.slug}` })),
   });
   datos.push({
     '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#preguntas-frecuentes`, inLanguage: 'es',
-    mainEntity: PREGUNTAS.map(p => ({ '@type': 'Question', name: p.pregunta, acceptedAnswer: { '@type': 'Answer', text: p.respuesta } })),
+    mainEntity: [proximo, ...PREGUNTAS].map(p => ({ '@type': 'Question', name: p.pregunta, acceptedAnswer: { '@type': 'Answer', text: p.respuesta } })),
   });
   return <>
     <JsonLd datos={datos} />
@@ -54,22 +73,20 @@ export default async function EventosPublicosPage() {
           <p className="lead-sm">Clases en vivo para aprender a leer el mercado. La clase se abre dentro de la web, sin instalar nada.</p>
         </div>
       </section>
-      <div className="wrap lesson-body">
-        {eventos.length === 0
-          ? <p className="admin-vacio">Por ahora no hay eventos publicados. Crea tu cuenta gratuita y te avisaremos del próximo.</p>
-          : <ul className="eventos-lista">{eventos.map((e, i) => <li key={e.id} className="evento-tarjeta">
-            {e.etiqueta && <p className="eyebrow evento-etiqueta">{e.etiqueta}</p>}
-            <h2>{e.titulo}</h2>
-            <p className="evento-fecha"><CalendarDays size={16} aria-hidden="true" /> {fechaEvento(e)}</p>
-            {e.subtitulo && <p className="evento-sub">{e.subtitulo}</p>}
-            {e.resumen && <p>{e.resumen}</p>}
-            <div className="evento-tarjeta-pie">
-              {!e.inscripcion_abierta ? <span className="evento-estado es-cerrado">Inscripciones cerradas</span>
-                : cupos[i] ? <span className="evento-estado es-disponible">Cupos disponibles</span>
-                  : <span className="evento-estado es-agotado">Cupos agotados</span>}
-              <Link href={`/eventos/${e.slug}`} className="btn btn-green btn-sm">Ver el evento <ArrowRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </li>)}</ul>}
+      <div className="wrap lesson-body eventos-cuerpo">
+        <section aria-labelledby="proximos-titulo">
+          <h2 id="proximos-titulo" className="eventos-grupo">{proximo.pregunta}</h2>
+          <p className="eventos-respuesta">{negrilla(proximo.respuesta)}</p>
+          {proximos.length > 0
+            ? <ul className="eventos-lista">{proximos.map((e, i) => tarjeta(e, !e.inscripcion_abierta ? <span className="evento-estado es-cerrado">Inscripciones cerradas</span>
+              : cupos[i] ? <span className="evento-estado es-disponible">Cupos disponibles</span>
+                : <span className="evento-estado es-agotado">Cupos agotados</span>))}</ul>
+            : <Link href="/registro" className="btn btn-green">Crear mi cuenta gratis <ArrowRight aria-hidden="true" /></Link>}
+        </section>
+        {realizados.length > 0 && <section aria-labelledby="realizados-titulo">
+          <h2 id="realizados-titulo" className="eventos-grupo">Talleres ya realizados</h2>
+          <ul className="eventos-lista">{realizados.map(e => tarjeta(e, <span className="evento-estado es-cerrado">Este taller ya se realizó</span>))}</ul>
+        </section>}
       </div>
       <section className="reto-como evento-como" aria-labelledby="como-funciona">
         <div className="wrap">

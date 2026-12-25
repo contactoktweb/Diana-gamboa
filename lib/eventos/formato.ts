@@ -130,6 +130,12 @@ export function diasEvento(e: Pick<Evento, 'fecha_tipo' | 'fecha' | 'fecha_fin'>
   return dias;
 }
 
+/** ¿Ya se dio? Su último día (con fecha exacta) quedó atrás en la hora de Nueva York, la de referencia de las clases. */
+export function yaRealizado(e: Pick<Evento, 'fecha_tipo' | 'fecha' | 'fecha_fin'>) {
+  const ultimo = diasEvento(e).at(-1);
+  return Boolean(ultimo && ultimo < diaEnZona(new Date(), 'America/New_York'));
+}
+
 /** Inicio de la clase de un día concreto (misma hora de Nueva York que el primer día). */
 export function inicioDelDia(e: Pick<Evento, 'hora_inicio'>, diaClase: string) {
   if (!e.hora_inicio) return null;
