@@ -1460,6 +1460,12 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .soporte-mensaje-texto{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:1rem}
 .soporte-cerrado{display:grid;gap:12px;justify-items:start;padding:18px 20px;border-radius:16px;background:var(--cream);border:1px solid var(--line)}
 .soporte-cerrado p{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.soporte-encuesta{display:grid;gap:18px;justify-items:start;padding:24px;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:22px;box-shadow:var(--shadow)}
+.soporte-encuesta h2{margin:0}
+.soporte-encuesta .field{width:100%}
+.soporte-encuesta .resena-estrellas legend{font-size:1.1rem}
+.soporte-encuesta .resena-estrellas label{width:54px;height:54px}
+.soporte-encuesta-etiqueta{margin:4px 0 0;min-height:1.6em;font-weight:700;color:var(--green-900)}
 .soporte-admin{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
 .soporte-admin-chat{display:grid;gap:20px}
 .soporte-admin-alumno{display:grid;gap:0;position:sticky;top:20px}

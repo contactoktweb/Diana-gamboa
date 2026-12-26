@@ -187,7 +187,7 @@ export default function ManualPage() {
         <dt>Membresía</dt>
         <dd>En <strong>Membresía</strong> defines el valor mensual o anual, los beneficios y el % de descuento en clases 1 a 1 y talleres. Se cobra sola cada periodo con Stripe y el alumno la cancela cuando quiera. A los miembros del canal de YouTube actívales la membresía a mano.</dd>
         <dt>Soporte</dt>
-        <dd>Los alumnos escriben desde <strong>Soporte</strong> en su portal y te llega un correo. Responde en <strong>Soporte</strong>: al alumno le llega tu respuesta por correo. Al cerrar la consulta, el chat queda solo para leer.</dd>
+        <dd>Los alumnos escriben desde <strong>Soporte</strong> en su portal y te llega un correo. Responde en <strong>Soporte</strong>: al alumno le llega tu respuesta por correo. Al cerrar la consulta, el chat queda solo para leer y el alumno recibe una encuesta corta (cómo estuvo la atención y qué mejorar). Las respuestas están en <strong>Soporte</strong> → <strong>Encuestas</strong>.</dd>
         <dt>Saldo a favor en lugar de devolución</dt>
         <dd>Dentro de cada consulta (o en <strong>Saldo a favor</strong>) puedes darle saldo al alumno: al pagar una clase, un evento o un taller elige si lo usa, y lo ve en <strong>Mi cuenta</strong>. Las devoluciones de dinero se siguen haciendo desde Stripe.</dd>
       </dl>

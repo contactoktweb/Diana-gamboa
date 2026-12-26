@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { errorBd, esId } from '@/lib/bd';
 import { saldoDe } from '@/lib/creditos';
 import { adjuntosDeTicket } from '@/lib/soporte-adjuntos';
+import { encuestasRecientes } from '@/lib/soporte-encuestas';
 import { avisarAlumno, tocaAvisar } from '@/lib/soporte-avisos';
 import { CATEGORIAS_TICKET, MAX_MENSAJE, type AutorMensaje, type CategoriaTicket, type EstadoTicket } from '@/lib/soporte';
 
@@ -17,6 +18,7 @@ export const maxDuration = 60;
  * o la CRON_SECRET de Vercel. Sin ninguna de las dos variables, responde 401 siempre.
  *
  * GET  /api/soporte/agente?estado=abierto  → consultas con su conversación, compras y saldo del alumno.
+ * GET  /api/soporte/agente?encuestas=1&dias=7 → respuestas de la encuesta de atención (revisión semanal).
  * POST /api/soporte/agente  { id, texto, cerrar? } → responde como soporte (el alumno recibe el correo de siempre).
  */
 
@@ -40,6 +42,16 @@ export async function GET(req: Request) {
   const admin = supabaseAdmin();
   if (!admin) return NextResponse.json({ error: 'Supabase no está conectado.' }, { status: 500 });
   const q = new URL(req.url).searchParams;
+  if (q.get('encuestas') === '1') {
+    const dias = Math.min(Math.max(Math.round(Number(q.get('dias'))) || 7, 1), 365);
+    try {
+      const encuestas = await encuestasRecientes(admin, { dias });
+      const { count, error } = await admin.from('tickets').select('id', { count: 'exact', head: true }).gte('cerrado_en', new Date(Date.now() - dias * 86400000).toISOString());
+      if (error) throw error;
+      const suma = encuestas.reduce((s, e) => s + e.calificacion, 0);
+      return NextResponse.json({ dias, consultas_cerradas: count ?? 0, respuestas: encuestas.length, promedio: encuestas.length ? Math.round((suma / encuestas.length) * 10) / 10 : null, encuestas });
+    } catch (e) { console.error('Encuestas de soporte', e); return NextResponse.json({ error: 'No se pudieron leer las encuestas.' }, { status: 500 }); }
+  }
   const estado = ESTADOS.find(e => e === q.get('estado')) ?? 'abierto';
   const limite = Math.min(Math.max(Number(q.get('limite')) || 50, 1), 100);
 

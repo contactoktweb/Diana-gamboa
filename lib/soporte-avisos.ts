@@ -69,7 +69,7 @@ export async function avisarAlumno(t: DatosTicket, texto: string | null, cerrada
     ? [`${nombre ? `${esc(nombre)}, r` : 'R'}espondimos tu consulta <strong>#${t.numero} · ${esc(t.asunto)}</strong>:`, cita(texto)]
     : [`${nombre ? `${esc(nombre)}, c` : 'C'}erramos tu consulta <strong>#${t.numero} · ${esc(t.asunto)}</strong>.`];
   parrafos.push(cerrada
-    ? 'La consulta quedó cerrada: puedes leer la conversación en tu portal. Si necesitas algo más, abre una consulta nueva desde Soporte.'
+    ? '<strong>¿Cómo estuvo la atención?</strong> Cuéntanos en menos de un minuto y dinos qué podemos mejorar.'
     : 'Para contestar, entra a la conversación en tu portal (si respondes a este correo, no nos llega).');
   await enviarCorreo({ para: t.correo, ...correoGenerico({
     sitio,
@@ -78,8 +78,12 @@ export async function avisarAlumno(t: DatosTicket, texto: string | null, cerrada
     etiqueta: 'Soporte técnico',
     titulo: texto ? 'Tienes una respuesta' : 'Consulta cerrada',
     parrafos,
-    boton: { texto: 'Ver la conversación', enlace: `${sitio}/portal/soporte/${t.id}` },
-    nota: 'Te escribimos porque abriste una consulta en el soporte de la Academia Diana Gamboa.',
+    boton: cerrada
+      ? { texto: 'Calificar la atención', enlace: `${sitio}/portal/soporte/${t.id}?encuesta=1` }
+      : { texto: 'Ver la conversación', enlace: `${sitio}/portal/soporte/${t.id}` },
+    nota: cerrada
+      ? 'La consulta quedó cerrada y la conversación sigue en tu portal. Si necesitas algo más, abre una consulta nueva desde Soporte.'
+      : 'Te escribimos porque abriste una consulta en el soporte de la Academia Diana Gamboa.',
   }) });
 }
 
