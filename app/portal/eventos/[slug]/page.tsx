@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, ShieldCheck, Video, PlayCircle } from 'lucide-react';
 import Inscripcion, { type EstadoUsuario } from '@/components/eventos/Inscripcion';
+import ClaseTerminada from '@/components/eventos/ClaseTerminada';
 import TextoEvento from '@/components/eventos/TextoEvento';
 import HoraLocal from '@/components/eventos/HoraLocal';
 import { Parrafos } from '@/lib/contenido/texto';
@@ -15,7 +16,7 @@ import { conciliarPagosDelAlumno } from '@/lib/pagos/conciliar';
 import { salaLista } from '@/lib/eventos/sala';
 import { zoomSdkActivo } from '@/lib/zoom';
 import { MENSAJE_PRIORIDAD, sinPrioridad } from '@/lib/eventos/prioridad';
-import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
+import { detallesSinVenta, fechaEvento, precioTexto, yaRealizado, type Evento } from '@/lib/eventos/formato';
 import { precioEvento } from '@/lib/eventos/precio';
 import { opcionSaldo } from '@/lib/creditos';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -117,6 +118,10 @@ export default async function EventoPage({ params, searchParams }: Props) {
   // El descuento de miembro se aplica siempre; el saldo a favor, solo si el alumno marca «Usar mi saldo a favor».
   const notasPrecio = cobro?.descuento ? [`Precio de miembro: ${precioTexto(cobro.precio)} (${cobro.descuento} % de descuento).`] : [];
 
+  // Clase terminada: sin precio, cupos ni compra. (Una clase privada sin pagar sí conserva su pago.)
+  const terminada = yaRealizado(evento) && (!privada || estado === 'pagada');
+  const detalles = terminada ? detallesSinVenta(evento.detalles) : evento.detalles;
+
   const inscripcion = (boton?: string) => <Inscripcion eventoId={evento.id} precio={precio} hayCupo={Boolean(hayCupo)} abierta={evento.inscripcion_abierta}
     modo={modo} estado={estado} boton={boton ?? (mentoria ? 'Realizar pago' : privada ? 'Confirmar mi clase' : undefined)} bloqueo={bloqueo}
     aPagar={cobro && cobro.precio !== cobro.base ? { texto: precioTexto(cobro.precio), centavos: cobro.precio } : undefined}
@@ -142,7 +147,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
           <span aria-current="page">{evento.titulo}</span>
         </nav>
         <div className="lesson-title"><div>
-          {(evento.etiqueta || evento.detalles || privada) && <p className="eyebrow">{evento.etiqueta || evento.detalles || 'Clase privada 1 a 1'}</p>}
+          {(evento.etiqueta || detalles || privada) && <p className="eyebrow">{evento.etiqueta || detalles || 'Clase privada 1 a 1'}</p>}
           <h1>{evento.titulo}</h1>
         </div></div>
         {evento.subtitulo && <p className="lead-sm">{evento.subtitulo}</p>}
@@ -151,11 +156,14 @@ export default async function EventoPage({ params, searchParams }: Props) {
           {evento.horario && <li><Clock3 size={18} aria-hidden="true" /> {evento.horario}</li>}
           {evento.hora_inicio && <HoraLocal iso={evento.hora_inicio} />}
         </ul>
-        {evento.etiqueta && evento.detalles && <p className="evento-detalles">{evento.detalles}</p>}
+        {evento.etiqueta && detalles && <p className="evento-detalles">{detalles}</p>}
         {q.pago === 'ok' && estado === 'pagada' && <p className="auth-ok evento-aviso" role="status"><CheckCircle2 size={18} aria-hidden="true" /> ¡Gracias por tu confianza! Tu pago fue aprobado y ya tienes tu cupo. Te enviamos la confirmación por correo.</p>}
         {q.pago === 'ok' && estado !== 'pagada' && <p className="auth-ok evento-aviso" role="status">Estamos confirmando tu pago con Stripe. Si en unos minutos no aparece tu cupo, recarga esta página. {errorPago}</p>}
         {q.pago === 'cancelado' && <p className="auth-error evento-aviso" role="alert">El pago no se completó y no se te cobró nada. Puedes intentarlo de nuevo.</p>}
-        {esModerador ? <p className="evento-estado es-ok"><ShieldCheck size={20} aria-hidden="true" /> Eres moderador de este evento: no necesitas inscribirte.</p> : inscripcion()}
+        {esModerador ? <p className="evento-estado es-ok"><ShieldCheck size={20} aria-hidden="true" /> Eres moderador de este evento: no necesitas inscribirte.</p>
+          : terminada && estado !== 'verificacion' ? <ClaseTerminada eventoId={evento.id} hayResumen={hayResumen} esperaResumen={estado === 'pagada' || total}
+            enEspera={estado === 'espera'} puedeEsperar={!privada && evento.inscripcion_abierta && !hayCupo} />
+          : inscripcion()}
         {hayResumen && yaPaso && <a href="#resumen" className="btn btn-green btn-lg evento-ver-resumen"><PlayCircle size={20} aria-hidden="true" /> Ver el resumen de la clase</a>}
       </div>
     </section>
@@ -176,10 +184,10 @@ export default async function EventoPage({ params, searchParams }: Props) {
 
       {yaPaso && resumen}
 
-      {(estado === 'pagada' || total) && !esModerador && <section className="evento-acceso" aria-label="Tu acceso">
+      {(estado === 'pagada' || total) && !esModerador && (!terminada || evento.acceso) && <section className="evento-acceso" aria-label="Tu acceso">
         <h2><CheckCircle2 size={22} aria-hidden="true" /> {estado === 'pagada' ? 'Tu acceso al evento' : 'Tienes acceso total'}</h2>
-        {!conSala && <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón <strong>Entrar a la clase</strong> aparecerá aquí cuando la sala esté disponible, antes de la hora de inicio. También te avisaremos por correo.</span></p>}
-        {conSala && <div className="evento-sala">
+        {!terminada && !conSala && <p className="evento-sala-pronto"><Clock3 size={18} aria-hidden="true" /><span>El botón <strong>Entrar a la clase</strong> aparecerá aquí cuando la sala esté disponible, antes de la hora de inicio. También te avisaremos por correo.</span></p>}
+        {!terminada && conSala && <div className="evento-sala">
           <p>{zoomSdkActivo ? 'La clase se abre aquí mismo, dentro de la web. No necesitas instalar Zoom.' : 'La clase es por Zoom.'} Entra unos 10 minutos antes.</p>
           <Link href={`/portal/eventos/${evento.slug}/sala`} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> {mentoria ? 'Unirme a mi sesión por Zoom' : 'Entrar a la clase'}</Link>
         </div>}
@@ -196,7 +204,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
 
       <article className="evento-texto"><TextoEvento texto={evento.contenido} /></article>
 
-      {estado !== 'pagada' && !total && !esModerador && <section className="evento-reserva" id="pagar" aria-labelledby="reserva-titulo">
+      {estado !== 'pagada' && !total && !esModerador && !terminada && <section className="evento-reserva" id="pagar" aria-labelledby="reserva-titulo">
         <h2 id="reserva-titulo">{mentoria ? 'Realiza el pago de tu sesión' : privada ? 'Confirma tu clase' : 'Reserva tu cupo'}</h2>
         {evento.detalles && <p>{evento.detalles}</p>}
         {!privada && <p className="evento-nota">Inscripciones abiertas hasta llenar los cupos.</p>}

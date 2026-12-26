@@ -136,6 +136,10 @@ export function yaRealizado(e: Pick<Evento, 'fecha_tipo' | 'fecha' | 'fecha_fin'
   return Boolean(ultimo && ultimo < diaEnZona(new Date(), 'America/New_York'));
 }
 
+/** Detalles de un evento ya dado, sin precio ni cupos: «USD 99 · 100 cupos · Incluye las grabaciones» → «Incluye las grabaciones». */
+export const detallesSinVenta = (detalles: string) =>
+  (detalles ?? '').split('·').map(p => p.trim()).filter(p => p && !/\$|\b(usd|d[oó]lares|precio|cupos?)\b/i.test(p)).join(' · ');
+
 /** Inicio de la clase de un día concreto (misma hora de Nueva York que el primer día). */
 export function inicioDelDia(e: Pick<Evento, 'hora_inicio'>, diaClase: string) {
   if (!e.hora_inicio) return null;
