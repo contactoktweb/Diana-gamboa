@@ -16,7 +16,7 @@ import { getSesion } from '@/lib/sesion';
 import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { eventosPublicos, hayCupoPublico } from '@/lib/eventos/publico';
-import { fechaEvento, yaRealizado } from '@/lib/eventos/formato';
+import { detallesSinVenta, fechaEvento, yaRealizado } from '@/lib/eventos/formato';
 import { preguntaRealizado } from '@/lib/eventos/preguntas';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
 import { terminosEnTexto } from '@/lib/glosario';
@@ -60,13 +60,15 @@ export default async function EventoPublicoPage({ params }: Props) {
   }
 
   const realizado = yaRealizado(e);
+  // Ya dado: el precio y los cupos dejan de mostrarse.
+  const detalles = realizado ? detallesSinVenta(e.detalles) : e.detalles;
   const llamado = (principal = true) => {
     if (moderador) return <div className="evento-inscripcion">
       <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> Eres moderador de este evento: no necesitas inscribirte.</p>
       <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>
     </div>;
     if (pagado || total) return <div className="evento-inscripcion">
-      <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> {pagado ? 'Ya tienes tu cupo en este evento.' : 'Tienes acceso total a este evento.'}</p>
+      <p className="evento-estado es-ok"><CheckCircle2 size={20} aria-hidden="true" /> {pagado ? (realizado ? 'Participaste en esta clase.' : 'Ya tienes tu cupo en este evento.') : 'Tienes acceso total a este evento.'}</p>
       <Link href={portal} className="btn btn-green btn-lg"><Video size={20} aria-hidden="true" /> Ir al evento en mi portal</Link>
     </div>;
     // Ya se dio: no se ofrece como cupo por reservar. La lista de espera sigue abierta para un nuevo grupo.
@@ -139,7 +141,7 @@ export default async function EventoPublicoPage({ params }: Props) {
         <div className="wrap">
           <MigasDePan migas={[{ nombre: 'Eventos', ruta: '/eventos' }, { nombre: e.titulo, ruta: `/eventos/${e.slug}` }]} className="migas-arriba" />
           <div className="lesson-title"><div>
-            {(e.etiqueta || e.detalles) && <p className="eyebrow">{e.etiqueta || e.detalles}</p>}
+            {(e.etiqueta || detalles) && <p className="eyebrow">{e.etiqueta || detalles}</p>}
             <h1>{e.titulo}</h1>
           </div></div>
           {e.subtitulo && <p className="lead-sm">{e.subtitulo}</p>}
@@ -148,7 +150,7 @@ export default async function EventoPublicoPage({ params }: Props) {
             {e.horario && <li><Clock3 size={18} aria-hidden="true" /> {e.horario}</li>}
             {e.hora_inicio && <HoraLocal iso={e.hora_inicio} />}
           </ul>
-          {e.etiqueta && e.detalles && <p className="evento-detalles">{e.detalles}</p>}
+          {e.etiqueta && detalles && <p className="evento-detalles">{detalles}</p>}
           {llamado()}
         </div>
       </section>

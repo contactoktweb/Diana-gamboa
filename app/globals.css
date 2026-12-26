@@ -1293,13 +1293,26 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .resenas-promedio{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
 .resenas-promedio strong{font-size:1.25rem;color:var(--green-900)}
 .resenas-lista{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.resena{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
-.resena-comillas{position:absolute;top:18px;right:18px;color:var(--gold);opacity:.35}
-.resena-texto{display:grid;gap:8px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
+/* Al abrir una reseña larga, las de al lado conservan su tamaño (no se estiran vacías). */
+.resenas-lista:has(.resena-leer[aria-expanded="true"]){align-items:start}
+.resena{display:flex;flex-direction:column;gap:14px;background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.resena-cabeza{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.resena-inicial{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--green-900);color:var(--white);font-weight:700;font-size:1.15rem}
+.resena-texto{color:var(--ink);line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.resena-texto.es-corto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;overflow:hidden}
+.resena-leer{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;margin:-8px 0 -8px;padding:0;border:0;background:none;color:var(--green-700);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.resena-leer:hover{color:var(--green-900)}
+.resena-leer svg{transition:transform .2s}
+.resena-leer[aria-expanded="true"] svg{transform:rotate(180deg)}
+.resena-clase{margin-top:auto;padding-top:12px;border-top:1px solid #EEF1EF;color:var(--muted);font-size:.9rem;line-height:1.4}
+.resenas-solo{display:grid;gap:10px;color:var(--muted)}
+.resenas-solo ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.resenas-solo li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--cream);font-size:.95rem}
+.resenas-solo strong{color:var(--green-900)}
 .resena-adjuntos{display:flex;flex-wrap:wrap;gap:8px}
 .resena-adjuntos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .resena-pdf{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:var(--green-900);font-size:.88rem;font-weight:600;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
-.resena-autor{margin-top:auto;display:grid;gap:2px;padding-top:10px;border-top:1px solid #EEF1EF}
+.resena-autor{display:grid;flex:1 1 auto;line-height:1.35}
 .resena-autor strong{color:var(--green-900)}
 .resena-autor small{color:var(--muted);font-size:.85rem}
 .resenas-mas{display:flex;justify-content:center;margin-top:4px}
@@ -1363,6 +1376,7 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .admin-pestanas .admin-pestanas-externo{margin-left:auto;border-style:dashed;font-weight:600}
 .resenas-admin{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .resenas-admin>li{display:grid;gap:10px;margin:0}
+.resenas-admin .resena-texto{display:grid;gap:8px;white-space:normal}
 .resenas-admin-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .resenas-admin-cabeza>div{display:grid;min-width:0}
 .resenas-admin-cabeza strong{color:var(--green-900);font-size:1.05rem}
@@ -1589,6 +1603,8 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 
 /* Evento ya dado: botón al resumen de la clase */
 .evento-ver-resumen{margin-top:14px}
+/* El ícono va a la izquierda: el aire queda a la derecha del texto. */
+.btn-green.evento-ver-resumen:has(svg){padding:10px 30px 10px 10px}
 .clase-contenido{scroll-margin-top:90px}
 
 /* Preguntas frecuentes de la portada (respuestas directas, visibles) */
