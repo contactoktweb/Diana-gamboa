@@ -6,7 +6,7 @@ const PAGINAS = [
   { ruta: '/', titulo: 'Inicio', texto: 'Qué es la academia y cómo empezar gratis.' },
   { ruta: '/sobre-diana', titulo: 'Sobre Diana', texto: 'Su historia y su forma de enseñar a leer el mercado.' },
   { ruta: '/reto', titulo: 'El Reto de la Gráfica', texto: 'Cinco retos visuales para medir cuánto sabes leer una gráfica.' },
-  { ruta: '/glosario', titulo: 'Glosario del mercado', texto: 'Vela, tendencia, soporte, call, put y más, con ejemplos.' },
+  { ruta: '/glosario', titulo: 'Glosario del mercado', texto: 'Cómo se lee la bolsa de valores paso a paso y qué es una vela, un soporte, un call o un put.' },
   { ruta: '/eventos', titulo: 'Eventos y talleres', texto: 'Clases en vivo con Diana: fechas, cupos e inscripción.' },
 ];
 

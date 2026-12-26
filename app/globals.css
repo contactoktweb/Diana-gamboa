@@ -1638,7 +1638,10 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .glosario{max-width:760px;padding:48px 0 64px}
 .glosario-grupo+.glosario-grupo{margin-top:56px}
 .glosario-intro{margin-top:12px;color:var(--muted)}
-.glosario-lista{margin-top:24px}
+.glosario-lista,.reto-pasos.glosario-lista{margin-top:24px}
+.glosario-respuesta{margin-top:12px;line-height:1.7}
+.reto-pasos .glosario-repasa{margin-top:8px;font-size:.95rem}
+.glosario-repasa a,.glosario-intro a{color:var(--green-700);font-weight:600}
 .glosario-termino{padding:22px 0;border-bottom:1px solid var(--line)}
 .glosario-termino h3{font-size:1.3rem}
 .glosario-termino dfn{font-style:normal}

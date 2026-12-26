@@ -3,7 +3,7 @@ import { eventosPublicos } from '@/lib/eventos/publico';
 import { fechaEvento, yaRealizado } from '@/lib/eventos/formato';
 import { PREGUNTAS as PREGUNTAS_EVENTOS, preguntaProximo } from '@/lib/eventos/preguntas';
 import { SITIO } from '@/lib/seo';
-import { GLOSARIO, PREGUNTAS_GLOSARIO } from '@/lib/glosario';
+import { GLOSARIO, LEER_LA_BOLSA, PREGUNTAS_GLOSARIO } from '@/lib/glosario';
 
 export const revalidate = 3600;
 
@@ -30,7 +30,7 @@ Importante: todo el contenido es educativo y no constituye asesoría financiera 
 - [Sobre Diana](${SITIO}/sobre-diana): historia y forma de enseñar de Diana Gamboa.
 - [Eventos y talleres en vivo](${SITIO}/eventos): talleres pagos con cupos limitados.
 - [El Reto de la Gráfica](${SITIO}/reto): prueba gratuita de cinco retos visuales para medir el nivel de lectura del mercado.
-- [Glosario del idioma del mercado](${SITIO}/glosario): definiciones directas con ejemplo de acción, bolsa de valores, trading, análisis técnico, temporalidad, vela, tendencia, soporte, resistencia, media móvil, volumen, call, put, strike, vencimiento, prima, ITM/ATM/OTM, spread (bid y ask), open interest, griegas, delta, theta y volatilidad implícita.
+- [Glosario del idioma del mercado](${SITIO}/glosario): cómo se lee la bolsa de valores paso a paso y definiciones directas con ejemplo de acción, bolsa de valores, trading, análisis técnico, temporalidad, vela, tendencia, soporte, resistencia, media móvil, volumen, call, put, strike, vencimiento, prima, ITM/ATM/OTM, spread (bid y ask), open interest, griegas, delta, theta y volatilidad implícita.
 - [Opiniones de los alumnos](${SITIO}/opiniones): reseñas de quienes tomaron las clases en vivo, las clases privadas y los talleres. Solo opinan alumnos con cuenta que participaron en la clase y cada reseña se revisa antes de publicarse; cuentan la experiencia de aprendizaje, no resultados de inversión.
 - [Registro gratuito](${SITIO}/registro): crear la cuenta es gratis y no pide tarjeta; da acceso al Portal del Alumno con clases en video desde cero, ruta de aprendizaje, biblioteca de recursos y lives.
 
@@ -44,6 +44,13 @@ ${plano(p.respuesta)}`).join('\n\n')}
 
 ` : ''}## Glosario del idioma del mercado (educativo)
 ${GLOSARIO.flatMap(gr => gr.terminos).map(t => `- **${t.termino}** (${SITIO}/glosario#${t.id}): ${t.definicion}`).join('\n')}
+
+## ${LEER_LA_BOLSA.pregunta}
+${LEER_LA_BOLSA.respuesta}
+
+${LEER_LA_BOLSA.pasos.map((p, i) => `${i + 1}. **${p.nombre}**: ${p.texto}`).join('\n')}
+
+Fuente: ${SITIO}/glosario#como-leer-la-bolsa
 
 ## Preguntas frecuentes sobre los términos del mercado
 ${PREGUNTAS_GLOSARIO.map(p => `### ${p.pregunta}

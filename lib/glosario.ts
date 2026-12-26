@@ -81,3 +81,17 @@ export const PREGUNTAS_GLOSARIO = [
   { pregunta: '¿Por qué un call puede perder valor aunque la acción suba?', respuesta: 'Un call puede perder valor aunque la acción suba porque su precio también depende del tiempo y de la volatilidad implícita. Si la subida es pequeña o lenta, el paso de los días (theta) puede restar más de lo que suma el movimiento (delta). También puede ocurrir si la volatilidad implícita cae de golpe.' },
   { pregunta: '¿Qué términos de trading conviene aprender primero?', respuesta: 'Conviene empezar por los términos que explican la gráfica: vela, temporalidad, tendencia, soporte, resistencia, media móvil y volumen. Con esa base se entiende qué está haciendo el precio. Después vienen las palabras de opciones, como call, put, strike, vencimiento y prima, que son contratos con reglas propias y con riesgo de pérdida.' },
 ];
+
+/** «¿Cómo se lee la bolsa de valores?» (AEO) en /glosario, JSON-LD HowTo y llms.txt. «terminos»: ids del glosario que enlaza cada paso. */
+export const LEER_LA_BOLSA = {
+  pregunta: '¿Cómo se lee la bolsa de valores?',
+  respuesta: 'La bolsa de valores se lee en la gráfica del precio de cada activo: primero eliges la temporalidad, después miras qué cuentan las velas, hacia dónde va la tendencia, en qué zonas se ha detenido el precio y cuánto volumen hubo. Leerla no es adivinar qué pasará, sino entender lo que ya muestra el precio.',
+  pasos: [
+    { nombre: 'Identifica el activo y la temporalidad', texto: 'Comprueba qué acción o índice estás mirando y cuánto tiempo representa cada vela. Para empezar, una gráfica diaria es más fácil de seguir: cada vela es un día.', terminos: ['accion', 'temporalidad'] },
+    { nombre: 'Lee las velas', texto: 'Mira dónde abrió y dónde cerró el precio, y hasta dónde llegó antes de regresar. El cuerpo y las mechas cuentan qué pasó entre compradores y vendedores en ese periodo.', terminos: ['vela', 'mecha'] },
+    { nombre: 'Reconoce la tendencia', texto: 'Aléjate de la última vela y observa el conjunto: si los máximos y mínimos son cada vez más altos, la tendencia es alcista; si son cada vez más bajos, es bajista; si no hay dirección clara, es lateral. Una media móvil ayuda a verlo.', terminos: ['tendencia', 'media-movil'] },
+    { nombre: 'Marca los niveles importantes', texto: 'Señala las zonas donde el precio ya se detuvo varias veces: abajo, los soportes; arriba, las resistencias. Son zonas de referencia, no garantías, y pueden romperse.', terminos: ['soporte', 'resistencia'] },
+    { nombre: 'Revisa el volumen', texto: 'Compara el volumen del movimiento con el habitual. Un movimiento con mucho volumen tuvo más participación detrás que uno con poco.', terminos: ['volumen'] },
+    { nombre: 'Junta las piezas antes de sacar conclusiones', texto: 'Resume en una frase lo que ves: la tendencia, el nivel más cercano y lo que hizo el precio al llegar allí. Ningún dato por sí solo basta, y ninguna lectura asegura lo que hará el mercado.', terminos: ['analisis-tecnico'] },
+  ],
+};

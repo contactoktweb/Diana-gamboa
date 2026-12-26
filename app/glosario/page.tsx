@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -7,12 +8,12 @@ import JsonLd from '@/components/JsonLd';
 import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
-import { GLOSARIO, PREGUNTAS_GLOSARIO, TERMINOS } from '@/lib/glosario';
+import { GLOSARIO, LEER_LA_BOLSA, PREGUNTAS_GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
 import { negrilla } from '@/lib/contenido/texto';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Qué es una vela, un soporte, un call o un put y qué son las griegas de las opciones: definiciones de trading claras y con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Cómo se lee la bolsa de valores paso a paso y qué es una vela, un soporte, un call o un put: definiciones de trading con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();
@@ -30,6 +31,10 @@ export default async function GlosarioPage() {
       author: { '@id': `${SITIO}/#diana` }, publisher: { '@id': `${SITIO}/#academia` },
       hasDefinedTerm: TERMINOS.map(t => ({ '@type': 'DefinedTerm', '@id': `${url}#${t.id}`, name: t.termino, description: t.definicion, url: `${url}#${t.id}`, inDefinedTermSet: `${url}#glosario` })),
     }, {
+      '@context': 'https://schema.org', '@type': 'HowTo', '@id': `${url}#como-leer-la-bolsa`, name: LEER_LA_BOLSA.pregunta, description: LEER_LA_BOLSA.respuesta, url: `${url}#como-leer-la-bolsa`, inLanguage: 'es',
+      author: { '@id': `${SITIO}/#diana` }, publisher: { '@id': `${SITIO}/#academia` },
+      step: LEER_LA_BOLSA.pasos.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: p.nombre, text: p.texto, url: `${url}#paso-${i + 1}` })),
+    }, {
       '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#preguntas-frecuentes`, inLanguage: 'es', author: { '@id': `${SITIO}/#diana` },
       mainEntity: PREGUNTAS_GLOSARIO.map(p => ({ '@type': 'Question', name: p.pregunta, acceptedAnswer: { '@type': 'Answer', text: p.respuesta } })),
     }]} />
@@ -41,12 +46,24 @@ export default async function GlosarioPage() {
           <h1>{TITULO}</h1>
           <p className="lead">Las palabras básicas del trading para leer una gráfica y entender las opciones, explicadas en una o dos frases y con un ejemplo. Por <Link href="/sobre-diana">{g.nombreSitio}</Link>.</p>
           <nav className="glosario-indice" aria-label="Términos del glosario">
-            <ul>{TERMINOS.map(t => <li key={t.id}><a href={`#${t.id}`}>{t.termino}</a></li>)}<li><a href="#preguntas-frecuentes">Preguntas frecuentes</a></li></ul>
+            <ul><li><a href="#como-leer-la-bolsa">{LEER_LA_BOLSA.pregunta}</a></li>{TERMINOS.map(t => <li key={t.id}><a href={`#${t.id}`}>{t.termino}</a></li>)}<li><a href="#preguntas-frecuentes">Preguntas frecuentes</a></li></ul>
           </nav>
         </div>
       </section>
 
       <article className="wrap glosario">
+        <section aria-labelledby="como-leer-la-bolsa" className="glosario-grupo">
+          <h2 id="como-leer-la-bolsa">{LEER_LA_BOLSA.pregunta}</h2>
+          <p className="glosario-respuesta">{LEER_LA_BOLSA.respuesta}</p>
+          <ol className="reto-pasos glosario-lista">
+            {LEER_LA_BOLSA.pasos.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}>
+              <h3>{p.nombre}</h3>
+              <p>{p.texto}</p>
+              <p className="glosario-repasa">Repasa: {TERMINOS.filter(t => p.terminos.includes(t.id)).map((t, j) => <Fragment key={t.id}>{j > 0 && ' · '}<a href={`#${t.id}`}>{t.termino}</a></Fragment>)}</p>
+            </li>)}
+          </ol>
+          <p className="glosario-intro">Explicación de <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. Es contenido educativo, no asesoría financiera. Practica estos pasos gratis en <Link href="/reto">El Reto de la Gráfica</Link>.</p>
+        </section>
         {GLOSARIO.map(grupo => <section key={grupo.id} aria-labelledby={grupo.id} className="glosario-grupo">
           <h2 id={grupo.id}>{grupo.titulo}</h2>
           <p className="glosario-intro">{grupo.intro}</p>

@@ -25,7 +25,7 @@ export const ACTUALIZADAS = {
   '/sobre-diana': '2026-12-24',
   '/eventos': '2026-12-25',
   '/reto': '2026-12-20',
-  '/glosario': '2026-12-23',
+  '/glosario': '2026-12-26',
   '/opiniones': '2026-12-20',
   '/registro': '2026-12-20',
   '/reembolsos': '2026-12-18',
