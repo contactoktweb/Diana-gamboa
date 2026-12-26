@@ -62,3 +62,13 @@ export function errorAdjunto(a: ArchivoPorSubir): string | null {
   if (a.tamano <= 0) return `«${a.nombre}» está vacío.`;
   return null;
 }
+
+/* ---------------------------------------------------------------------
+ * Encuesta al cerrar una consulta: cómo estuvo la atención y qué mejorar.
+ * --------------------------------------------------------------------- */
+
+/** Largo máximo de «¿Qué podemos mejorar?». */
+export const MAX_MEJORAR = 1000;
+/** Etiqueta de cada calificación (la posición es el número de estrellas). */
+export const ETIQUETAS_ATENCION = ['', 'Mala', 'Regular', 'Buena', 'Muy buena', '¡Excelente!'];
+export interface EncuestaSoporte { calificacion: number; mejorar: string; respondida_en: string }

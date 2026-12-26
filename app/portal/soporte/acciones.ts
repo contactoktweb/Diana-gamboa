@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { getSesion } from '@/lib/sesion';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { errorBd, esId, faltaMigracion } from '@/lib/bd';
-import { esCategoria, MAX_MENSAJE, MAX_TICKETS_ABIERTOS, SOLO_ADJUNTOS, type ArchivoPorSubir, type AutorMensaje } from '@/lib/soporte';
+import { esCategoria, MAX_MEJORAR, MAX_MENSAJE, MAX_TICKETS_ABIERTOS, SOLO_ADJUNTOS, type ArchivoPorSubir, type AutorMensaje } from '@/lib/soporte';
 import { guardarAdjuntos, prepararSubidas, rutasValidas, textoConAdjuntos } from '@/lib/soporte-adjuntos';
+import { guardarEncuesta } from '@/lib/soporte-encuestas';
 import { avisarAdministracion, tocaAvisar } from '@/lib/soporte-avisos';
 
 type Simple = { ok: true; aviso?: string } | { ok: false; error: string };
@@ -107,4 +108,22 @@ export async function cerrarTicket(id: string): Promise<Simple> {
   if (!data?.length) return { ok: true, aviso: 'La consulta ya estaba cerrada.' };
   refrescar(id);
   return { ok: true, aviso: 'Consulta cerrada. ¡Gracias por avisarnos!' };
+}
+
+/** Encuesta de una consulta cerrada: cómo estuvo la atención (1 a 5) y qué mejorar. */
+export async function responderEncuesta(id: string, calificacion: number, mejorar: string): Promise<Simple> {
+  const sesion = await getSesion();
+  const admin = supabaseAdmin();
+  if (!sesion || !admin) return SIN_SESION;
+  if (!esId(id)) return { ok: false, error: 'Consulta no válida.' };
+  const nota = Math.round(Number(calificacion));
+  if (!(nota >= 1 && nota <= 5)) return { ok: false, error: 'Elige de 1 a 5 estrellas.' };
+  const { data: t, error: e1 } = await admin.from('tickets').select('id, estado').eq('id', id).eq('usuario_id', sesion.id).maybeSingle();
+  if (e1) return { ok: false, error: error(e1) };
+  if (!t) return { ok: false, error: 'No encontramos esta consulta.' };
+  if (t.estado !== 'cerrado') return { ok: false, error: 'Podrás calificar la atención cuando se cierre la consulta.' };
+  try { await guardarEncuesta(admin, id, { calificacion: nota, mejorar: mensaje(mejorar).slice(0, MAX_MEJORAR), respondida_en: new Date().toISOString() }); }
+  catch (e) { console.error('Encuesta de soporte no guardada', e); return { ok: false, error: 'No se pudo guardar tu opinión. Inténtalo de nuevo en un momento.' }; }
+  refrescar(id);
+  return { ok: true, aviso: '¡Gracias por tu opinión!' };
 }

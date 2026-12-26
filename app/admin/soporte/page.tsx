@@ -39,6 +39,7 @@ export default async function SoporteAdminPage({ searchParams }: { searchParams:
     <nav className="admin-pestanas" aria-label="Estado de las consultas">
       {PESTANAS.map((p, i) => <Link key={p.estado} href={`/admin/soporte?estado=${p.estado}`} aria-current={p.estado === estado ? 'page' : undefined}>
         {p.texto} <span>{conteos[i].count ?? 0}</span></Link>)}
+      <Link href="/admin/soporte/encuestas" className="admin-pestanas-externo">Encuestas</Link>
       <Link href="/admin/creditos" className="admin-pestanas-externo">Saldo a favor</Link>
     </nav>
 
