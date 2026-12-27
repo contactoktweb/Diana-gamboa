@@ -16,7 +16,7 @@ export interface Seccion {
   laboratorio: boolean; lives: boolean; recursos: boolean; visible: boolean; videos: Video[];
 }
 export interface Recurso { titulo: string; descripcion: string; formato: string; archivo: string }
-export interface BloqueHistoria { tipo: 'parrafo' | 'destacado' | 'grande' | 'lista' | 'foto' | 'separador' | 'firma'; texto: string; foto: string }
+export interface BloqueHistoria { tipo: 'parrafo' | 'subtitulo' | 'destacado' | 'grande' | 'lista' | 'foto' | 'separador' | 'firma'; texto: string; foto: string }
 
 export const PREDETERMINADO = {
   global: {
@@ -121,17 +121,20 @@ export const PREDETERMINADO = {
     intro: 'Analista del mercado de valores, educadora, madre y una mujer profundamente enamorada de lo que hace.',
     foto: '/fotos/diana-traje-claro.webp',
     bloques: [
+      { tipo: 'subtitulo', texto: '¿Por qué aprender a leer el mercado antes de operar?', foto: '' },
       { tipo: 'parrafo', texto: 'Durante años miré gráficas todos los días, hasta que un día comprendí algo que lo cambió todo:', foto: '' },
       { tipo: 'destacado', texto: 'No puedes pretender ser rentable si primero no aprendes a leer y entender el comportamiento del mercado, vela a vela.', foto: '' },
       { tipo: 'parrafo', texto: 'Saber qué te dice cada vela. Reconocer cómo utilizar los indicadores básicos. Entender lo que visualmente te está mostrando cada uno.', foto: '' },
       { tipo: 'parrafo', texto: 'Ese es el primer objetivo: **aprender a leer el mercado antes de buscar un patrón, antes de aplicar una estrategia y antes de comprar o vender.**', foto: '' },
       { tipo: 'separador', texto: '', foto: '' },
+      { tipo: 'subtitulo', texto: '¿Qué te dice cada vela sobre las emociones del mercado?', foto: '' },
       { tipo: 'parrafo', texto: 'Y aquí viene algo que casi nadie te dice:', foto: '' },
       { tipo: 'grande', texto: 'Cada vela es una emoción.', foto: '' },
       { tipo: 'parrafo', texto: 'Es el resultado de las decisiones de compradores y vendedores, de sus miedos, su euforia, sus dudas y sus expectativas sobre lo que puede suceder con el precio.', foto: '' },
       { tipo: 'parrafo', texto: 'Cuando aprendes a leer una gráfica, también comienzas a reconocer las emociones que se reflejan en el comportamiento del mercado.', foto: '' },
       { tipo: 'destacado', texto: 'Pero ¿cómo vas a leer las emociones del mercado si no sabes reconocer las tuyas?', foto: '' },
       { tipo: 'separador', texto: '', foto: '' },
+      { tipo: 'subtitulo', texto: '¿Por qué importan la calma y la paciencia al operar?', foto: '' },
       { tipo: 'parrafo', texto: 'Soy una mujer espiritual y creo profundamente en la conexión entre la mente, el cuerpo y el alma.', foto: '' },
       { tipo: 'parrafo', texto: 'Una mente tranquila nos ayuda a observar con claridad. Un cuerpo descansado nos permite estar más atentos. Y un alma en paz nos enseña algo que considero fundamental: **saber esperar.**', foto: '' },
       { tipo: 'parrafo', texto: 'Porque si un día tus emociones están hechas un revoltillo, lo mejor es no operar. Así de sencillo.', foto: '' },
@@ -140,10 +143,12 @@ export const PREDETERMINADO = {
       { tipo: 'separador', texto: '', foto: '' },
       { tipo: 'foto', texto: 'Diana Gamboa', foto: '/fotos/diana-blazer-azul.webp' },
       { tipo: 'separador', texto: '', foto: '' },
+      { tipo: 'subtitulo', texto: '¿Cómo nació el Método Diana Gamboa?', foto: '' },
       { tipo: 'parrafo', texto: 'Así nació el **Método Diana Gamboa**: para enseñarte el idioma del mercado pieza por pieza, en orden, con calma y desde cero.', foto: '' },
       { tipo: 'lista', texto: 'Las velas te cuentan quién tiene el control.\nLas medias móviles te muestran cómo respira el precio.\nLos niveles te dicen dónde abrir los ojos.', foto: '' },
       { tipo: 'parrafo', texto: 'Y cuando aprendes a conectar todas esas piezas, la gráfica deja de ser un misterio y comienza a hablarte.', foto: '' },
       { tipo: 'separador', texto: '', foto: '' },
+      { tipo: 'subtitulo', texto: '¿Qué vas a encontrar al aprender conmigo?', foto: '' },
       { tipo: 'parrafo', texto: 'No importa si nunca has abierto una gráfica. **Aquí nadie se queda atrás.**', foto: '' },
       { tipo: 'parrafo', texto: 'Conmigo no vas a encontrar promesas de dinero fácil, señales para copiar ni atajos.', foto: '' },
       { tipo: 'parrafo', texto: 'Vas a encontrar a alguien que te habla claro, que te muestra lo que funciona y también lo que no, y que celebra contigo ese día en que miras una gráfica y dices:', foto: '' },

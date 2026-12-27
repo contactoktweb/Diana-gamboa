@@ -146,15 +146,15 @@ export const SECCIONES: DefSeccion[] = [
       { clave: 'intro', etiqueta: 'Introducción', tipo: 'parrafos' },
       { clave: 'foto', etiqueta: 'Fotografía de portada', tipo: 'imagen' },
       { clave: 'bloques', etiqueta: 'Historia', tipo: 'lista', elemento: 'Bloque', tituloDe: 'texto',
-        ayuda: 'Cada bloque es un párrafo, una frase destacada, una frase grande, una lista, una foto, una separación o la firma final. Usa las flechas para ordenarlos.',
+        ayuda: 'Cada bloque es un párrafo, un subtítulo, una frase destacada, una frase grande, una lista, una foto, una separación o la firma final. Usa las flechas para ordenarlos.',
         campos: [
           { clave: 'tipo', etiqueta: 'Tipo de bloque', tipo: 'opciones', opciones: [
-            { valor: 'parrafo', etiqueta: 'Párrafo' }, { valor: 'destacado', etiqueta: 'Frase destacada (línea dorada)' },
+            { valor: 'parrafo', etiqueta: 'Párrafo' }, { valor: 'subtitulo', etiqueta: 'Subtítulo' }, { valor: 'destacado', etiqueta: 'Frase destacada (línea dorada)' },
             { valor: 'grande', etiqueta: 'Frase grande' }, { valor: 'lista', etiqueta: 'Lista (una línea por punto)' },
             { valor: 'foto', etiqueta: 'Fotografía' }, { valor: 'separador', etiqueta: 'Separación entre partes' },
             { valor: 'firma', etiqueta: 'Firma final' },
           ] },
-          { clave: 'texto', etiqueta: 'Texto', tipo: 'parrafos', ayuda: 'Escribe **así** para negrita. En las listas, una línea por punto.', mostrarSi: { clave: 'tipo', valores: ['parrafo', 'destacado', 'grande', 'lista', 'firma'] } },
+          { clave: 'texto', etiqueta: 'Texto', tipo: 'parrafos', ayuda: 'Escribe **así** para negrita. En las listas, una línea por punto.', mostrarSi: { clave: 'tipo', valores: ['parrafo', 'subtitulo', 'destacado', 'grande', 'lista', 'firma'] } },
           { clave: 'texto', etiqueta: 'Descripción de la foto', tipo: 'texto', mostrarSi: { clave: 'tipo', valores: ['foto'] } },
           { clave: 'foto', etiqueta: 'Fotografía', tipo: 'imagen', mostrarSi: { clave: 'tipo', valores: ['foto'] } },
         ] },

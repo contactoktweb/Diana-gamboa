@@ -39,6 +39,8 @@ function altFoto(texto: string) {
 
 function Bloque({ b }: { b: BloqueHistoria }) {
   switch (b.tipo) {
+    // Subtítulo de cada parte (H2): ordena la historia para buscadores, asistentes de IA y lectores de pantalla.
+    case 'subtitulo': return b.texto.trim() ? <h2 className="story-subtitle"><Enriquecido texto={b.texto} /></h2> : null;
     case 'destacado': return <p className="story-pull"><Enriquecido texto={b.texto} /></p>;
     case 'grande': return <p className="story-big"><Enriquecido texto={b.texto} /></p>;
     case 'firma': return <blockquote className="signature story-signature">{b.texto}</blockquote>;
