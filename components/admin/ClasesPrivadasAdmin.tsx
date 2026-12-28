@@ -4,11 +4,32 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CalendarPlus, Save, X } from 'lucide-react';
 import type { AjustesPrivadas } from '@/lib/ajustes';
-import { guardarAjustesPrivadas } from '@/app/admin/membresia/acciones';
+import { encenderMentorias, guardarAjustesPrivadas } from '@/app/admin/membresia/acciones';
 import { descartarSolicitud, programarClasePrivada } from '@/app/admin/clases-privadas/acciones';
 import { ZONAS } from '@/lib/eventos/formato';
 import { nombreZona } from '@/lib/clases-privadas';
 import { useAccion } from './useAccion';
+
+/** Interruptor general de las mentorías: se guarda al pulsarlo. */
+export function InterruptorMentorias({ activas, abiertas }: { activas: boolean; abiertas: boolean }) {
+  const { ejecutar, enCurso, aviso, ocupado } = useAccion();
+  return <section className={`admin-panel interruptor-panel ${activas ? 'es-encendido' : ''}`} aria-label="Encender o apagar las mentorías">
+    <div className="interruptor-fila">
+      <div>
+        <h2>Mentorías {activas ? 'encendidas' : 'apagadas'}</h2>
+        <p id="interruptor-texto">{activas
+          ? <>Los alumnos ven las mentorías en su portal.{!abiertas && <> Las solicitudes nuevas están pausadas en <strong>Ajustes de las mentorías</strong>.</>}</>
+          : 'Los alumnos no ven las mentorías ni pueden solicitarlas. Quien ya tiene una mentoría o una clase conserva su acceso.'}</p>
+      </div>
+      <button type="button" role="switch" aria-checked={activas} aria-label="Mentorías visibles para los alumnos" aria-describedby="interruptor-texto" className="interruptor"
+        disabled={ocupado} onClick={() => ejecutar('interruptor', () => encenderMentorias(!activas))}>
+        <span className="interruptor-riel" aria-hidden="true"><span /></span>
+        <span>{enCurso('interruptor') ? 'Guardando…' : activas ? 'Apagar' : 'Encender'}</span>
+      </button>
+    </div>
+    {aviso('interruptor')}
+  </section>;
+}
 
 /** Ajustes de las mentorías: bienvenida, sesión inicial y valores de las clases sueltas. */
 export function AjustesPrivadasForm({ inicial }: { inicial: AjustesPrivadas }) {

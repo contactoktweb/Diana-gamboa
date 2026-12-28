@@ -1,11 +1,13 @@
 import 'server-only';
+import { cache } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { enviarCorreo } from '@/lib/correo/enviar';
 import { correoGenerico, esc } from '@/lib/correo/plantillas';
 import { CORREO_ADMINISTRADORA } from '@/lib/administradora';
 import { urlDelSitio } from '@/lib/sitio';
 import { primerNombre } from '@/lib/eventos/pago';
-import { estadoLegado, type Etapa, type EstadoAlumno } from '@/lib/mentorias';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { esActiva, estadoLegado, type Etapa, type EstadoAlumno } from '@/lib/mentorias';
 
 /* Mentorías 1:1: datos de una solicitud y correos cortos con un botón a la sección correspondiente. */
 
@@ -29,6 +31,20 @@ export interface ClaseMentoria {
   slug: string; titulo: string; hora_inicio: string | null; fecha: string | null; precio_centavos: number; enlace_pago: string;
   pagada: boolean; verificacion: boolean; sala: boolean;
 }
+
+/** ¿El alumno ya tiene una solicitud activa o alguna clase privada? Conserva su acceso aunque las mentorías estén apagadas. */
+export const tieneMentoriaPropia = cache(async (usuarioId: string, correo: string): Promise<boolean> => {
+  const admin = supabaseAdmin();
+  if (!admin) return false;
+  const [solicitudes, porCuenta, porCorreo] = await Promise.all([
+    // «*»: antes de ejecutar supabase/mentorias.sql no existe «etapa».
+    admin.from('solicitudes_privadas').select('*').eq('usuario_id', usuarioId).order('creado_en', { ascending: false }).limit(20),
+    admin.from('clases_privadas').select('evento_id').eq('usuario_id', usuarioId).limit(1),
+    admin.from('clases_privadas').select('evento_id').eq('correo', correo.toLowerCase()).limit(1),
+  ]);
+  return Boolean(porCuenta.data?.length || porCorreo.data?.length)
+    || (solicitudes.data ?? []).some(s => (s.etapa ? esActiva(s.etapa as string) : s.estado === 'pendiente'));
+});
 
 /** Clases (y sesión inicial) de una solicitud, en orden cronológico, con su estado de pago y sala. */
 export async function clasesDeSolicitud(admin: SupabaseClient, solicitudId: string): Promise<ClaseMentoria[]> {

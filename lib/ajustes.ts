@@ -26,6 +26,8 @@ export interface AjustesMembresia {
 }
 
 export interface AjustesPrivadas {
+  /** Interruptor general: apagadas, los alumnos no ven las mentorías (salvo quien ya tiene una). Solo se enciende desde la administración. */
+  activas: boolean;
   /** Los alumnos pueden pedir una clase 1 a 1 desde su portal. */
   abiertas: boolean;
   /** Precio de referencia que ven los alumnos (0 = «a convenir»). */
@@ -51,7 +53,7 @@ export const MEMBRESIA_PREDETERMINADA: AjustesMembresia = {
 };
 
 export const PRIVADAS_PREDETERMINADO: AjustesPrivadas = {
-  abiertas: true, precio_centavos: 0, duracion_min: 60,
+  activas: false, abiertas: true, precio_centavos: 0, duracion_min: 60,
   descripcion: 'Una clase solo para ti, por Zoom, sobre el tema que necesites: revisar tu plan, resolver dudas de opciones o practicar el análisis de un gráfico. Cuéntanos qué te gustaría trabajar y cuándo te queda bien; Diana te propone la fecha y la hora.',
   bienvenida_titulo: 'Bienvenido a las mentorías personalizadas 1:1 con Diana',
   bienvenida_texto: 'Un espacio de formación individual diseñado de acuerdo con tus conocimientos, necesidades y objetivos de aprendizaje.',
@@ -97,7 +99,7 @@ export async function ajustesPrivadas(): Promise<AjustesPrivadas> {
   const d = PRIVADAS_PREDETERMINADO;
   if (!v) return d;
   return {
-    abiertas: v.abiertas !== false, precio_centavos: centavos(v.precio_centavos),
+    activas: v.activas === true, abiertas: v.abiertas !== false, precio_centavos: centavos(v.precio_centavos),
     duracion_min: Math.min(600, Math.max(15, Math.round(Number(v.duracion_min) || d.duracion_min))),
     descripcion: texto(v.descripcion, d.descripcion, 2000) || d.descripcion,
     bienvenida_titulo: texto(v.bienvenida_titulo, d.bienvenida_titulo, 160) || d.bienvenida_titulo,

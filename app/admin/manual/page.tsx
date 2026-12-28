@@ -168,6 +168,8 @@ export default function ManualPage() {
     <section id="academia">
       <h2>8. Mentorías 1:1, talleres, membresía y soporte</h2>
       <dl className="manual-recetas">
+        <dt>Encender o apagar las mentorías</dt>
+        <dd>En <strong>Mentorías 1:1</strong>, arriba, está el interruptor. Apagadas, los alumnos no las ven ni pueden solicitarlas; quien ya tiene una mentoría o una clase conserva su acceso. El cambio se aplica al instante.</dd>
         <dt>Mentorías 1:1: solicitudes</dt>
         <dd>Los alumnos ven tu pantalla de bienvenida y envían el cuestionario en 3 pasos desde su portal. Te llega un correo y la solicitud aparece en <strong>Mentorías 1:1 → Por evaluar</strong>. Pulsa <strong>Gestionar mentoría</strong> para ver todas sus respuestas: al abrirla, el alumno ve <strong>Solicitud en evaluación</strong>. Desde ahí puedes aprobarla, pedir información adicional (el alumno responde desde su portal) o rechazarla.</dd>
         <dt>Sesión inicial de evaluación</dt>

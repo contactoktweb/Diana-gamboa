@@ -13,6 +13,7 @@ import { getSesion } from '@/lib/sesion';
 import { supabaseActivo } from '@/lib/supabase/config';
 import { ajustesMembresia, ajustesPrivadas } from '@/lib/ajustes';
 import { esMiembro } from '@/lib/membresia';
+import { tieneMentoriaPropia } from '@/lib/mentorias-servidor';
 import { talleresVisibles } from '@/lib/talleres';
 import { resenasAprobadas } from '@/lib/resenas';
 
@@ -41,10 +42,11 @@ export default async function PortalPage() {
     getContenido(), getSesion(), ajustesPrivadas(), ajustesMembresia(), talleresVisibles(), resenasAprobadas({ limite: 12 }),
   ]);
   const miembro = sesion ? await esMiembro(sesion.id) : false;
+  const conMentoria = sesion ? await tieneMentoriaPropia(sesion.id, sesion.perfil?.correo || sesion.correo) : false;
   // «Más para ti»: solo lo que está abierto (si todavía no hay talleres o la membresía está cerrada, no se muestra).
   const extras = supabaseActivo ? [
     talleres.length > 0 && { href: '/portal/talleres', icono: Clapperboard, titulo: 'Talleres grabados', texto: 'Videos cortos con Diana sobre un tema puntual, con su PDF. Los compras una vez y quedan en tu portal.', boton: 'Ver los talleres' },
-    privadas.abiertas && { href: '/portal/clases-privadas', icono: UserRound, titulo: 'Mentorías 1:1 con Diana', texto: 'Formación individual por Zoom, diseñada según tus conocimientos y objetivos.', boton: 'Ver las mentorías' },
+    ((privadas.activas && privadas.abiertas) || conMentoria) && { href: '/portal/clases-privadas', icono: UserRound, titulo: 'Mentorías 1:1 con Diana', texto: 'Formación individual por Zoom, diseñada según tus conocimientos y objetivos.', boton: 'Ver las mentorías' },
     (membresia.activa || miembro) && { href: '/portal/membresia', icono: Crown, titulo: membresia.nombre, texto: miembro ? 'Tu membresía está activa: material exclusivo y tus descuentos.' : 'Material exclusivo y descuentos en las clases privadas y los talleres.', boton: miembro ? 'Ver mis beneficios' : 'Conocer la membresía' },
     { href: '/portal/soporte', icono: LifeBuoy, titulo: 'Soporte', texto: '¿Algo no funciona o tienes una duda con un pago o una clase? Escríbenos y te respondemos.', boton: 'Escribir a soporte' },
   ].filter(x => x !== false) : [];

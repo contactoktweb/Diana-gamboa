@@ -9,7 +9,7 @@ import { enlaceWhatsApp } from '@/lib/telefono';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
 import { ETAPA_ADMIN, esActiva, type Etapa } from '@/lib/mentorias';
 import Hora from '@/components/soporte/Hora';
-import { AjustesPrivadasForm, ProgramarClase } from '@/components/admin/ClasesPrivadasAdmin';
+import { AjustesPrivadasForm, InterruptorMentorias, ProgramarClase } from '@/components/admin/ClasesPrivadasAdmin';
 import { negrilla } from '@/lib/contenido/texto';
 
 export const metadata: Metadata = { title: 'Mentorías 1:1 | Administración' };
@@ -34,7 +34,7 @@ export default async function ClasesPrivadasAdminPage() {
   const activas = solicitudes.filter(x => esActiva(etapa(x)));
   const anteriores = solicitudes.filter(x => !esActiva(etapa(x))).slice(0, 30);
   const GRUPOS: { titulo: string; etapas: Etapa[]; vacio?: string }[] = [
-    { titulo: 'Por evaluar', etapas: ['recibida', 'evaluacion'], vacio: ajustes.abiertas ? 'No hay solicitudes nuevas. Cuando un alumno envíe el cuestionario, te llega un correo y aparece aquí.' : 'Las solicitudes están cerradas (puedes abrirlas abajo, en «Ajustes»).' },
+    { titulo: 'Por evaluar', etapas: ['recibida', 'evaluacion'], vacio: !ajustes.activas ? 'No hay solicitudes nuevas. Las mentorías están apagadas para los alumnos.' : ajustes.abiertas ? 'No hay solicitudes nuevas. Cuando un alumno envíe el cuestionario, te llega un correo y aparece aquí.' : 'Las solicitudes están cerradas (puedes abrirlas abajo, en «Ajustes»).' },
     { titulo: 'Esperando información del alumno', etapas: ['informacion'] },
     { titulo: 'Sesión inicial', etapas: ['aprobada'] },
     { titulo: 'Propuesta enviada', etapas: ['propuesta'] },
@@ -99,6 +99,8 @@ export default async function ClasesPrivadasAdminPage() {
 
     {sinTabla && <p className="auth-error" role="alert">{AVISO_MIGRACION}</p>}
     {sinMentorias && <p className="auth-error" role="alert">Falta ejecutar el archivo supabase/mentorias.sql en Supabase (SQL Editor → pegar → Run). Hasta entonces no se pueden gestionar las mentorías.</p>}
+
+    <InterruptorMentorias activas={ajustes.activas} abiertas={ajustes.abiertas} />
 
     {!sinTabla && <>
       {GRUPOS.map(g => {

@@ -1581,6 +1581,7 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .privada-admin-cabeza>div{display:grid;gap:2px}
 .privada-admin-cabeza small{color:var(--muted)}
 .privada-admin-cabeza a{display:inline-flex;align-items:center;gap:4px;color:var(--green-900)}
+.privada-admin-cabeza a.btn-green{color:var(--white)}
 .privada-admin-datos{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
 .privada-admin-datos dt{font-weight:700;color:var(--green-900);font-size:.9rem}
 .privada-admin-datos dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1816,3 +1817,18 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .lista-inscritos .admin-paginas .btn:last-child{grid-column:2}
 @media (max-width:760px){.lista-inscritos{padding:12px;border-radius:12px}}
 .lista-inscritos .admin-botones{margin:0}
+
+/* Interruptor de encendido y apagado (administración) */
+.interruptor-panel{margin-bottom:28px;border-left:6px solid var(--muted)}
+.interruptor-panel.es-encendido{border-left-color:var(--green-700)}
+.interruptor-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px}
+.interruptor-fila>div{flex:1 1 300px}
+.interruptor-fila h2{margin:0 0 6px}
+.interruptor-fila p{margin:0;color:var(--muted)}
+.interruptor{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:8px 22px 8px 12px;border:2px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.interruptor:hover{border-color:var(--green-700)}
+.interruptor:disabled{opacity:.65;cursor:wait}
+.interruptor-riel{position:relative;flex:none;width:64px;height:36px;border-radius:999px;background:var(--muted);transition:background .2s}
+.interruptor-riel span{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:var(--white);transition:transform .2s}
+.interruptor[aria-checked=true] .interruptor-riel{background:var(--green-700)}
+.interruptor[aria-checked=true] .interruptor-riel span{transform:translateX(28px)}
