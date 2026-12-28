@@ -48,8 +48,9 @@ export async function enviarCorreo(correo: Correo) {
  * Envío en lote (hasta 100 correos por petición) con la API «batch» de Resend:
  * evita el límite de peticiones por segundo al escribir a muchas personas a la vez.
  * Devuelve cuántos se enviaron; si un lote falla, lo informa sin detener los demás.
+ * Con «claveUnica», Resend no repite el mismo lote si se pide otra vez en 24 horas.
  */
-export async function enviarCorreosLote(correos: Correo[]) {
+export async function enviarCorreosLote(correos: Correo[], claveUnica?: string) {
   let enviados = 0;
   const fallidos: string[] = [];
   let detalle = '';
@@ -58,7 +59,7 @@ export async function enviarCorreosLote(correos: Correo[]) {
     const lote = correos.slice(i, i + 100);
     const r = await fetch('https://api.resend.com/emails/batch', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json', ...(claveUnica ? { 'Idempotency-Key': `${claveUnica}-${i / 100}` } : {}) },
       body: JSON.stringify(lote.map(cuerpo)),
     }).catch(e => { console.error('Resend no respondió', e); detalle ||= 'Resend no respondió (conexión).'; return null; });
     if (r?.ok) enviados += lote.length;

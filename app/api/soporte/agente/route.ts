@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { claveAgenteValida } from '@/lib/clave-agente';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { errorBd, esId } from '@/lib/bd';
 import { saldoDe } from '@/lib/creditos';
@@ -22,23 +22,11 @@ export const maxDuration = 60;
  * POST /api/soporte/agente  { id, texto, cerrar? } → responde como soporte (el alumno recibe el correo de siempre).
  */
 
-function igual(a: string, b: string) {
-  return timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
-}
-
-/** Vale SOPORTE_AGENTE_CLAVE o la misma CRON_SECRET que ya usan los crons. */
-function autorizado(req: Request) {
-  const llega = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!llega) return false;
-  const claves = [process.env.SOPORTE_AGENTE_CLAVE, process.env.CRON_SECRET].filter((c): c is string => Boolean(c && c.length >= 16));
-  return claves.some(c => igual(llega, c));
-}
-
 const NO = () => NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
 const ESTADOS: EstadoTicket[] = ['abierto', 'respondido', 'cerrado'];
 
 export async function GET(req: Request) {
-  if (!autorizado(req)) return NO();
+  if (!claveAgenteValida(req)) return NO();
   const admin = supabaseAdmin();
   if (!admin) return NextResponse.json({ error: 'Supabase no está conectado.' }, { status: 500 });
   const q = new URL(req.url).searchParams;
@@ -92,7 +80,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!autorizado(req)) return NO();
+  if (!claveAgenteValida(req)) return NO();
   const admin = supabaseAdmin();
   if (!admin) return NextResponse.json({ error: 'Supabase no está conectado.' }, { status: 500 });
   const body = await req.json().catch(() => ({})) as { id?: string; texto?: string; cerrar?: boolean };
