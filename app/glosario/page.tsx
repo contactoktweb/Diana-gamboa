@@ -8,16 +8,28 @@ import JsonLd from '@/components/JsonLd';
 import MigasDePan from '@/components/MigasDePan';
 import SigueAprendiendo from '@/components/SigueAprendiendo';
 import { getContenido } from '@/lib/contenido';
-import { GLOSARIO, LEER_LA_BOLSA, PREGUNTAS_GLOSARIO, TERMINOS } from '@/lib/glosario';
+import { type Dibujo, GLOSARIO, LEER_LA_BOLSA, PREGUNTAS_GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
 import { negrilla } from '@/lib/contenido/texto';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Cómo se lee la bolsa de valores paso a paso y qué es una vela, un soporte, un call o un put: definiciones de trading con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Cómo se lee la bolsa de valores paso a paso y qué es una vela, una tendencia alcista, un call o un put: definiciones con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();
   return metaPagina('/glosario', `Glosario de trading y bolsa con ejemplos | ${g.nombreSitio}`, DESCRIPCION, g.seoImagen);
+}
+
+/** Esquema del precio: línea verde, máximos en dorado y mínimos en verde (los giros entre el inicio y el final). */
+function EsquemaPrecio({ dibujo: { puntos, descripcion } }: { dibujo: Dibujo }) {
+  const giros = puntos.slice(1, -1).map(([x, y], i) => ({ x, y, maximo: y < puntos[i][1] }));
+  return <figure className="glosario-esquema">
+    <svg viewBox="0 0 320 130" role="img" aria-label={descripcion}>
+      <polyline points={puntos.map(p => p.join(',')).join(' ')} />
+      {giros.map(g => <circle key={g.x} cx={g.x} cy={g.y} r="6" className={g.maximo ? 'es-maximo' : 'es-minimo'} />)}
+    </svg>
+    <figcaption><span className="es-maximo">Máximos</span><span className="es-minimo">Mínimos</span></figcaption>
+  </figure>;
 }
 
 export default async function GlosarioPage() {
@@ -71,6 +83,7 @@ export default async function GlosarioPage() {
             {grupo.terminos.map(t => <div key={t.id} className="glosario-termino">
               <h3 id={t.id}><dfn>{t.termino}</dfn></h3>
                 <p>{negrilla(t.definicion)}</p>
+                {t.dibujo && <EsquemaPrecio dibujo={t.dibujo} />}
                 <p className="glosario-ejemplo"><strong>Ejemplo:</strong> {t.ejemplo}</p>
             </div>)}
           </div>

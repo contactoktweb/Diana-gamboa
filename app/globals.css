@@ -1649,6 +1649,14 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .glosario-termino dfn{font-style:normal}
 .glosario-termino p{margin-top:8px;line-height:1.7}
 .glosario-ejemplo{padding:12px 16px;border-left:3px solid var(--gold);background:var(--cream);border-radius:0 12px 12px 0;color:var(--muted)}
+.glosario-esquema{margin:16px 0 0;padding:16px;max-width:420px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.glosario-esquema svg{display:block;width:100%;height:auto}
+.glosario-esquema polyline{fill:none;stroke:var(--green-900);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.glosario-esquema circle{stroke:var(--white);stroke-width:2;fill:var(--green-700)}
+.glosario-esquema circle.es-maximo{fill:var(--gold)}
+.glosario-esquema figcaption{display:flex;gap:18px;margin-top:10px;font-size:.95rem;color:var(--muted)}
+.glosario-esquema figcaption span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--green-700)}
+.glosario-esquema figcaption .es-maximo::before{background:var(--gold)}
 .glosario-ejemplo strong{color:var(--green-900)}
 .glosario-aviso{margin-top:36px;font-size:.95rem;color:var(--muted)}
 .invite-inner .cta-note a{color:inherit;font-weight:700}
