@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock3, CreditCard, FileDown, Globe2, MessageCircleQuestion, PlayCircle, UserRound, Video } from 'lucide-react';
 import Hora from '@/components/soporte/Hora';
 import CuestionarioMentoria from '@/components/mentorias/CuestionarioMentoria';
@@ -80,6 +81,9 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
     }
   }
 
+  // Mentorías apagadas: solo entra quien ya tiene una solicitud activa o clases privadas.
+  if (!ajustes.activas && !activa && !otrasClases.length) redirect('/portal');
+
   const ahora = new Date().toISOString();
   const yaPaso = (c: { hora_inicio: string | null; fecha: string | null; duracion_min?: number }) =>
     c.hora_inicio ? new Date(c.hora_inicio).getTime() + (c.duracion_min ?? 60) * 60000 < Date.now() : Boolean(c.fecha && c.fecha < ahora.slice(0, 10));
@@ -126,14 +130,14 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
           <span aria-current="page">Mentorías 1:1</span>
         </nav>
         <div className="lesson-title"><div><p className="eyebrow"><UserRound size={14} aria-hidden="true" /> Mentorías 1:1</p>
-          <h1>{activa ? 'Tu mentoría con Diana' : ajustes.bienvenida_titulo}</h1></div></div>
-        {!activa && <p className="lead-sm">{ajustes.bienvenida_texto}</p>}
+          <h1>{activa ? 'Tu mentoría con Diana' : ajustes.activas ? ajustes.bienvenida_titulo : 'Tus clases privadas con Diana'}</h1></div></div>
+        {!activa && ajustes.activas && <p className="lead-sm">{ajustes.bienvenida_texto}</p>}
       </div>
     </section>
 
     <div className="wrap lesson-body mentoria">
       {/* Sin solicitud activa: bienvenida y cuestionario. */}
-      {!activa && <section className="mentoria-bienvenida" aria-labelledby="como-titulo">
+      {!activa && ajustes.activas && <section className="mentoria-bienvenida" aria-labelledby="como-titulo">
         <h2 id="como-titulo">¿Cómo funciona?</h2>
         <ol className="mentoria-pasos">{ajustes.bienvenida_pasos.split('\n').map(p => p.trim()).filter(Boolean).map(p => <li key={p}>{p}</li>)}</ol>
         {ajustes.bienvenida_nota && <p className="mentoria-gratis"><CheckCircle2 size={20} aria-hidden="true" /> {ajustes.bienvenida_nota}</p>}

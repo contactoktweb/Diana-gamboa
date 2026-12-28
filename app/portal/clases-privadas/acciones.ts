@@ -19,6 +19,7 @@ import { urlDelSitio } from '@/lib/sitio';
 type Simple = { ok: true; aviso?: string } | { ok: false; error: string };
 const SIN_SESION = { ok: false as const, error: 'Tu sesión expiró. Vuelve a iniciar sesión.' };
 const PRONTO = 'Las mentorías se habilitan muy pronto. Mientras tanto, escríbenos desde Soporte.';
+const NO_RECIBE = 'Por ahora no estamos recibiendo solicitudes de mentoría.';
 const texto = (s: unknown, max: number) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 const linea = (s: unknown, max: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const unaDe = (v: unknown, opciones: string[]) => (typeof v === 'string' && opciones.includes(v) ? v : '');
@@ -82,6 +83,7 @@ export async function enviarSolicitudMentoria(d: Cuestionario): Promise<Simple> 
   const correo = (sesion.perfil?.correo || sesion.correo).toLowerCase();
   if (e1) {
     if (!faltaMigracion(e1) && !/column|etapa/i.test(e1.message ?? '')) return { ok: false, error: errorBd(e1) };
+    if (!ajustes.activas) return { ok: false, error: NO_RECIBE };
     // Aún no se ejecutó supabase/mentorias.sql: se guarda como antes, con todas las respuestas en el texto de la solicitud.
     const resumen = [
       `Experiencia: ${r.experiencia_tiempo}`, `Nivel: ${r.nivel}`, `Instrumentos: ${r.instrumentos.join(', ')}`, `Operativa: ${r.operativa}`,
@@ -98,7 +100,7 @@ export async function enviarSolicitudMentoria(d: Cuestionario): Promise<Simple> 
   if (activa && (activa.cuestionario_completo || !['recibida', 'evaluacion', 'informacion'].includes(activa.etapa as string))) {
     return { ok: false, error: 'Ya tienes una solicitud en curso. Puedes ver su estado en esta misma página.' };
   }
-  if (!activa && !ajustes.abiertas) return { ok: false, error: 'Por ahora no estamos recibiendo solicitudes de mentoría.' };
+  if (!activa && !(ajustes.activas && ajustes.abiertas)) return { ok: false, error: NO_RECIBE };
 
   const tema = r.objetivo.slice(0, 2000);
   const ahora = new Date().toISOString();

@@ -41,6 +41,26 @@ export async function guardarAjustesMembresia(d: AjustesMembresia & { precio: st
   return { ok: true, aviso: valor.activa ? 'Guardado. Los alumnos ya ven la membresía en su portal.' : 'Guardado. La membresía está cerrada: los alumnos no la pueden comprar.' };
 }
 
+/** Lo guardado hoy de las mentorías. Si no se puede leer, devuelve el error (para no pisar nada al guardar). */
+async function privadasGuardadas(admin: NonNullable<ReturnType<typeof supabaseAdmin>>): Promise<{ ok: true; valor: Partial<AjustesPrivadas> } | { ok: false; error: string }> {
+  const { data, error } = await admin.from('ajustes').select('valor').eq('clave', 'clases_privadas').maybeSingle();
+  if (error) return { ok: false, error: errorBd(error) };
+  return { ok: true, valor: (data?.valor ?? {}) as Partial<AjustesPrivadas> };
+}
+
+/** Interruptor de las mentorías: enciende o apaga todo lo que ven los alumnos, sin tocar los demás ajustes. */
+export async function encenderMentorias(activas: boolean): Promise<Simple> {
+  const s = await servidor();
+  if (!s?.admin) return SIN_PERMISO;
+  const g = await privadasGuardadas(s.admin);
+  if (!g.ok) return g;
+  const encender = activas === true;
+  const { error } = await s.admin.from('ajustes').upsert({ clave: 'clases_privadas', valor: { ...g.valor, activas: encender }, actualizado_en: new Date().toISOString() }, { onConflict: 'clave' });
+  if (error) return { ok: false, error: errorBd(error) };
+  refrescar();
+  return { ok: true, aviso: encender ? 'Listo. Los alumnos ya ven las mentorías en su portal.' : 'Listo. Los alumnos ya no ven las mentorías.' };
+}
+
 /** Guarda los ajustes de las clases privadas 1 a 1. */
 export async function guardarAjustesPrivadas(d: AjustesPrivadas & { precio: string; sesion_precio: string }): Promise<Simple> {
   const s = await servidor();
@@ -51,7 +71,10 @@ export async function guardarAjustesPrivadas(d: AjustesPrivadas & { precio: stri
   if (!Number.isFinite(precio) || precio < 0) return { ok: false, error: 'Escribe el valor en dólares (0 = «a convenir»).' };
   if (!Number.isFinite(sesionPrecio) || sesionPrecio < 0) return { ok: false, error: 'Escribe el precio de la sesión inicial en dólares.' };
   const minutos = (v: unknown, def: number) => Math.min(600, Math.max(15, Math.round(Number(v) || def)));
+  const g = await privadasGuardadas(s.admin);
+  if (!g.ok) return g;
   const valor: AjustesPrivadas = {
+    activas: g.valor.activas === true, // Solo lo cambia el interruptor.
     abiertas: Boolean(d.abiertas), precio_centavos: precio,
     duracion_min: minutos(d.duracion_min, 60), descripcion: recortar(d.descripcion, 2000),
     bienvenida_titulo: recortar(d.bienvenida_titulo, 160), bienvenida_texto: recortar(d.bienvenida_texto, 1000),
