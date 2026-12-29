@@ -26,12 +26,12 @@ async function todas<T>(consulta: (desde: number, hasta: number) => PromiseLike<
 
 /** Correos que ya tienen (o están pagando) un cupo en alguno de estos eventos. */
 async function conCupo(admin: SupabaseClient, eventos: string[]) {
-  const filas = await todas<{ correo: string }>((a, b) => admin.from('inscripciones').select('correo').in('evento_id', eventos).in('estado', ['pagada', 'verificacion']).range(a, b));
+  const filas = await todas<{ correo: string }>((a, b) => admin.from('inscripciones').select('correo').in('evento_id', eventos).in('estado', ['pagada', 'verificacion']).order('id').range(a, b));
   return new Set(filas.map(f => limpio(f.correo)));
 }
 
 async function listaDeEspera(admin: SupabaseClient, eventoLista: string) {
-  return todas<{ correo: string; nombre: string }>((a, b) => admin.from('inscripciones').select('correo, nombre').eq('evento_id', eventoLista).eq('estado', 'espera').range(a, b));
+  return todas<{ correo: string; nombre: string }>((a, b) => admin.from('inscripciones').select('correo, nombre').eq('evento_id', eventoLista).eq('estado', 'espera').order('id').range(a, b));
 }
 
 /** Destinatarios de cada aviso, sin repetidos y sin quienes ya tienen cupo. */
@@ -47,7 +47,7 @@ export async function destinatarios(e: Evento, tipo: TipoAviso): Promise<Persona
     const perfiles = await todas<{ correo: string; nombre: string; acepta_novedades: boolean }>((a, b) => {
       let q = admin.from('perfiles').select('correo, nombre, acepta_novedades').neq('rol', 'admin');
       if (e.aviso_solo_novedades) q = q.eq('acepta_novedades', true);
-      return q.range(a, b);
+      return q.order('id').range(a, b);
     });
     filas = perfiles.filter(p => !espera.has(limpio(p.correo)));
   }
@@ -63,7 +63,7 @@ export async function destinatarios(e: Evento, tipo: TipoAviso): Promise<Persona
 export async function estadoAviso(e: Evento, tipo: TipoAviso) {
   const admin = supabaseAdmin();
   if (!admin) return { enviados: 0, pendientes: 0 };
-  const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).range(a, b));
+  const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).order('correo').range(a, b));
   const hechos = new Set(ya.map(f => f.correo));
   const lista = await destinatarios(e, tipo);
   return { enviados: hechos.size, pendientes: lista.filter(p => !hechos.has(p.correo)).length };
@@ -89,7 +89,7 @@ export async function enviarAviso(e: Evento, tipo: TipoAviso, sitio: string, pru
     const r = await enviarCorreosLote([{ para: CORREO_ADMINISTRADORA, masivo: true, ...c, asunto: `[Prueba] ${c.asunto}` }]);
     return { ...r, pendientes: 0, error: '' };
   }
-  const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).range(a, b));
+  const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).order('correo').range(a, b));
   const hechos = new Set(ya.map(f => f.correo));
   const faltan = (await destinatarios(e, tipo)).filter(p => !hechos.has(p.correo));
   const lote = faltan.slice(0, LIMITE_AVISOS);

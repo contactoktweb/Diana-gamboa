@@ -13,6 +13,7 @@ import RecordatoriosAdmin, { type FilaRecordatorio } from '@/components/admin/Re
 import { planRecordatorios } from '@/lib/eventos/recordatorios';
 import { enlaceUnirse, partesClave, zoomApiActiva, zoomSdkActivo } from '@/lib/zoom';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { todasLasFilas } from '@/lib/supabase/todas';
 import { diaLargo, fechaEvento, horaEnZona, precioTexto, type EstadoInscripcion, type Evento } from '@/lib/eventos/formato';
 import MaterialAdmin, { type MaterialFila } from '@/components/admin/MaterialAdmin';
 import GrabacionesAdmin, { type GrabacionFila } from '@/components/admin/GrabacionesAdmin';
@@ -72,7 +73,7 @@ export default async function EventoAdminPage({ params }: { params: Promise<{ id
     // Sala de Zoom y correos programados (tablas de supabase/sala-y-recordatorios.sql).
     servidor ? servidor.from('eventos_zoom').select('reunion, clave').eq('evento_id', id).maybeSingle() : Promise.resolve({ data: null }),
     servidor ? servidor.from('recordatorios_enviados').select('clave, enviados, fallidos, manual, creado_en').eq('evento_id', id) : Promise.resolve({ data: null }),
-    (servidor ?? supabase).from('perfiles').select('nombre, correo').order('nombre').limit(5000),
+    todasLasFilas<{ nombre: string | null; correo: string | null }>((a, b) => (servidor ?? supabase).from('perfiles').select('nombre, correo').order('nombre').order('id').range(a, b)),
   ]);
   if (!e) notFound();
   // Material, grabaciones y (en clases 1 a 1) el alumno de la clase. Si las tablas aún no existen, responden vacío.

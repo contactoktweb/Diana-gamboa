@@ -3,9 +3,13 @@ import { CATEGORIAS, type Categoria } from '@/data/reto';
 import { crearCsv, crearXlsx } from '@/lib/excel';
 import { getSesion } from '@/lib/sesion';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { todasLasFilas } from '@/lib/supabase/todas';
 
 const fecha = (d: string | null) => (d ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bogota' }).format(new Date(d)) : '');
 const fechaParam = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+
+// Las descargas completas leen la base varias veces (de 1000 en 1000 filas).
+export const maxDuration = 60;
 
 /** Descargas de la administración: alumnos, detalle del reto y lista de novedades. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ tipo: string }> }) {
@@ -21,10 +25,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   let nombre = '';
 
   if (tipo === 'alumnos' || tipo === 'novedades') {
-    const { data, error } = await supabase.rpc('admin_alumnos', filtros);
-    if (error) return new NextResponse(error.message, { status: 500 });
     type Fila = Record<string, unknown> & { por_categoria?: Record<string, { aciertos: number; total: number }> };
-    let lista = (data ?? []) as Fila[];
+    const { data, error } = await todasLasFilas<Fila>((a, b) => supabase.rpc('admin_alumnos', filtros).order('creado_en', { ascending: false }).order('id').range(a, b));
+    if (error) return new NextResponse(error.message, { status: 500 });
+    let lista = data;
     if (tipo === 'novedades') {
       lista = lista.filter(a => a.acepta_novedades);
       encabezados = ['Nombre', 'Correo', 'Teléfono', 'Fecha de registro'];
@@ -45,10 +49,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       nombre = 'alumnos';
     }
   } else if (tipo === 'reto') {
-    const { data, error } = await supabase.rpc('admin_reto_detalle', { p_desde: filtros.p_desde, p_hasta: filtros.p_hasta });
+    const { data, error } = await todasLasFilas<Record<string, unknown>>((a, b) => supabase.rpc('admin_reto_detalle', { p_desde: filtros.p_desde, p_hasta: filtros.p_hasta })
+      .order('inicio', { ascending: false }).order('intento_id').order('categoria').order('item').range(a, b));
     if (error) return new NextResponse(error.message, { status: 500 });
     encabezados = ['Intento', 'Fecha', 'Primer reto de la persona', 'Completo', 'Nombre', 'Correo', 'Experiencia declarada', 'Puntaje', 'Nivel', 'Tema', 'Pregunta', 'Acierto al primer intento', 'Intentos'];
-    filas = ((data ?? []) as Record<string, unknown>[]).map(r => [String(r.intento_id).slice(0, 8), fecha(r.inicio as string), Boolean(r.primer_intento), Boolean(r.completo),
+    filas = data.map(r => [String(r.intento_id).slice(0, 8), fecha(r.inicio as string), Boolean(r.primer_intento), Boolean(r.completo),
       r.nombre as string, (r.correo as string) ?? '', (r.experiencia as string) ?? '', (r.puntaje as number) ?? null, (r.nivel as string) ?? '',
       CATEGORIAS[r.categoria as Categoria]?.nombre ?? String(r.categoria), r.item as string, Boolean(r.acierto_primer_intento), Number(r.intentos)]);
     nombre = 'reto-detalle';

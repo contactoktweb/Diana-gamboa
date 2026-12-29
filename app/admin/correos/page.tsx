@@ -5,6 +5,7 @@ import { correoConfirmacion, correoInvitacionAdmin, correoProvisional, correoRec
 import { envioPropio } from '@/lib/correo/enviar';
 import { getContenido } from '@/lib/contenido';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { todasLasFilas } from '@/lib/supabase/todas';
 import { urlDelSitio } from '@/lib/sitio';
 import { negrilla } from '@/lib/contenido/texto';
 
@@ -14,8 +15,8 @@ export default async function CorreosPage() {
   const sitio = await urlDelSitio();
   let suscritos: { nombre: string; correo: string }[] = [];
   if (supabase) {
-    const { data } = await supabase.rpc('admin_alumnos');
-    suscritos = ((data ?? []) as { nombre: string; correo: string; acepta_novedades: boolean }[]).filter(a => a.acepta_novedades);
+    const { data } = await todasLasFilas<{ nombre: string; correo: string; acepta_novedades: boolean }>((a, b) => supabase.rpc('admin_alumnos').order('creado_en', { ascending: false }).order('id').range(a, b));
+    suscritos = data.filter(a => a.acepta_novedades);
   }
   const ejemplo = `${sitio}/ingresar`;
   const correos = [
