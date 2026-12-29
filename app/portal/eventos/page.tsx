@@ -5,6 +5,7 @@ import { supabaseServidor } from '@/lib/supabase/servidor';
 import { getSesion } from '@/lib/sesion';
 import { tieneAccesoTotal } from '@/lib/acceso-total';
 import { vincularPorCorreo } from '@/lib/eventos/pago';
+import { tienePrioridad } from '@/lib/eventos/prioridad';
 import { conciliarPagosDelAlumno } from '@/lib/pagos/conciliar';
 import { fechaEvento, type Evento } from '@/lib/eventos/formato';
 import { resumenesDelAlumno, type ResumenAlumno } from '@/lib/resumenes';
@@ -35,10 +36,13 @@ export default async function EventosPage() {
     // Clases privadas 1 a 1: cada alumno ve solo las suyas (la administración las ve en su sección).
     eventos = ((data as Evento[]) ?? []).filter(e => !e.privada || sesion?.perfil?.rol !== 'admin');
     const propias = new Set((mias ?? []).filter(m => m.estado === 'pagada' || m.estado === 'verificacion').map(m => m.evento_id as string));
-    // Grupos fuera de la lista (etapa de prioridad): solo los ve su lista de espera o quien ya tiene cupo.
+    // Grupos fuera de la lista (etapa de prioridad): solo los ve su lista de espera (aunque ya haya salido de ella al recibir el correo) o quien ya tiene cupo.
     if (eventos.some(e => e.en_lista === false)) {
-      const espera = new Set((mias ?? []).filter(m => m.estado === 'espera').map(m => m.evento_id as string));
-      eventos = eventos.filter(e => e.en_lista !== false || e.privada || propias.has(e.id) || (e.lista_de && espera.has(e.lista_de)) || sesion?.perfil?.rol === 'admin' || moderador || tieneAccesoTotal(sesion?.correo));
+      const conPrioridad = new Set<string>();
+      if (sesion) await Promise.all(eventos.filter(e => e.en_lista === false && e.lista_de).map(async e => {
+        if (await tienePrioridad(e.id, e.lista_de!, sesion.id, sesion.correo)) conPrioridad.add(e.id);
+      }));
+      eventos = eventos.filter(e => e.en_lista !== false || e.privada || propias.has(e.id) || conPrioridad.has(e.id) || sesion?.perfil?.rol === 'admin' || moderador || tieneAccesoTotal(sesion?.correo));
     }
     await Promise.all(eventos.filter(e => !e.privada).map(async e => { const { data: hay } = await supabase.rpc('evento_hay_cupo', { p_evento: e.id }); cupo.set(e.id, Boolean(hay)); }));
     for (const id of propias) inscrito.add(id);
