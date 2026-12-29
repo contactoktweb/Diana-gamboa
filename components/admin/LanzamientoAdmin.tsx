@@ -23,7 +23,7 @@ export default function LanzamientoAdmin({ eventoId, enlace, prioridad, listaNom
     {prioridad
       ? <p className="admin-nota">Ahora mismo <strong>solo pueden comprar</strong> las personas de la lista de espera de <strong>{listaNombre}</strong>. El grupo no aparece en la lista de Eventos: se entra con el enlace directo.</p>
       : <p className="admin-nota">{abierto ? 'La etapa de prioridad terminó.' : 'Este evento no tiene prioridad para una lista de espera.'}</p>}
-    <p>Correo <strong>Abrí un nuevo grupo…</strong>: <strong>{espera.enviados}</strong> enviados · <strong>{espera.pendientes}</strong> pendientes.</p>
+    <p>Correo <strong>Abrí un nuevo grupo…</strong>: <strong>{espera.enviados}</strong> enviados · <strong>{espera.pendientes}</strong> pendientes. Quien lo recibe sale de la lista de espera y conserva su acceso a este grupo.</p>
     <div className="admin-botones">
       <button type="button" className="btn btn-outline btn-sm" disabled={pendiente} onClick={() => ejecutar('espera-prueba', () => enviarAvisoAhora(eventoId, 'lista_espera', true))}>{icono('espera-prueba', <Eye size={14} aria-hidden="true" />)} Probar (te llega a ti)</button>
       <button type="button" className="btn btn-green btn-sm" disabled={pendiente || !espera.pendientes} onClick={() => {

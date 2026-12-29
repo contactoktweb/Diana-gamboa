@@ -34,6 +34,31 @@ async function listaDeEspera(admin: SupabaseClient, eventoLista: string) {
   return todas<{ correo: string; nombre: string }>((a, b) => admin.from('inscripciones').select('correo, nombre').eq('evento_id', eventoLista).eq('estado', 'espera').order('id').range(a, b));
 }
 
+/** Correos que ya recibieron este aviso del evento. */
+async function yaAvisados(admin: SupabaseClient, eventoId: string, tipo: TipoAviso) {
+  return todas<{ correo: string; enviado_en: string }>((a, b) => admin.from('avisos_enviados').select('correo, enviado_en').eq('evento_id', eventoId).eq('tipo', tipo).order('correo').range(a, b));
+}
+
+/**
+ * Saca de la lista de espera a quienes ya recibieron el correo anticipado del nuevo grupo.
+ * Conservan su acceso anticipado (ver tienePrioridad). Si alguien se vuelve a anotar después del correo, se queda.
+ */
+async function quitarAvisados(admin: SupabaseClient, e: Evento) {
+  if (!e.lista_de) return 0;
+  const avisados = new Map((await yaAvisados(admin, e.id, 'lista_espera')).map(f => [limpio(f.correo), Date.parse(f.enviado_en)]));
+  if (!avisados.size) return 0;
+  const filas = await todas<{ id: string; correo: string; creado_en: string }>((a, b) => admin.from('inscripciones').select('id, correo, creado_en').eq('evento_id', e.lista_de!).eq('estado', 'espera').order('id').range(a, b));
+  const ids = filas.filter(f => Date.parse(f.creado_en) <= (avisados.get(limpio(f.correo)) ?? -1)).map(f => f.id);
+  let quitados = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await admin.from('inscripciones').update({ estado: 'cancelada', actualizado_en: new Date().toISOString() })
+      .in('id', ids.slice(i, i + 100)).eq('estado', 'espera').select('id');
+    if (error) console.error('No se pudo quitar de la lista de espera a los avisados', error.message);
+    quitados += data?.length ?? 0;
+  }
+  return quitados;
+}
+
 /** Destinatarios de cada aviso, sin repetidos y sin quienes ya tienen cupo. */
 export async function destinatarios(e: Evento, tipo: TipoAviso): Promise<Persona[]> {
   const admin = supabaseAdmin();
@@ -42,7 +67,8 @@ export async function destinatarios(e: Evento, tipo: TipoAviso): Promise<Persona
   let filas: { correo: string; nombre: string }[];
   if (tipo === 'lista_espera') filas = await listaDeEspera(admin, e.lista_de!);
   else {
-    // A todos los alumnos, menos la lista de espera (ya recibió su correo) y quienes ya tienen cupo.
+    // A todos los alumnos, menos la lista de espera, quienes ya recibieron el correo anticipado y quienes ya tienen cupo.
+    for (const f of await yaAvisados(admin, e.id, 'lista_espera')) excluir.add(limpio(f.correo));
     const espera = e.lista_de ? new Set((await listaDeEspera(admin, e.lista_de)).map(f => limpio(f.correo))) : new Set<string>();
     const perfiles = await todas<{ correo: string; nombre: string; acepta_novedades: boolean }>((a, b) => {
       let q = admin.from('perfiles').select('correo, nombre, acepta_novedades').neq('rol', 'admin');
@@ -63,7 +89,7 @@ export async function destinatarios(e: Evento, tipo: TipoAviso): Promise<Persona
 export async function estadoAviso(e: Evento, tipo: TipoAviso) {
   const admin = supabaseAdmin();
   if (!admin) return { enviados: 0, pendientes: 0 };
-  const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).order('correo').range(a, b));
+  const ya = await yaAvisados(admin, e.id, tipo);
   const hechos = new Set(ya.map(f => f.correo));
   const lista = await destinatarios(e, tipo);
   return { enviados: hechos.size, pendientes: lista.filter(p => !hechos.has(p.correo)).length };
@@ -89,7 +115,7 @@ export async function enviarAviso(e: Evento, tipo: TipoAviso, sitio: string, pru
     const r = await enviarCorreosLote([{ para: CORREO_ADMINISTRADORA, masivo: true, ...c, asunto: `[Prueba] ${c.asunto}` }]);
     return { ...r, pendientes: 0, error: '' };
   }
-  const ya = await todas<{ correo: string }>((a, b) => admin.from('avisos_enviados').select('correo').eq('evento_id', e.id).eq('tipo', tipo).order('correo').range(a, b));
+  const ya = await yaAvisados(admin, e.id, tipo);
   const hechos = new Set(ya.map(f => f.correo));
   const faltan = (await destinatarios(e, tipo)).filter(p => !hechos.has(p.correo));
   const lote = faltan.slice(0, LIMITE_AVISOS);
@@ -97,7 +123,12 @@ export async function enviarAviso(e: Evento, tipo: TipoAviso, sitio: string, pru
   const r = await enviarCorreosLote(lote.map(p => ({ para: p.correo, masivo: true, ...armar(e, tipo, sitio, primerNombre(p.nombre)) })));
   const fallidos = new Set(r.fallidos);
   const ok = lote.filter(p => !fallidos.has(p.correo)).map(p => ({ evento_id: e.id, tipo, correo: p.correo }));
-  if (ok.length) await admin.from('avisos_enviados').upsert(ok, { ignoreDuplicates: true });
+  if (ok.length) {
+    const { error } = await admin.from('avisos_enviados').upsert(ok, { ignoreDuplicates: true });
+    if (error) console.error('No se pudo registrar el aviso enviado', error.message);
+  }
+  // Ya se les informó: salen de la lista de espera. A quien no le salió el correo se queda.
+  if (tipo === 'lista_espera') await quitarAvisados(admin, e);
   return { enviados: r.enviados, fallidos: r.fallidos, pendientes: faltan.length - ok.length, detalle: r.detalle, error: '' };
 }
 
@@ -105,6 +136,12 @@ export async function enviarAviso(e: Evento, tipo: TipoAviso, sitio: string, pru
 export async function continuarAvisos(sitio: string) {
   const admin = supabaseAdmin();
   if (!admin || !envioPropio) return [];
+  // Quienes ya recibieron el correo anticipado salen de la lista de espera (por si alguno quedó).
+  const { data: conLista } = await admin.from('eventos_privados').select('*').not('lista_de', 'is', null).returns<Evento[]>();
+  for (const e of conLista ?? []) {
+    const n = await quitarAvisados(admin, e);
+    if (n) console.log('Lista de espera: avisados que salieron', e.slug, n);
+  }
   const { data: eventos } = await admin.from('eventos_privados').select('*').eq('visible', true).not('aviso_publico_en', 'is', null).returns<Evento[]>();
   const hechos: { evento: string; enviados: number; pendientes: number }[] = [];
   for (const e of eventos ?? []) {
