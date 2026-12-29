@@ -26,12 +26,12 @@ async function todas<T>(consulta: (desde: number, hasta: number) => PromiseLike<
 
 /** Correos que ya tienen (o están pagando) un cupo en alguno de estos eventos. */
 async function conCupo(admin: SupabaseClient, eventos: string[]) {
-  const filas = await todas<{ correo: string }>((a, b) => admin.from('inscripciones').select('correo').in('evento_id', eventos).in('estado', ['pagada', 'verificacion']).range(a, b));
+  const filas = await todas<{ correo: string }>((a, b) => admin.from('inscripciones').select('correo').in('evento_id', eventos).in('estado', ['pagada', 'verificacion']).order('id').range(a, b));
   return new Set(filas.map(f => limpio(f.correo)));
 }
 
 async function listaDeEspera(admin: SupabaseClient, eventoLista: string) {
-  return todas<{ correo: string; nombre: string }>((a, b) => admin.from('inscripciones').select('correo, nombre').eq('evento_id', eventoLista).eq('estado', 'espera').range(a, b));
+  return todas<{ correo: string; nombre: string }>((a, b) => admin.from('inscripciones').select('correo, nombre').eq('evento_id', eventoLista).eq('estado', 'espera').order('id').range(a, b));
 }
 
 /** Correos que ya recibieron este aviso del evento. */
@@ -73,7 +73,7 @@ export async function destinatarios(e: Evento, tipo: TipoAviso): Promise<Persona
     const perfiles = await todas<{ correo: string; nombre: string; acepta_novedades: boolean }>((a, b) => {
       let q = admin.from('perfiles').select('correo, nombre, acepta_novedades').neq('rol', 'admin');
       if (e.aviso_solo_novedades) q = q.eq('acepta_novedades', true);
-      return q.range(a, b);
+      return q.order('id').range(a, b);
     });
     filas = perfiles.filter(p => !espera.has(limpio(p.correo)));
   }

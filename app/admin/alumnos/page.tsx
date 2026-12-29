@@ -1,6 +1,8 @@
+import { redirect } from 'next/navigation';
 import { Download, Search } from 'lucide-react';
 import AccionesAlumno from '@/components/admin/AccionesAlumno';
 import CrearAlumno from '@/components/admin/CrearAlumno';
+import Paginas from '@/components/admin/Paginas';
 import { envioPropio } from '@/lib/correo/enviar';
 import { NIVELES } from '@/data/reto';
 import { supabaseServidor } from '@/lib/supabase/servidor';
@@ -12,21 +14,31 @@ interface Alumno {
   pais: string | null; primer_nivel: string | null; primer_puntaje: number | null; ultimo_nivel: string | null; ultimo_puntaje: number | null; retos_completos: number;
 }
 
+const POR_PAGINA = 50;
+const miles = (n: number) => new Intl.NumberFormat('es-CO').format(n);
 const fecha = (d: string) => new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(d));
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function AlumnosPage({ searchParams }: Props) {
   const q = await searchParams;
   const filtros = { busqueda: q.busqueda ?? '', nivel: q.nivel ?? '', desde: q.desde ?? '', hasta: q.hasta ?? '' };
+  const pagina = Math.max(1, Math.floor(Number(q.pagina)) || 1);
+  const consulta = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v)).toString();
   const supabase = await supabaseServidor();
   let alumnos: Alumno[] = [];
+  let total = 0;
+  let fallo = false;
   if (supabase) {
-    const { data } = await supabase.rpc('admin_alumnos', {
+    const { data, count, error } = await supabase.rpc('admin_alumnos', {
       p_busqueda: filtros.busqueda || null, p_nivel: filtros.nivel || null, p_desde: filtros.desde || null, p_hasta: filtros.hasta || null,
-    });
+    }, { count: 'exact' }).order('creado_en', { ascending: false }).order('id').range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
+    // Página que ya no existe (enlace viejo o menos resultados): vuelve a la primera.
+    if (pagina > 1 && (error?.code === 'PGRST103' || (!error && !data?.length))) redirect(`/admin/alumnos${consulta ? '?' + consulta : ''}`);
+    fallo = Boolean(error);
+    total = count ?? 0;
     alumnos = ((data as Alumno[]) ?? []).map(a => a.rol !== 'admin' && esModeradorFijo(a.correo) ? { ...a, rol: 'moderador' as const, fijo: true } : a);
   }
-  const consulta = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v)).toString();
+  const enlacePagina = (n: number) => { const u = new URLSearchParams(consulta); if (n > 1) u.set('pagina', String(n)); return `/admin/alumnos${u.size ? '?' + u : ''}`; };
   const enlace = (tipo: string, formato: string) => `/admin/exportar/${tipo}?formato=${formato}${consulta ? '&' + consulta : ''}`;
 
   return <>
@@ -48,7 +60,8 @@ export default async function AlumnosPage({ searchParams }: Props) {
     </form>
 
     <div className="admin-barra-tabla">
-      <p><strong>{alumnos.length}</strong> {alumnos.length === 1 ? 'persona' : 'personas'}{consulta ? ' con estos filtros' : ' en total'}</p>
+      <p><strong>{miles(total)}</strong> {total === 1 ? 'persona' : 'personas'}{consulta ? ' con estos filtros' : ' en total'}
+        {total > POR_PAGINA && <small className="admin-tenue"> · Viendo de la {miles((pagina - 1) * POR_PAGINA + 1)} a la {miles((pagina - 1) * POR_PAGINA + alumnos.length)}</small>}</p>
       <div className="admin-botones">
         <a className="btn btn-green btn-sm" href={enlace('alumnos', 'xlsx')}><Download size={16} aria-hidden="true" /> Descargar Excel</a>
         <a className="btn btn-outline btn-sm" href={enlace('alumnos', 'csv')}><Download size={16} aria-hidden="true" /> CSV</a>
@@ -58,7 +71,7 @@ export default async function AlumnosPage({ searchParams }: Props) {
     </div>
 
     {alumnos.length === 0
-      ? <p className="admin-vacio">{supabase ? 'No hay alumnos que coincidan.' : 'Cuando Supabase esté conectado, aquí aparecerán los alumnos registrados.'}</p>
+      ? <p className="admin-vacio">{fallo ? 'No se pudo cargar la lista. Actualiza la página para intentarlo de nuevo.' : supabase ? 'No hay alumnos que coincidan.' : 'Cuando Supabase esté conectado, aquí aparecerán los alumnos registrados.'}</p>
       : <div className="admin-tabla-contenedor"><table className="admin-tabla">
         <thead><tr><th>Nombre</th><th>Contacto</th><th>Registro</th><th>Nivel inicial</th><th>Nivel actual</th><th>Novedades</th><th><span className="sr-only">Acciones</span></th></tr></thead>
         <tbody>{alumnos.map(a => <tr key={a.id}>
@@ -71,5 +84,6 @@ export default async function AlumnosPage({ searchParams }: Props) {
           <td><AccionesAlumno id={a.id} nombre={a.nombre} esAdmin={a.rol === 'admin'} esModerador={a.rol === 'moderador'} moderadorFijo={a.fijo} /></td>
         </tr>)}</tbody>
       </table></div>}
+    <Paginas pagina={pagina} paginas={Math.ceil(total / POR_PAGINA)} enlace={enlacePagina} />
   </>;
 }

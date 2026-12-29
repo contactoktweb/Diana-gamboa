@@ -47,11 +47,11 @@ export default async function ResumenPage() {
   if (supabase) {
     const [res, al, pa] = await Promise.all([
       supabase.rpc('admin_resumen'),
-      supabase.rpc('admin_alumnos'),
+      supabase.rpc('admin_alumnos').order('creado_en', { ascending: false }).limit(6),
       supabase.from('reto_intentos').select('id,usuario_id,inicio,puntaje,nivel').eq('completo', true).order('inicio', { ascending: false }).limit(6),
     ]);
     if (res.data) r = { ...VACIO, ...(res.data as Resumen) };
-    ultimos = ([...((al.data ?? []) as typeof ultimos)]).sort((a, b) => b.creado_en.localeCompare(a.creado_en)).slice(0, 6);
+    ultimos = (al.data ?? []) as typeof ultimos;
     partidas = (pa.data ?? []) as typeof partidas;
     const ids = [...new Set(partidas.map(p => p.usuario_id).filter(Boolean))] as string[];
     if (ids.length) {

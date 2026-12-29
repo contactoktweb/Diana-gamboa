@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { todasLasFilas } from '@/lib/supabase/todas';
 import { stripeActivo } from '@/lib/stripe';
 import ConciliarPagos from '@/components/admin/ConciliarPagos';
 import { fechaEvento, precioTexto, type Evento } from '@/lib/eventos/formato';
@@ -17,7 +18,7 @@ export default async function EventosAdminPage() {
   if (supabase) {
     const [{ data, error }, { data: ins }] = await Promise.all([
       supabase.from('eventos_privados').select('*').order('creado_en', { ascending: false }),
-      supabase.from('inscripciones').select('evento_id, estado'),
+      todasLasFilas<{ evento_id: string; estado: string }>((a, b) => supabase.from('inscripciones').select('evento_id, estado').order('id').range(a, b)),
     ]);
     falta = Boolean(error);
     // Las clases privadas 1 a 1 se manejan en su propia sección.

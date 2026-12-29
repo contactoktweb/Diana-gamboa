@@ -958,6 +958,13 @@ button{font:inherit;cursor:pointer}
 .admin-volver{display:inline-flex;align-items:center;gap:6px;color:var(--green-900);font-weight:600;text-decoration:none;margin-bottom:6px}
 .admin-paginas{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 .admin-paginas>span{color:var(--muted);font-size:.92rem}
+.admin-paginas.es-numerada{flex-wrap:wrap}
+.es-numerada ul{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.es-numerada li>*{display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:999px;color:var(--green-800);font-size:1rem;text-decoration:none}
+.es-numerada li>a{border:1px solid var(--line)}
+.es-numerada li>a:hover{background:#fff;text-decoration:underline}
+.es-numerada .es-actual{background:var(--green-800);color:#fff;font-weight:700}
+@media (max-width:700px){.es-numerada{display:grid;grid-template-columns:1fr 1fr}.es-numerada ul{grid-column:1/-1;grid-row:1}.es-numerada .btn{justify-content:center}.es-numerada>:last-child{grid-column:2}}
 @media (max-width:899px){
   .reto-tabla td[data-titulo="Persona"]::before,.reto-tabla td[data-titulo="Por tema"]::before{content:none}
   .reto-temas{max-width:320px}

@@ -133,6 +133,7 @@ export default function ManualPage() {
       <h2>5. Alumnos y descargas</h2>
       <ul>
         <li><strong>Buscar y filtrar:</strong> por nombre o correo, por nivel inicial del Reto y por fecha de registro. Pulsa <strong>Filtrar</strong>.</li>
+        <li><strong>Pasar de página:</strong> la lista muestra 50 personas a la vez. Abajo están los números de página y los botones <strong>Anterior</strong> y <strong>Siguiente</strong>. Arriba ves el total de personas.</li>
         <li><strong>Descargar Excel o CSV:</strong> descarga la lista con los filtros que tengas aplicados (una fila por alumno, con su nivel inicial, sus aciertos por tema y su nivel actual).</li>
         <li><strong>Detalle de cada intento del Reto:</strong> una fila por respuesta, para análisis más profundos.</li>
         <li><strong>Crear un alumno:</strong> botón <strong>Crear alumno</strong>. Escribe su nombre y su correo: recibirá un correo con una <strong>contraseña provisional</strong> y, al entrar por primera vez, creará la suya.</li>
