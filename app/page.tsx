@@ -137,7 +137,7 @@ export default async function HomePage() {
               <Parrafos texto={p.respuesta} />
             </div>)}
           </div>
-          <p className="faq-firma">Responde <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. {g.avisoEducativo}</p>
+          <p className="faq-firma">Responde <Link href="/sobre-diana">Diana Gamboa</Link>, analista del mercado de valores y educadora. ¿Una palabra nueva? Búscala en el <Link href="/glosario">glosario de trading y bolsa</Link>. {g.avisoEducativo}</p>
         </div>
       </section>}
 

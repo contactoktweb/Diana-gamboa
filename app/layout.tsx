@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       // Quién es Diana y qué es la academia: así los buscadores y los asistentes de IA la identifican y la citan.
       { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITIO}/#diana`, name: 'Diana Gamboa', alternateName: 'Diana Gamboa Momentum', url: `${SITIO}/sobre-diana`, image: new URL(g.seoImagen, SITIO).toString(),
         jobTitle: 'Analista del mercado de valores y educadora', description: sobre.intro, sameAs: [g.youtube, g.instagram].filter(Boolean),
-        knowsAbout: ['Análisis técnico', 'Lectura de gráficas', 'Velas japonesas', 'Medias móviles', 'Opciones financieras', 'Mercado de valores'] },
+        knowsAbout: ['Trading', 'Análisis técnico', 'Lectura de gráficas', 'Velas japonesas', 'Medias móviles', 'Opciones financieras', 'Mercado de valores'] },
       { '@context': 'https://schema.org', '@type': 'EducationalOrganization', '@id': `${SITIO}/#academia`, name: `Academia ${g.nombreSitio}`, alternateName: ['El idioma del mercado', 'Academia Diana Gamboa Momentum'],
         url: `${SITIO}/`, logo: new URL(g.logo, SITIO).toString(), description: g.seoDescripcion, founder: { '@id': `${SITIO}/#diana` }, sameAs: [g.youtube, g.instagram].filter(Boolean) },
       { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITIO}/#sitio`, name: g.nombreSitio, alternateName: ['Diana Gamboa Momentum', 'dianagamboa.com'], url: `${SITIO}/`, inLanguage: 'es', publisher: { '@id': `${SITIO}/#academia` } },

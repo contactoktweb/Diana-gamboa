@@ -21,7 +21,7 @@ export const SIN_INDEXAR = { robots: { index: false, follow: true } };
  * la administración, los eventos y las opiniones ya aportan su propia fecha.
  */
 export const ACTUALIZADAS = {
-  '/': '2026-12-20',
+  '/': '2026-12-29',
   '/sobre-diana': '2026-12-27',
   '/eventos': '2026-12-25',
   '/reto': '2026-12-20',
