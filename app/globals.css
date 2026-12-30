@@ -1664,6 +1664,15 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .glosario-esquema figcaption{display:flex;gap:18px;margin-top:10px;font-size:.95rem;color:var(--muted)}
 .glosario-esquema figcaption span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--green-700)}
 .glosario-esquema figcaption .es-maximo::before{background:var(--gold)}
+.glosario-velas line{stroke-width:3;stroke-linecap:round}
+.glosario-velas text{font-size:14px;fill:var(--muted)}
+.glosario-velas text.es-nombre{font-weight:700;fill:var(--green-900)}
+.glosario-velas .es-alcista line{stroke:var(--green-700)}
+.glosario-velas .es-alcista rect{fill:var(--green-700)}
+.glosario-velas .es-bajista line{stroke:#B3402E}
+.glosario-velas .es-bajista rect{fill:#B3402E}
+.glosario-velas figcaption{display:block}
+.glosario-velas figcaption a{color:var(--green-700);font-weight:600}
 .glosario-ejemplo strong{color:var(--green-900)}
 .glosario-aviso{margin-top:36px;font-size:.95rem;color:var(--muted)}
 .invite-inner .cta-note a{color:inherit;font-weight:700}

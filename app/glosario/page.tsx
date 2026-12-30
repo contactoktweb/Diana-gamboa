@@ -32,6 +32,25 @@ function EsquemaPrecio({ dibujo: { puntos, descripcion } }: { dibujo: Dibujo }) 
   </figure>;
 }
 
+/** Partes de una vela: una alcista y una bajista con los mismos precios de los ejemplos (48, 50, 54 y 56). */
+function EsquemaVelas() {
+  const velas = [
+    { nombre: 'Vela alcista', clase: 'es-alcista', x: 104, arriba: 'Cierre', abajo: 'Apertura' },
+    { nombre: 'Vela bajista', clase: 'es-bajista', x: 280, arriba: 'Apertura', abajo: 'Cierre' },
+  ];
+  return <figure className="glosario-esquema glosario-velas">
+    <svg viewBox="0 0 330 232" role="img" aria-label="Partes de una vela japonesa. En la vela alcista, verde, el cierre está arriba del cuerpo y la apertura abajo; en la bajista, roja, es al revés. Las mechas llegan al máximo y al mínimo.">
+      {velas.map(v => <g key={v.nombre} className={v.clase}>
+        <line x1={v.x} x2={v.x} y1="16" y2="184" />
+        <rect x={v.x - 18} y="58" width="36" height="84" rx="3" />
+        {([['Máximo', 16], [v.arriba, 58], [v.abajo, 142], ['Mínimo', 184]] as const).map(([t, y]) => <text key={t} x={v.x - 26} y={y + 5} textAnchor="end">{t}</text>)}
+        <text x={v.x} y="220" textAnchor="middle" className="es-nombre">{v.nombre}</text>
+      </g>)}
+    </svg>
+    <figcaption>La parte ancha es el cuerpo; las líneas delgadas de arriba y de abajo son las <a href="#mecha">mechas</a>.</figcaption>
+  </figure>;
+}
+
 export default async function GlosarioPage() {
   const { global: g } = await getContenido();
   const url = `${SITIO}/glosario`;
@@ -79,6 +98,7 @@ export default async function GlosarioPage() {
         {GLOSARIO.map(grupo => <section key={grupo.id} aria-labelledby={grupo.id} className="glosario-grupo">
           <h2 id={grupo.id}>{grupo.titulo}</h2>
           <p className="glosario-intro">{grupo.intro}</p>
+          {grupo.id === 'partes-de-una-vela' && <EsquemaVelas />}
           <div className="glosario-lista">
             {grupo.terminos.map(t => <div key={t.id} className="glosario-termino">
               <h3 id={t.id}><dfn>{t.termino}</dfn></h3>
