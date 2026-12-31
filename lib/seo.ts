@@ -22,7 +22,7 @@ export const SIN_INDEXAR = { robots: { index: false, follow: true } };
  */
 export const ACTUALIZADAS = {
   '/': '2026-12-29',
-  '/sobre-diana': '2026-12-27',
+  '/sobre-diana': '2026-12-31',
   '/eventos': '2026-12-25',
   '/reto': '2026-12-20',
   '/glosario': '2026-12-30',

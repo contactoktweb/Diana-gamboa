@@ -121,6 +121,16 @@ export const PREDETERMINADO = {
     titulo: 'Hola, soy Diana Gamboa',
     intro: 'Analista del mercado de valores, educadora, madre y una mujer profundamente enamorada de lo que hace.',
     foto: '/fotos/diana-traje-claro.webp',
+    fichaMostrar: true,
+    fichaTitulo: 'Datos clave de Diana Gamboa',
+    ficha: [
+      { dato: 'Nombre', valor: 'Diana Gamboa, también conocida como Diana Gamboa Momentum por el nombre de sus canales.' },
+      { dato: 'A qué se dedica', valor: 'Es analista del mercado de valores y educadora. También es trader: opera opciones.' },
+      { dato: 'Qué enseña', valor: 'A leer una gráfica antes de hacer trading: velas japonesas, medias móviles y niveles.' },
+      { dato: 'Cómo enseña', valor: 'Con el Método Diana Gamboa: el idioma del mercado pieza por pieza, en orden y desde cero.' },
+      { dato: 'Dónde enseña', valor: 'En su academia, dianagamboa.com, con clases gratuitas en video y talleres en vivo de pago, y en los lives gratuitos de YouTube.' },
+      { dato: 'Qué no hace', valor: 'No da señales ni asesoría financiera, no administra cuentas y no promete ganancias.' },
+    ],
     bloques: [
       { tipo: 'subtitulo', texto: '¿Por qué aprender a leer el mercado antes de operar?', foto: '' },
       { tipo: 'parrafo', texto: 'Durante años miré gráficas todos los días, hasta que un día comprendí algo que lo cambió todo:', foto: '' },

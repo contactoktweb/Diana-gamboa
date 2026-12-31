@@ -531,6 +531,16 @@ button{font:inherit;cursor:pointer}
   .story-hero-copy{align-self:center;padding:64px 0}
   .story-hero-photo{height:100%;min-height:560px;margin:0;border-radius:28px 28px 0 0}
 }
+.ficha{max-width:900px;padding:48px 0 0}
+.ficha h2{font-size:clamp(1.45rem,3.2vw,1.85rem);margin-bottom:18px}
+.ficha dl{margin:0;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:16px;overflow:hidden}
+.ficha dl>div{padding:14px 20px;border-bottom:1px solid var(--line)}
+.ficha dl>div:last-child{border-bottom:0}
+.ficha dt{font-weight:700;color:var(--green-900)}
+.ficha dd{margin:2px 0 0;line-height:1.6}
+.ficha a{color:var(--green-700);font-weight:700}
+.ficha-enlaces{margin-top:16px;font-size:1rem;color:var(--muted)}
+@media (min-width:700px){.ficha dl>div{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:14px 24px}.ficha dd{margin:0}}
 .story{max-width:720px;padding:56px 0 72px}
 .story-block{padding:8px 0 36px;margin-bottom:36px;border-bottom:1px solid var(--line)}
 .story-photo{position:relative;margin:0 0 40px;aspect-ratio:4/3;border-radius:24px;overflow:hidden}

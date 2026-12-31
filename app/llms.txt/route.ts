@@ -13,6 +13,7 @@ export async function GET() {
   const preguntas = inicio.preguntasMostrar ? inicio.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim()) : [];
   const sobreDiana = sobre.preguntasMostrar ? sobre.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim() && !preguntas.some(q => q.pregunta.trim() === p.pregunta.trim())) : [];
   const plano = (t: string) => t.replace(/\*\*/g, '').replace(/\s*\n\s*/g, ' ').trim();
+  const ficha = sobre.fichaMostrar ? sobre.ficha.filter(f => f.dato.trim() && f.valor.trim()) : [];
   const eventos = (await eventosPublicos().catch(() => [])).filter(e => e.en_lista !== false);
   const proximos = eventos.filter(e => !yaRealizado(e));
   const realizados = eventos.filter(yaRealizado);
@@ -25,7 +26,12 @@ ${g.nombreSitio} (también conocida como Diana Gamboa Momentum, el nombre de sus
 
 Importante: todo el contenido es educativo y no constituye asesoría financiera ni recomendaciones personalizadas de inversión. Diana Gamboa no pide dinero, contraseñas ni acceso a cuentas de inversión, y no tiene grupos de Telegram ni WhatsApp de inversiones.
 
-## Páginas principales
+${ficha.length ? `## ${plano(sobre.fichaTitulo)}
+${ficha.map(f => `- **${plano(f.dato)}**: ${plano(f.valor)}`).join('\n')}
+
+Fuente: ${SITIO}/sobre-diana#datos-clave
+
+` : ''}## Páginas principales
 - [Inicio](${SITIO}/): presentación de la academia y de la ruta de aprendizaje gratuita.
 - [Sobre Diana](${SITIO}/sobre-diana): historia y forma de enseñar de Diana Gamboa.
 - [Eventos y talleres en vivo](${SITIO}/eventos): talleres pagos con cupos limitados.

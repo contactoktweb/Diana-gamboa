@@ -145,6 +145,14 @@ export const SECCIONES: DefSeccion[] = [
       { clave: 'titulo', etiqueta: 'Título', tipo: 'texto' },
       { clave: 'intro', etiqueta: 'Introducción', tipo: 'parrafos' },
       { clave: 'foto', etiqueta: 'Fotografía de portada', tipo: 'imagen' },
+      { clave: '', etiqueta: 'Datos clave (debajo de la portada)', tipo: 'titulo' },
+      { clave: 'fichaMostrar', etiqueta: 'Mostrar los datos clave', tipo: 'booleano' },
+      { clave: 'fichaTitulo', etiqueta: 'Título', tipo: 'texto' },
+      { clave: 'ficha', etiqueta: 'Datos', tipo: 'lista', elemento: 'Dato', tituloDe: 'dato', ayuda: 'Datos cortos y comprobables: Google y los asistentes de IA los usan para explicar quién es Diana. Los canales oficiales se toman de «Información general».', campos: [
+        { clave: 'dato', etiqueta: 'Dato', tipo: 'texto' },
+        { clave: 'valor', etiqueta: 'Descripción', tipo: 'parrafos', ayuda: FORMATO },
+      ] },
+      { clave: '', etiqueta: 'Historia', tipo: 'titulo' },
       { clave: 'bloques', etiqueta: 'Historia', tipo: 'lista', elemento: 'Bloque', tituloDe: 'texto',
         ayuda: 'Cada bloque es un párrafo, un subtítulo, una frase destacada, una frase grande, una lista, una foto, una separación o la firma final. Usa las flechas para ordenarlos.',
         campos: [

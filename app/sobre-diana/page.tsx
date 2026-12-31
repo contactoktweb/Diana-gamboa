@@ -54,6 +54,8 @@ export default async function SobreDianaPage() {
   const { sobre: c, global: g } = await getContenido();
   // Preguntas frecuentes (AEO): solo las que tienen pregunta y respuesta; el FAQPage repite exactamente lo visible.
   const preguntas = c.preguntasMostrar ? c.preguntas.filter(p => p.pregunta.trim() && p.respuesta.trim()) : [];
+  // Datos clave (GEO): hechos cortos al inicio de la página, fáciles de citar por buscadores y asistentes de IA.
+  const ficha = c.fichaMostrar ? c.ficha.filter(f => f.dato.trim() && f.valor.trim()) : [];
   const sinFormato = (t: string) => t.replace(/\*\*/g, '').replace(/\n\s*\n/g, ' ').trim();
   return <>
     <JsonLd datos={{
@@ -78,6 +80,15 @@ export default async function SobreDianaPage() {
           </div>
         </div>
       </section>
+
+      {ficha.length > 0 && <section className="wrap ficha" id="datos-clave" aria-labelledby="ficha-titulo">
+        <h2 id="ficha-titulo">{c.fichaTitulo}</h2>
+        <dl>
+          {ficha.map((f, i) => <div key={i}><dt>{f.dato}</dt><dd><Enriquecido texto={f.valor} /></dd></div>)}
+          {(g.youtube || g.instagram) && <div><dt>Canales oficiales</dt><dd>{g.youtube && <a href={g.youtube} target="_blank" rel="noopener noreferrer">YouTube {g.youtubeUsuario}</a>}{g.youtube && g.instagram && ' · '}{g.instagram && <a href={g.instagram} target="_blank" rel="noopener noreferrer">Instagram {g.instagramUsuario}</a>}</dd></div>}
+        </dl>
+        <p className="ficha-enlaces">Conoce sus <Link href="/eventos">talleres en vivo</Link>, lee las <Link href="/opiniones">opiniones de sus alumnos</Link>{preguntas.length > 0 && <> o mira las <a href="#preguntas-frecuentes">preguntas frecuentes sobre {g.nombreSitio}</a></>}.</p>
+      </section>}
 
       <article className="story wrap">
         {partes(c.bloques).map((parte, i) => {
