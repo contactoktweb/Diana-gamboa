@@ -55,7 +55,7 @@ export default function RetoDemoPage() {
           <ol className="reto-pasos">
             {PASOS.map((p, i) => <li key={p.nombre} id={`paso-${i + 1}`}><h3>{p.nombre}</h3><p>{negrilla(p.texto)}</p></li>)}
           </ol>
-          <p className="reto-como-aviso">¿No conoces algún término? Repásalo en el <Link href="/glosario">glosario del idioma del mercado</Link>. El resultado es una orientación educativa de <Link href="/sobre-diana">Diana Gamboa</Link>, no una certificación ni asesoría financiera.</p>
+          <p className="reto-como-aviso">¿No conoces algún término? Repásalo en el <Link href="/glosario">glosario del idioma del mercado</Link> o mira <Link href="/glosario#tipos-de-media-movil">qué es una media móvil y para qué sirve</Link>. El resultado es una orientación educativa de <Link href="/sobre-diana">Diana Gamboa</Link>, no una certificación ni asesoría financiera.</p>
         </div>
       </section>
       <section className="reto-faq" id="preguntas-frecuentes" aria-labelledby="reto-faq-titulo">

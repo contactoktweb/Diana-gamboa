@@ -11,9 +11,10 @@ import { getContenido } from '@/lib/contenido';
 import { type Dibujo, GLOSARIO, LEER_LA_BOLSA, PREGUNTAS_GLOSARIO, TERMINOS } from '@/lib/glosario';
 import { metaPagina, SITIO } from '@/lib/seo';
 import { negrilla } from '@/lib/contenido/texto';
+import { ema } from '@/lib/reto/grafica';
 
 const TITULO = 'Glosario del idioma del mercado';
-const DESCRIPCION = 'Cómo se lee la bolsa de valores paso a paso y qué es una vela, una tendencia alcista, un call o un put: definiciones con ejemplos, por Diana Gamboa.';
+const DESCRIPCION = 'Cómo se lee la bolsa de valores y qué es una vela, una media móvil, una tendencia alcista, un call o un put: definiciones con ejemplos, por Diana Gamboa.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { global: g } = await getContenido();
@@ -48,6 +49,23 @@ function EsquemaVelas() {
       </g>)}
     </svg>
     <figcaption>La parte ancha es el cuerpo; las líneas delgadas de arriba y de abajo son las <a href="#mecha">mechas</a>.</figcaption>
+  </figure>;
+}
+
+/** Cierres de ejemplo (baja, se detiene y sube) para dibujar la EMA 8 y la EMA 21 con su cálculo real. */
+const CIERRES = [62, 61, 62, 60, 58, 59, 57, 55, 56, 54, 52, 53, 51, 49, 50, 48, 47, 48, 46, 47, 46, 48, 47, 49, 51, 50, 52, 54, 53, 55, 58, 57, 59, 61, 60, 62, 65, 64, 66, 68];
+
+/** El precio con su media rápida (EMA 8) y su media lenta (EMA 21). */
+function EsquemaMedias() {
+  const min = Math.min(...CIERRES), max = Math.max(...CIERRES);
+  const linea = (v: number[]) => v.map((p, i) => `${(10 + i * 300 / (CIERRES.length - 1)).toFixed(1)},${(140 - (p - min) * 130 / (max - min)).toFixed(1)}`).join(' ');
+  return <figure className="glosario-esquema glosario-medias">
+    <svg viewBox="0 0 320 150" role="img" aria-label="El precio baja, se detiene y vuelve a subir. La EMA 8 lo sigue de cerca; la EMA 21 es más suave y gira después. Cuando el precio sube, la EMA 8 cruza por encima de la EMA 21.">
+      <polyline className="es-precio" points={linea(CIERRES)} />
+      <polyline className="es-lenta" points={linea(ema(CIERRES, 21))} />
+      <polyline className="es-rapida" points={linea(ema(CIERRES, 8))} />
+    </svg>
+    <figcaption><span className="es-precio">Precio</span><span className="es-rapida">EMA 8</span><span className="es-lenta">EMA 21</span></figcaption>
   </figure>;
 }
 
@@ -99,6 +117,10 @@ export default async function GlosarioPage() {
           <h2 id={grupo.id}>{grupo.titulo}</h2>
           <p className="glosario-intro">{grupo.intro}</p>
           {grupo.id === 'partes-de-una-vela' && <EsquemaVelas />}
+          {grupo.id === 'tipos-de-media-movil' && <>
+            <EsquemaMedias />
+            <p className="glosario-intro">En <Link href="/reto">El Reto de la Gráfica</Link> puedes practicar gratis cómo reconocer la EMA 8 y la EMA 21.</p>
+          </>}
           <div className="glosario-lista">
             {grupo.terminos.map(t => <div key={t.id} className="glosario-termino">
               <h3 id={t.id}><dfn>{t.termino}</dfn></h3>

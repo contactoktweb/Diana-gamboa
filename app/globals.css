@@ -1674,6 +1674,11 @@ html:has(.barra-navegacion.is-activa){cursor:progress}
 .glosario-esquema figcaption{display:flex;gap:18px;margin-top:10px;font-size:.95rem;color:var(--muted)}
 .glosario-esquema figcaption span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--green-700)}
 .glosario-esquema figcaption .es-maximo::before{background:var(--gold)}
+.glosario-medias polyline.es-precio{stroke:#8A948F;stroke-width:1.5}
+.glosario-medias polyline.es-rapida{stroke:var(--gold)}
+.glosario-medias figcaption{flex-wrap:wrap}
+.glosario-medias figcaption .es-precio::before{background:#8A948F}
+.glosario-medias figcaption .es-rapida::before{background:var(--gold)}
 .glosario-velas line{stroke-width:3;stroke-linecap:round}
 .glosario-velas text{font-size:14px;fill:var(--muted)}
 .glosario-velas text.es-nombre{font-weight:700;fill:var(--green-900)}
